@@ -1,0 +1,39 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Go tests (plain)
+        run: go test -count=1 ./internal/... ./tools/...
+      - name: Go tests (sqlite_fts5)
+        run: go test -tags sqlite_fts5 -count=1 ./internal/... ./tools/...
+      - name: Go vet
+        run: go vet ./...
+      - name: File length rule (500 lines)
+        run: go run ./tools/checks/filelen -root .
+      - name: Version sync
+        run: go run ./tools/checks/versionsync -root .
+      - name: Frontend install
+        working-directory: frontend
+        run: npm ci
+      - name: Frontend check
+        working-directory: frontend
+        run: npm run check
+      - name: Frontend build
+        working-directory: frontend
+        run: npm run build

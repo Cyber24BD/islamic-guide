@@ -1,0 +1,170 @@
+// Package app is the composition root. It wires the store, kernel services,
+// feature modules, AI engine, MCP and the local server into one Runtime.
+package app
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"strings"
+	"sync"
+	"time"
+
+	"islamic-guide/internal/content"
+	"islamic-guide/internal/kernel/events"
+	"islamic-guide/internal/kernel/module"
+	"islamic-guide/internal/kernel/scheduler"
+	"islamic-guide/internal/kernel/secrets"
+	"islamic-guide/internal/kernel/store"
+	"islamic-guide/internal/kernel/tools"
+	"islamic-guide/internal/platform"
+	"islamic-guide/internal/server"
+)
+
+// Config controls runtime startup. Zero values pick safe defaults.
+type Config struct {
+	DataDir       string
+	Port          int
+	DisableServer bool
+}
+
+// Runtime holds every long-lived engine. Access is safe after Start returns.
+type Runtime struct {
+	Paths     platform.Paths
+	Store     *store.Store
+	Secrets   *secrets.Manager
+	Bus       *events.Bus
+	Content   *content.Registry
+	Tools     *tools.Registry
+	Modules   *module.Registry
+	Scheduler *scheduler.Scheduler
+	Server    *server.Server
+	Platform  Platform
+
+	closeOnce sync.Once
+	closeErr  error
+	closed    bool
+	mu        sync.RWMutex
+	stopHooks []func(ctx context.Context) error
+	startedAt time.Time
+}
+
+// Platform bundles the OS capability implementations.
+type Platform struct {
+	Notifier  platform.Notifier
+	Lifecycle platform.Lifecycle
+	Compass   platform.Compass
+	Haptics   platform.Haptics
+}
+
+// Start opens the data directory and database, applies migrations and boots the runtime.
+func Start(cfg Config) (*Runtime, error) {
+	dir := cfg.DataDir
+	if strings.TrimSpace(dir) == "" {
+		dir = platform.DefaultDataDir()
+	}
+	paths := platform.ResolvePaths(dir)
+	if err := platform.EnsureDirs(paths); err != nil {
+		return nil, fmt.Errorf("prepare data dir: %w", err)
+	}
+	st, err := store.Open(paths.DBPath)
+	if err != nil {
+		return nil, err
+	}
+	rt := &Runtime{
+		Paths:     paths,
+		Store:     st,
+		Secrets:   secrets.New(platform.NewSecureStore(), paths.Fallback),
+		Bus:       events.NewBus(),
+		Tools:     tools.NewRegistry(),
+		Modules:   module.NewRegistry(),
+		Scheduler: scheduler.New(),
+		Platform: Platform{
+			Notifier:  platform.NewNotifier(),
+			Lifecycle: platform.NewLifecycle(),
+			Compass:   platform.NewCompass(),
+			Haptics:   platform.NewHaptics(),
+		},
+		startedAt: time.Now(),
+	}
+	rt.Content = content.NewRegistry(st, Version, rt.Bus)
+	rt.Server = server.New(server.Options{Port: cfg.Port, Disabled: cfg.DisableServer || !platform.LocalServerSupported(), Version: Version, Name: AppName})
+
+	if err := rt.wire(context.Background()); err != nil {
+		_ = st.Close()
+		return nil, err
+	}
+	if _, err := rt.Store.Migrate(rt.Modules.Migrations()); err != nil {
+		_ = st.Close()
+		return nil, fmt.Errorf("apply migrations: %w", err)
+	}
+	if err := rt.Modules.RegisterTools(rt.Tools); err != nil {
+		_ = st.Close()
+		return nil, err
+	}
+	if err := rt.Content.InstallBundled(context.Background()); err != nil {
+		_ = st.Close()
+		return nil, fmt.Errorf("install bundled content: %w", err)
+	}
+	if err := rt.Modules.Start(context.Background()); err != nil {
+		_ = rt.Close()
+		return nil, err
+	}
+	return rt, nil
+}
+
+// AddStopHook registers a function that runs during Close before the database closes.
+func (rt *Runtime) AddStopHook(fn func(ctx context.Context) error) {
+	rt.mu.Lock()
+	rt.stopHooks = append(rt.stopHooks, fn)
+	rt.mu.Unlock()
+}
+
+// Close stops engines and closes the store. It is safe to call multiple times.
+func (rt *Runtime) Close() error {
+	rt.closeOnce.Do(func() {
+		rt.mu.Lock()
+		rt.closed = true
+		hooks := append([]func(context.Context) error(nil), rt.stopHooks...)
+		rt.mu.Unlock()
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		var errs []error
+		for i := len(hooks) - 1; i >= 0; i-- {
+			if err := hooks[i](ctx); err != nil {
+				errs = append(errs, err)
+			}
+		}
+		rt.Scheduler.Stop()
+		if err := rt.Server.Stop(ctx); err != nil && !errors.Is(err, server.ErrDisabled) {
+			errs = append(errs, err)
+		}
+		if err := rt.Modules.Stop(ctx); err != nil {
+			errs = append(errs, err)
+		}
+		if rt.Store != nil {
+			if err := rt.Store.Close(); err != nil {
+				errs = append(errs, err)
+			}
+		}
+		rt.closeErr = errors.Join(errs...)
+	})
+	return rt.closeErr
+}
+
+// Closed reports whether Close has been called.
+func (rt *Runtime) Closed() bool {
+	rt.mu.RLock()
+	defer rt.mu.RUnlock()
+	return rt.closed
+}
+
+// DataDir returns the data directory in use.
+func (rt *Runtime) DataDir() string { return rt.Paths.DataDir }
+
+// ensureDataDirExists is used by tests and smoke runs.
+func (rt *Runtime) ensureDataDirExists() error {
+	_, err := os.Stat(rt.Paths.DataDir)
+	return err
+}

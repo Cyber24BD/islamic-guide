@@ -1,0 +1,3 @@
+# R1 exception register — see docs/STRUCTURE.md §12.
+# Format: <repo-relative path> <approved max lines> <reason>
+# No exceptions have been granted. Default answer: split the file.

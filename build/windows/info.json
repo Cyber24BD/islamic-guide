@@ -1,0 +1,15 @@
+{
+  "fixed": {
+    "file_version": "0.1.0"
+  },
+  "info": {
+    "0409": {
+      "ProductVersion": "0.1.0",
+      "CompanyName": "Islamic Guide",
+      "FileDescription": "ইসলামিক সহায়িকা — Local-first Islamic guidance app",
+      "LegalCopyright": "(c) 2026, Islamic Guide",
+      "ProductName": "Islamic Guide",
+      "Comments": "Quran, prayer times, duas, hadith, worship tracker, journal, calendar and grounded AI"
+    }
+  }
+}

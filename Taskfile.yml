@@ -1,0 +1,76 @@
+version: '3'
+
+# Islamic Guide task runner. Use `task <name>` or `wails3 task <name>`.
+vars:
+  APP_NAME: "islamic-guide"
+  APP_DISPLAY_NAME: "Islamic Guide"
+  APP_ID: "com.islamicguide.app"
+  BIN_DIR: "bin"
+  PACKAGE_MANAGER: '{{.PACKAGE_MANAGER | default "npm"}}'
+  VITE_PORT: '{{.VITE_PORT | default 9247}}'
+  GOOS: '{{.GOOS | default OS}}'
+  CGO_ENABLED: '{{.CGO_ENABLED | default "1"}}'
+
+includes:
+  common: ./build/Taskfile.yml
+  windows: ./build/windows/Taskfile.yml
+  linux: ./build/linux/Taskfile.yml
+  android: ./build/android/Taskfile.yml
+
+tasks:
+  build:
+    summary: Builds the desktop application for the host OS
+    cmds:
+      - task: "{{.GOOS}}:build"
+
+  run:
+    summary: Runs the built desktop application
+    cmds:
+      - task: "{{.GOOS}}:run"
+
+  package:
+    summary: Packages the application for the host OS
+    cmds:
+      - task: "{{.GOOS}}:package"
+
+  dev:
+    summary: Runs the application in development mode (Vite port 9247)
+    cmds:
+      - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
+
+  test:
+    summary: Runs every check required by the Definition of Done
+    cmds:
+      - task: check:filelen
+      - task: check:versions
+      - go test -count=1 ./internal/... ./tools/...
+      - go test -tags sqlite_fts5 -count=1 ./internal/... ./tools/...
+      - go vet ./...
+      - task: check:frontend
+
+  check:filelen:
+    summary: Enforces the 500-line hard cap (R1)
+    cmds:
+      - go run ./tools/checks/filelen -root .
+
+  check:versions:
+    summary: Verifies all version strings are in sync
+    cmds:
+      - go run ./tools/checks/versionsync -root .
+
+  check:frontend:
+    summary: Runs svelte-check and a production frontend build
+    dir: frontend
+    cmds:
+      - npm run check
+      - npm run build
+
+  build:packs:
+    summary: Rebuilds embedded content packs from pinned sources
+    cmds:
+      - go run ./tools/packs -root . -out internal/content
+
+  test:packs:
+    summary: Runs Go tests that cover content-pack import
+    cmds:
+      - go test -tags sqlite_fts5 -count=1 ./internal/content/... ./internal/features/...

@@ -1,0 +1,45 @@
+package events
+
+// Event names emitted from Go to the frontend (Wails events) and internal bus.
+const (
+	Changed         = "islamic-guide:changed"
+	AIStreamDelta   = "ai:delta"
+	AITool          = "ai:tool"
+	AIApprovalReq   = "ai:approval-request"
+	AIApprovalDone  = "ai:approval-resolved"
+	AIDone          = "ai:done"
+	ReminderFired   = "reminder:fired"
+	BackupProgress  = "backup:progress"
+	ContentProgress = "content:progress"
+	WidgetsSnapshot = "widgets:snapshot"
+	ServerStatus    = "server:status"
+	Back            = "islamic-guide:back"
+)
+
+// ChangedPayload is the payload of islamic-guide:changed.
+type ChangedPayload struct {
+	Module string `json:"module"`
+	Action string `json:"action"`
+	IDs    []int64 `json:"ids,omitempty"`
+}
+
+// ReminderPayload is the payload of reminder:fired.
+type ReminderPayload struct {
+	Module   string `json:"module"`
+	EntityID int64  `json:"entityId"`
+	Title    string `json:"title"`
+	Body     string `json:"body"`
+	DueDate  string `json:"dueDate,omitempty"`
+	DueTime  string `json:"dueTime,omitempty"`
+}
+
+// ProgressPayload is shared by backup:progress and content:progress.
+type ProgressPayload struct {
+	Operation string  `json:"operation"`
+	Current   int     `json:"current"`
+	Total     int     `json:"total"`
+	Percent   float64 `json:"percent"`
+	Message   string  `json:"message,omitempty"`
+	Done      bool    `json:"done"`
+	Error     string  `json:"error,omitempty"`
+}
