@@ -1,0 +1,60 @@
+# ── Local tooling & editor config (may contain API keys — never commit) ──
+opencode.json
+opencode.jsonc
+.opencode/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ── Go build outputs ──
+/bin/
+/build/bin/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.*
+/islamic-guide
+/islamic-guide.exe
+
+# ── Frontend (Svelte / Vite) ──
+frontend/node_modules/
+frontend/dist/
+frontend/bindings/
+frontend/.vite/
+frontend/*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── Android host project (Gradle / NDK outputs) ──
+build/android/.gradle/
+build/android/build/
+build/android/app/build/
+build/android/local.properties
+build/android/app/src/main/jniLibs/
+*.iml
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# ── Secrets ──
+secrets.fallback
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# ── Local runtime data ──
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3

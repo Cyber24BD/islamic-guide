@@ -1,0 +1,728 @@
+# Islamic Guide — Roadmap & Working Checklist
+
+The master working document for **Islamic Guide** (ইসলামিক সহায়িকা). Every task we need to build, test, package, and ship is listed here.
+
+**How to use this file**
+
+- `- [x]` = done · `- [ ]` = not started. When a milestone is in progress, add `(in progress)` to its heading and tick items as they land.
+- Work one milestone at a time, in order, unless a note says it can run in parallel.
+- A milestone is finished only when its **Done when** gate is true and the Definition of Done below is met.
+- After each milestone: tick the boxes here, add a line to `docs/PROGRESS.md`, and update the parity matrix in `CROSS_PLATFORM.md` §9 if any platform behavior changed.
+- This file replaces the planned `PLAN.md`: scope, content sources, and milestones all live here.
+
+**Architecture docs:** [README.md](README.md) · [CROSS_PLATFORM.md](CROSS_PLATFORM.md) · [BACKEND.md](BACKEND.md) · [FRONTEND.md](FRONTEND.md) · [STRUCTURE.md](STRUCTURE.md)
+
+**Reference implementation (read-only):** `../Persona/Persona` — `docs/ANDROID.md`, `docs/ARCHITECTURE.md`, `AGENTS.md`, `main.go`, `build/android/`.
+
+**Fixed values:** module `islamic-guide` · app ID `com.islamicguide.app` · data dir `IslamicGuide` (`ISLAMIC_GUIDE_DATA_DIR`) · dev Vite port `9247` · local server `127.0.0.1:11437` · DB `islamic-guide.db` · version `0.1.0`.
+
+---
+
+## Progress board
+
+| Milestone | Scope | Status |
+|---|---|---|
+| **M0** | Documentation & architecture | ✅ Done |
+| **M1** | Research, content sources & final spec | ⬜ Not started |
+| **M2** | Toolchain & repository skeleton | ⬜ Not started |
+| **M3** | Backend foundation (runtime, store, secrets, registry, tools) | ⬜ Not started |
+| **M4** | Frontend foundation & design system | ⬜ Not started |
+| **M5** | Content pipeline & packs | ⬜ Not started |
+| **M6** | Quran module (reader + search) | ⬜ Not started |
+| **M7** | Prayer times & Qibla module | ⬜ Not started |
+| **M8** | Hadith module | ⬜ Not started |
+| **M9** | Duas & Adhkar module | ⬜ Not started |
+| **M10** | Tasbih module | ⬜ Not started |
+| **M11** | Worship tracker module (namaz, sunnah, qaza, habits) | ⬜ Not started |
+| **M12** | Daily ayah / hadith module | ⬜ Not started |
+| **M13** | Journal module | ⬜ Not started |
+| **M14** | Calendar (Hijri) module | ⬜ Not started |
+| **M15** | Home dashboard & global search | ⬜ Not started |
+| **M16** | AI assistant (grounded chat, tools, approvals, audit) | ⬜ Not started |
+| **M17** | MCP & local server | ⬜ Not started |
+| **M18** | Backup & restore | ⬜ Not started |
+| **M19** | Settings & content management | ⬜ Not started |
+| **M20** | Windows build & packaging | ⬜ Not started |
+| **M21** | Linux build & packaging | ⬜ Not started |
+| **M22** | Android host, mobile parity & APK/AAB | ⬜ Not started |
+| **M23** | Release engineering & CI | ⬜ Not started |
+| **M24** | QA, performance & security hardening | ⬜ Not started |
+| **M25** | Later wave (widgets, sync, audio, dual language, more) | ⬜ Not started |
+
+**Dependency order:** M0 → M1 → M2 → M3 + M4 → M5 → M6 → M7 → M8 → M9 → M10 → M11 → M12 → M13 → M14 → M15 → M16 → M17 → M18 → M19 → M20 → M21 → M22 → M23 → M24 → M25. M20/M21 can run alongside M16–M19 as smoke builds.
+
+---
+
+## Definition of Done (every milestone)
+
+- [ ] Feature implemented in the **shared** layer first (`internal/**`, `frontend/src/**`); no platform forks.
+- [ ] `go test -count=1 ./internal/...` passes.
+- [ ] `go test -tags sqlite_fts5 -count=1 ./internal/...` passes.
+- [ ] `go vet ./internal/... .` is clean.
+- [ ] `cd frontend && npm run check && npm run build` passes.
+- [ ] Bindings regenerated if any Go service method or model changed (`wails3 generate bindings -clean=true -ts -i`).
+- [ ] UI verified in light + dark at phone width (390×844) and desktop width (1360×860).
+- [ ] No hardcoded Bangla strings outside `frontend/src/lib/i18n/bn.ts`; no raw hex colors outside `app.css`.
+- [ ] Parity matrix updated if OS-specific behavior was touched.
+- [ ] ROADMAP boxes ticked; `docs/PROGRESS.md` entry added.
+- [ ] No secrets, keystores, or build artifacts committed.
+
+---
+
+## M0 — Documentation & architecture (DONE)
+
+- [x] Study Persona's cross-platform architecture (shared Go + Svelte, Wails v3, Android c-shared host).
+- [x] Confirm product identity: Islamic Guide / ইসলামিক সহায়িকা / `com.islamicguide.app`.
+- [x] Confirm v0.1 module set, Bangla-only UI, Baloo Da 2 UI font, Noto Naskh Arabic font.
+- [x] Confirm design direction: emerald + gold + cream, light + dark (system default), modern minimal + subtle Islamic geometry.
+- [x] Confirm Home screen content, mobile bottom nav (Home · Quran · Prayer · AI · More), AI layout (desktop drawer / mobile full screen), app icon direction.
+- [x] Write `docs/README.md` (index + decisions at a glance).
+- [x] Write `docs/CROSS_PLATFORM.md` (shells, parity contract, build, security, roadmap).
+- [x] Write `docs/BACKEND.md` (modules, data, content packs, AI grounding, MCP, scheduler, backup, events).
+- [x] Write `docs/FRONTEND.md` (shell, screens, components, reader, typography, i18n, design tokens, AI UX).
+- [x] Write `docs/STRUCTURE.md` (repo tree, platform file list, runtime data layout, code placement rules).
+- [x] Write `docs/ROADMAP.md` (this master checklist).
+
+---
+
+## M1 — Research, content sources & final spec
+
+**Content sources & licensing** (record every choice in `docs/CONTENT.md` with source URL, license text/permission, version, file sizes, row counts)
+
+- [ ] Quran Arabic text: choose source (e.g. Tanzil Uthmani text under its terms, or another redistributable mushaf text) and record terms.
+- [ ] Quran Bangla translation: shortlist candidates with clear redistribution permission; pick bundled default + optional extras.
+- [ ] Bangla tafsir: identify a source with permission (e.g. Islamic Foundation Bangladesh publications — request written permission if needed); mark bundled/optional/omitted.
+- [ ] Hadith Arabic + Bangla: shortlist collections with usable data + translation permission (e.g. Sahih al-Bukhari, Sahih Muslim, Riyad as-Salihin, etc.); choose v0.1 set.
+- [ ] Duas & Adhkar: choose core corpus (e.g. Hisnul Muslim / Fortress of the Muslim Bangla edition with permission) + categories.
+- [ ] Hijri calendar: choose conversion algorithm (tabular/Umm al-Qura/custom adjustment) + Islamic observance list.
+- [ ] Prayer times: collect reference tables for verification (Bangladesh + a few world cities) and finalize method list/defaults (e.g. Islamic Foundation Bangladesh default; MWL, Umm al-Qura, Karachi, ISNA, Egyptian, custom).
+- [ ] Cities dataset: Bangladesh districts/upazilas + major world cities (name Bangla + English, lat/lon, timezone).
+- [ ] Tasbih presets, worship defaults (5 farz, sunnah muakkadah/rawatib, witr, tilawat, zikr, fasting), daily ayah/hadith curated set size.
+- [ ] Write pack list: which packs are **bundled** vs **optional download** in v0.1, with size estimates.
+
+**Spec finalization**
+
+- [ ] `docs/CONTENT.md`: pack catalogue (id, kind, source, license, language, size, bundled/optional).
+- [ ] `docs/ARCHITECTURE.md`: final table list per module (columns, indexes, FTS tables) + tool names/schemas.
+- [ ] `docs/DESIGN.md`: finalize tokens from `FRONTEND.md` §8 (colors, type, spacing, icon set, component states).
+- [ ] `docs/ANDROID.md`: initialize parity log (starts empty; filled in M22).
+- [ ] `docs/PROGRESS.md`: initialize milestone log.
+- [ ] `docs/RELEASE.md`: release checklist draft.
+- [ ] `AGENTS.md`: golden rules, platform behavior map, check commands (from Persona's `AGENTS.md`).
+- [ ] AI system prompt draft in Bangla + 15+ grounding test cases (citation required, unknown answer, fiqh refusal, fabricated reference rejection).
+- [ ] Final app icon design spec (8-point star medallion, emerald/cream/gold) as SVG + exported PNG sizes.
+- [ ] Optional: research Persona's Android host details that will be reused in M22.
+
+**Done when:** every content source has a recorded license status; bundle/optional pack list is fixed; module tables and tool names are documented; design tokens and icon spec are final.
+
+---
+
+## M2 — Toolchain & repository skeleton
+
+**Toolchain (dev machine)**
+
+- [ ] Go 1.26+ installed, CGO enabled.
+- [ ] Wails v3 CLI installed (`wails3` on PATH).
+- [ ] Node.js 22+ and npm.
+- [ ] Windows: MinGW-w64 gcc on PATH (`CC` set).
+- [ ] Linux (when available): GTK 3 + WebKit2GTK 4.1 dev packages.
+- [ ] Android: JDK 21, Android SDK platform 35 + build-tools 35.0.0 + platform-tools, NDK 26.3+.
+- [ ] Task runner available (`task` or `wails3 task`).
+
+**Repository skeleton**
+
+- [ ] `git init` + first commit (recommended).
+- [ ] `go mod init islamic-guide` (`go 1.26.0`).
+- [ ] `.gitignore` (bin/, frontend/bindings/, node_modules/, dist, jniLibs, keystores, local DBs).
+- [ ] `main.go` — Wails v3 app shell embedding `frontend/dist`, placeholder window (title ইসলামিক সহায়িকা, 1360×860, min 960×640, background cream).
+- [ ] `main_android.go` — `//go:build android` entrypoint registration.
+- [ ] `platform_desktop.go` / `platform_android.go` — stub hooks with identical signatures.
+- [ ] `events.go` — event name constants + payload structs + emit helper.
+- [ ] `appservice.go` — `AppService.GetStatus` stub (app name, version, platform, data dir).
+- [ ] `build/config.yml` — product info (Islamic Guide, `com.islamicguide.app`, version 0.1.0, description) + dev mode.
+- [ ] `build/Taskfile.yml`, root `Taskfile.yml` (dev, build, run, package, test, check:frontend, includes for windows/linux/android).
+- [ ] `frontend/` scaffold: `package.json`, `vite.config.ts`, `tsconfig.json`, `svelte.config.js`, `index.html` (CSP, `viewport-fit=cover`), `src/main.ts`, `src/App.svelte` placeholder.
+- [ ] Wails bindings generation works (`frontend/bindings/` produced).
+- [ ] `wails3 dev -config ./build/config.yml` opens the desktop window on Windows.
+- [ ] `npm run check` and `npm run build` pass.
+- [ ] `AGENTS.md` committed.
+
+**Done when:** dev window opens showing live backend status from `AppService.GetStatus`; frontend build + checks pass; first commit made.
+
+---
+
+## M3 — Backend foundation
+
+**Runtime & paths (`internal/app`)**
+
+- [ ] `app.go`: `Runtime` struct, `Start(Config)`, `Close()`, `Version` constant, wiring order (store → secrets → content → modules → ai → mcp → scheduler → server).
+- [ ] `paths.go`: data dir, DB path, attachments, content, backups, exports, logs, staging dirs; `ISLAMIC_GUIDE_DATA_DIR` override.
+- [ ] `paths_desktop.go` (`!android`): `%APPDATA%\IslamicGuide`, XDG data dir, macOS fallback.
+- [ ] `paths_android.go` (`android`): `filesDir/IslamicGuide` via Wails mobile storage path.
+- [ ] `local_server_other.go` / `local_server_android.go`: `LocalServerSupported()`.
+- [ ] Tests for path resolution and env override.
+
+**Store (`internal/store`)**
+
+- [ ] `store.go`: open SQLite with pragmas (WAL, foreign_keys, busy_timeout, synchronous, page_size), `SetMaxOpenConns(1)`, tx helper.
+- [ ] `migrations.go`: `schema_migrations(module, version, applied_at)`, per-module ordered application in transaction, append-only guard.
+- [ ] `settings.go`: typed get/set + validation (`mcp_port`, `timezone`, `theme`, etc.).
+- [ ] `attachments.go`: metadata table + file storage under `<dataDir>/attachments/<module>/`.
+- [ ] `audit.go`: `activity_log`, `audit_log` tables + insert/query helpers.
+- [ ] `fts.go`: FTS5 availability detection, create/rebuild helpers, external-content table helper, `LIKE` fallback.
+- [ ] Core table migrations: settings, attachments, tags, activity_log, audit_log, content_packs, ai_*, mcp_*, local_tokens, backup_runs.
+- [ ] Tests: migrations apply once, rollback on error, FTS fallback, settings validation.
+
+**Secrets (`internal/secrets`)**
+
+- [ ] `secrets.go`: `Store` interface (`Set/Get/Delete/Has`), key naming convention, `0600` fallback file.
+- [ ] `platform_keyring.go` (`!android`): `go-keyring`.
+- [ ] `platform_android.go` (`android`): `application.Mobile.Secure*` + fallback.
+- [ ] Tests: fallback file permissions, round-trip, missing key behaviour.
+
+**Module & tool registry**
+
+- [ ] `internal/modules/registry.go`: `Module` interface, `Registry` (fixed order, names, migrations collection, start/stop, lookup by name).
+- [ ] `internal/ai/tools.go`: `Tool`, `ToolKind`, `Registry` (register, list, lookup, schema validation), result envelope `{ok,data|error}`, name validation regex.
+- [ ] Approval/audit wrapper skeleton: write/delete hooks with `before_json` snapshot via module get-tool, `audit_log` statuses, undo dispatch.
+- [ ] Tests: registry order, duplicate tool rejection, schema validation, delete-never-auto-approved rule.
+
+**Content core (`internal/content`)**
+
+- [ ] `manifest.go`: manifest struct, checksum verify, `minAppVersion` check, kind constants.
+- [ ] `registry.go`: installed packs query, available packs list, storage stats struct.
+- [ ] `importer.go`: skeleton (full logic in M5).
+- [ ] `normalize.go`: Arabic harakat/tatweel stripper (search key), Bangla Unicode normalization, Arabic↔Bangla transliteration map helper; unit tests with real examples.
+
+**Scheduler, notify, server**
+
+- [ ] `internal/scheduler`: ticker job runner, job registration, last-run/error tracking, panic-safe, tests with fake clock.
+- [ ] `internal/notify`: reminder hook type + dispatch to platform hook.
+- [ ] `internal/server`: `Options{Port, Disabled}`, `Start/Stop/Running/BaseURL`, `GET /health` → `{status, version, name}`, 127.0.0.1 binding only, port-conflict error surfaced; tests (health, disabled mode, port conflict).
+
+**Done when:** `wails3 dev` shows runtime status (data dir, DB schema version, modules list, local server state); all backend foundation tests pass with both tags.
+
+---
+
+## M4 — Frontend foundation & design system
+
+**Design tokens & fonts**
+
+- [ ] `app.css`: Tailwind v4 import, `:root` + `.dark` tokens from `FRONTEND.md` §8.1 (bg, surface, surface-muted, border, text, text-muted, primary*, accent*, success, warning, danger, info, overlay), radius, spacing, shadows, transitions.
+- [ ] `color-scheme` + `html.dark` handling; base typography (Baloo Da 2 for UI, Noto Naskh Arabic class for Arabic).
+- [ ] Download and bundle **Baloo Da 2** woff2 (weights 400–800, Bangla + Latin subsets) in `frontend/src/assets/fonts/` + `OFL.txt`.
+- [ ] Download and bundle **Noto Naskh Arabic** woff2 (weights 400–700) + `OFL.txt`.
+- [ ] `@font-face` declarations, preload critical weights, `font-display: swap`, verify zero network font requests.
+- [ ] Custom SVG icon set: qibla compass, tasbih beads, mosque dome, crescent, mushaf, 8-point star medallion.
+- [ ] App icon master `build/appicon.png` (emerald field, cream star, gold crescent-star) + size exports (256/512/1024).
+
+**i18n, theme, utilities**
+
+- [ ] `lib/i18n/bn.ts`: grouped Bangla catalog (nav, common, home, quran, prayer, hadith, duas, tasbih, worship, journal, calendar, daily, ai, settings, errors, empty states).
+- [ ] `lib/i18n/format.ts`: Bangla numerals, Bangla/Hijri/Gregorian date formatting, relative time, time formatting, input digit normalization; tests.
+- [ ] `lib/i18n/index.ts`: `t(key, params)` + locale state (bn only for now, structure ready for en).
+- [ ] `lib/theme.svelte.ts`: `system | light | dark`, OS change listener, persist via settings, `.dark` toggle.
+- [ ] `lib/viewport.svelte.ts`: `isMobileViewport()` (max-width 899px).
+- [ ] `lib/back.svelte.ts`: handler stack + `islamic-guide:back` listener.
+
+**API layer & stores**
+
+- [ ] `lib/api/client.ts`: wrapper around generated bindings with unified error handling (Bangla messages) + toast on failure.
+- [ ] `lib/api/events.ts`: typed `on('islamic-guide:changed' | 'ai:*' | 'reminder:fired' | 'backup:progress' | 'content:progress' | 'server:status')`.
+- [ ] `lib/api/app.ts`: status, settings get/set.
+- [ ] `lib/stores/app.svelte.ts`: active screen, sub-route history, profile, status.
+- [ ] `lib/stores/notifications.svelte.ts`: reminder feed + unread count.
+- [ ] `lib/stores/palette.svelte.ts`: command palette / search open state.
+- [ ] `lib/stores/reader.svelte.ts`: Arabic/translation font sizes, translation visibility (persisted).
+- [ ] `lib/stores/ai.svelte.ts`: placeholder state shape for M16.
+- [ ] `lib/toast.svelte.ts`: toast queue (Bangla, calm styling).
+
+**Shell & navigation**
+
+- [ ] `App.svelte` desktop: sidebar (brand mark + ইসলামিক সহায়িকা, grouped nav, footer), top bar (search trigger, date slot, AI toggle slot, notifications), main content, overlay hosts.
+- [ ] `App.svelte` mobile: off-canvas sidebar drawer, compact top bar, `BottomNav` (হোম · কুরআন · নামাজ · AI · আরও), safe-area padding.
+- [ ] Screen registry + navigation (Home, Quran, Hadith, Prayer, Duas, Tasbih, Worship, Journal, Calendar, Daily, AI, More, Settings, Search) with placeholder screens.
+- [ ] More hub screen listing all modules not in the bottom nav.
+- [ ] Toast host, modal host, drawer host, command palette skeleton.
+
+**Shared primitive components** (`lib/components/`)
+
+- [ ] Button (variants: primary, secondary, ghost, danger; sizes; loading state).
+- [ ] IconButton, Input, Select, Textarea, Checkbox, Switch, SearchInput, Stepper.
+- [ ] Modal, Drawer, ConfirmDialog (focus trap, Escape, mobile full-width behavior).
+- [ ] Tabs, Chip, Badge, ProgressBar, ProgressRing, Skeleton, EmptyState, PageHeader, SectionTitle, Table.
+- [ ] `ArabicText`, `AppIconMark` (geometric star SVG), geometric divider/watermark asset.
+- [ ] Component demo/verification pass in light + dark, mobile + desktop.
+
+**Done when:** app shell navigates between placeholder screens on desktop and mobile layouts; all tokens/fonts render correctly offline; `npm run check && npm run build` pass; visual check at 390px and 1360px in both themes.
+
+---
+
+## M5 — Content pipeline & packs
+
+**Importer engine**
+
+- [ ] Finalize pack manifest JSON schema (per `BACKEND.md` §5.1) + validation.
+- [ ] Pack archive format: zip with `manifest.json` + data files (JSONL/CSV/SQLite-ready) + optional license file.
+- [ ] Importer: table allowlist per pack kind, checksum verification, `minAppVersion` gate, batched transactions, idempotent re-import, upgrade path.
+- [ ] Pack removal: delete pack rows, run incremental `VACUUM`, protect built-in packs.
+- [ ] FTS index rebuild once per pack import; external-content FTS tables with triggers.
+- [ ] Bundled packs: `go:embed` archive files, first-run import on startup with progress, fast path when already installed.
+- [ ] Optional downloads: HTTPS-only fetch, size cap, checksum verify, staging in `<dataDir>/content`, resume/retry, `content:progress` events.
+- [ ] `content_packs` rows updated with size/row counts/checksum/installed_at.
+- [ ] `ContentService` + `appservice_content.go`: list installed, list available, install, remove, storage stats, compact DB, update check.
+- [ ] Pack build scripts (Go or Node tool in `tools/packs/`) that convert raw source files into signed/checksummed pack archives from `docs/CONTENT.md` sources.
+- [ ] Tests: import idempotency, checksum failure, version gate, remove + vacuum, FTS search after import, normalization cases.
+
+**First packs**
+
+- [ ] `quran-text` (Arabic, Uthmani) pack built and imported.
+- [ ] `quran-translation-bn` (default Bangla) pack built and imported.
+- [ ] `duas-core` pack built and imported.
+- [ ] `hadith-core` pack(s) built (at least the first collection set chosen in M1).
+- [ ] `hijri-calendar` data pack/table seeded.
+- [ ] Cities dataset seeded (Bangladesh + world cities).
+- [ ] Optional packs list wired in Settings data (even if content is added later).
+
+**Done when:** a fresh data dir auto-imports bundled packs on first start; Settings → Content (via `ContentService`) reports accurate sizes/counts; removing an optional pack frees space; corpus-size latency test passes.
+
+---
+
+## M6 — Quran module (reader + search)
+
+**Backend (`internal/modules/quran`)**
+
+- [ ] Migrations: `surahs`, `ayahs`, `quran_translations`, `quran_tafsir`, `quran_bookmarks`, `quran_last_read` (+ FTS5 tables).
+- [ ] Pack importers: `quran_text`, `quran_translation`, `quran_tafsir`.
+- [ ] Service: `ListSurahs`, `GetSurah(number, translationId)`, `GetAyah(surah, ayah, translationId)`, `Search(query, translationId, limit, offset)`, `ListTranslations`, `AddBookmark`, `DeleteBookmark`, `ListBookmarks`, `GetLastRead`, `SetLastRead`.
+- [ ] Search: FTS5 ranked, Arabic + Bangla translation search, snippet with reference, pagination; normalized query.
+- [ ] Tools: `quran_search`, `quran_get_ayah`, `quran_get_surah`, `quran_list_translations`, `quran_list_bookmarks`, `quran_get_last_read`, `quran_add_bookmark`, `quran_set_last_read`, `quran_delete_bookmark`.
+- [ ] Tests: import, surah/ayah fetch, search ranking + fallback, bookmarks, last read, tool schemas/handlers.
+- [ ] `appservice_quran.go` + `islamic-guide:changed` events.
+
+**Frontend (`screens/quran`)**
+
+- [ ] Quran home: last-read card (continue), tabs/list for Surah / Bookmarks / Search.
+- [ ] `SurahListItem`: number medallion, Arabic name, Bangla name/meaning, ayah count, Makki/Madani badge.
+- [ ] Reader: continuous surah scroll, `AyahRow` (Arabic + Bangla translation + reference + actions), verse-number 8-point star medallion.
+- [ ] Reader controls: translation picker (installed translations), translation show/hide, Arabic size slider, translation size slider, jump-to-ayah, previous/next surah.
+- [ ] Verse actions: bookmark toggle, copy (Arabic + translation + reference), share (Wails/platform share or copy fallback).
+- [ ] Search screen: input, results with reference + snippet, tap opens reader at ayah, empty/loading states.
+- [ ] Bookmarks list with remove + open.
+- [ ] Auto-save last read as user scrolls/opens; "continue reading" updates Home.
+- [ ] Mobile single-pane navigation with back handling; desktop two-pane (list + reader).
+- [ ] Light/dark + 390px/1360px verification.
+
+**Done when:** user can browse all surahs, read Arabic + Bangla translation, search, bookmark, and resume last read; all tests pass.
+
+---
+
+## M7 — Prayer times & Qibla module
+
+**Backend (`internal/modules/prayer`)**
+
+- [ ] Prayer-time engine (pure Go): solar position (NOAA algorithm), imsak, fajr, sunrise, dhuhr, asr, maghrib, isha, midnight, last third; methods: Islamic Foundation Bangladesh, Muslim World League, Umm al-Qura, Karachi, ISNA, Egyptian, Custom (fajr/isha angles, maghrib delay, imsak offset); Asr: Hanafi / Shafi; high-latitude rules (Middle of Night, Seventh of Night, Angle-Based, None); timezone/DST handling.
+- [ ] Qibla: great-circle bearing to Kaaba + distance; tests against known city bearings.
+- [ ] Migrations: `prayer_settings`, `prayer_locations` (saved cities with lat/lon/timezone), seeded cities.
+- [ ] Service: `GetTimes(date, location, settings)`, `GetMonth`, `GetNextPrayer(now)`, `GetQibla(location)`, `ListCities(query)`, `SetLocation`, `SetMethod`, `GetSettings`.
+- [ ] Scheduler jobs: next-prayer computation + per-minute adhan reminder scan → `reminder:fired` with prayer name; per-prayer enable/offset settings.
+- [ ] Tools: `prayer_times_for_date`, `prayer_qibla`, `prayer_get_settings`, `prayer_set_location`, `prayer_set_method`.
+- [ ] Tests: reference tables for Dhaka + world cities (±1–2 min tolerance), high-latitude cases, Asr madhab difference, qibla bearings, reminder firing.
+- [ ] `appservice_prayer.go` + events.
+
+**Frontend (`screens/prayer`)**
+
+- [ ] Prayer home: next prayer card with live countdown, today's five times + sunrise, active prayer highlight.
+- [ ] Monthly table view (date, five times) for chosen month.
+- [ ] Settings panel: location (search cities, manual lat/lon, timezone), method, Asr madhab, high-latitude rule, per-prayer reminder toggles + offsets.
+- [ ] Qibla tab: `QiblaCompass` dial with bearing + distance, instructions; device compass hook interface (Android implementation in M22) with manual fallback.
+- [ ] Notification permission prompt hook (mobile) + in-app reminder toast.
+- [ ] `PrayerTimesCard` reusable component wired for Home.
+- [ ] Light/dark + mobile/desktop verification.
+
+**Done when:** times match reference data for Dhaka and test cities; countdown and reminders fire; qibla bearing renders; settings persist.
+
+---
+
+## M8 — Hadith module
+
+**Backend (`internal/modules/hadith`)**
+
+- [ ] Migrations: `hadith_collections`, `hadith_books`, `hadiths`, `hadith_translations`, `hadith_bookmarks` (+ FTS5).
+- [ ] Pack importer: `hadith_collection`.
+- [ ] Service: `ListCollections`, `ListBooks(collectionId)`, `ListHadiths(bookId, page)`, `GetHadith(id, translationLang)`, `Search(query, collectionId, limit, offset)`, bookmark add/delete/list.
+- [ ] Tools: `hadith_search`, `hadith_get`, `hadith_list_collections`, `hadith_list_bookmarks`, `hadith_add_bookmark`, `hadith_delete_bookmark`.
+- [ ] Tests: import, search, pagination, bookmarks, tools.
+- [ ] `appservice_hadith.go` + events.
+
+**Frontend (`screens/hadith`)**
+
+- [ ] Collections list with installed state + download/install prompt for optional packs.
+- [ ] Collection → books/chapters list.
+- [ ] Reader: hadith cards (`HadithCard`) with Arabic, Bangla translation, grade/reference, bookmark; prev/next hadith navigation.
+- [ ] Search with collection filter, results with snippet → open hadith.
+- [ ] Bookmarks list.
+- [ ] Mobile single-pane + back handling; desktop list + reader.
+- [ ] Light/dark + viewport verification.
+
+**Done when:** at least the M1-chosen collections are readable with Bangla translation, searchable, and bookmarkable.
+
+---
+
+## M9 — Duas & Adhkar module
+
+**Backend (`internal/modules/duas`)**
+
+- [ ] Migrations: `dua_categories`, `duas`, `dua_translations` (Bangla meaning + transliteration), `dua_bookmarks`, `adhkar_daily_progress` (+ FTS5 on Bangla meaning).
+- [ ] Pack importer: `duas`.
+- [ ] Service: `ListCategories`, `ListDuas(categoryId)`, `GetDua(id)`, `Search(query)`, bookmarks, `GetDailyAdhkar(date)`, `ToggleAdhkarItem(date, duaId)`, `GetAdhkarProgress(date)`.
+- [ ] Tools: `duas_search`, `duas_list_categories`, `duas_get`, `duas_get_daily_adhkar`, `duas_add_bookmark`, `duas_toggle_adhkar_item`, `duas_delete_bookmark`.
+- [ ] Tests: import, search, daily progress reset per date, tools.
+- [ ] `appservice_duas.go` + events.
+
+**Frontend (`screens/duas`)**
+
+- [ ] Categories screen (Morning/Evening adhkar, after prayer, sleep, travel, etc.).
+- [ ] Dua list + `DuaCard` (Arabic, transliteration, Bangla meaning, reference, bookmark).
+- [ ] Daily adhkar view with checkable items, repeat counts (e.g. ৩ বার) and progress (`৩/৭`), completion state.
+- [ ] Search across duas.
+- [ ] Bookmarks list.
+- [ ] Mobile/desktop + light/dark verification.
+
+**Done when:** user can browse, search, bookmark duas and complete daily adhkar with persisted progress.
+
+---
+
+## M10 — Tasbih module
+
+**Backend (`internal/modules/tasbih`)**
+
+- [ ] Migrations: `tasbih_presets` (seeded: সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবার, লা ইলাহা ইল্লাল্লাহ, আস্তাগফিরুল্লাহ, দরুদ, custom), `tasbih_sessions` (preset, count, target, started_at, ended_at).
+- [ ] Service: `ListPresets`, `CreatePreset`, `DeletePreset`, `StartSession`, `Count(sessionId)`, `ResetSession`, `EndSession`, `History(limit)`, `Summary`.
+- [ ] Persist count on each tap; resume active session after app restart.
+- [ ] Tools: `tasbih_list_presets`, `tasbih_get_session`, `tasbih_summary`, `tasbih_create_preset`, `tasbih_count`, `tasbih_reset`, `tasbih_delete_preset`.
+- [ ] Tests: counting, reset, resume, history, tools.
+- [ ] `appservice_tasbih.go` + events.
+
+**Frontend (`screens/tasbih`)**
+
+- [ ] `TasbihCounter`: large circular tap target, count in Bangla digits, target ring (৩৩ / ১০০ / custom), haptic hook on mobile (if available), reset with confirm.
+- [ ] Preset picker (horizontal chips) + custom dhikr creation.
+- [ ] Session summary on completion (count, dhikr, time) + history list.
+- [ ] Light/dark + mobile/desktop verification.
+
+**Done when:** tapping increments and persists reliably across restarts; presets and history work.
+
+---
+
+## M11 — Worship tracker module (namaz, sunnah, qaza, habits)
+
+**Backend (`internal/modules/worship`)**
+
+- [ ] Migrations: `worship_items` (seeded defaults: 5 farz, sunnah muakkadah/rawatib, witr, tilawat, zikr, fasting), `worship_day_status`, `qaza_entries` (prayer, kind [farz/sunnah/witr], count, note, updated_at), `qaza_makeups` (date, prayer, kind, count), `habits`, `habit_logs` (unique habit_id+date).
+- [ ] Service: `GetDay(date)` (checklist with status), `MarkItem(date, itemId, status)`, `GetQazaSummary()` (remaining per prayer/kind), `AddQaza`, `UpdateQaza`, `DeleteQaza`, `MarkQazaMadeUp(prayer, kind, count)`, `ListHabits`, `AddHabit`, `UpdateHabit`, `ArchiveHabit`, `LogHabit(habitId, date, value)`, `HabitHistory(habitId, from, to)`, `Summary(date)`.
+- [ ] Streak & completion computations in Go/SQL (no stale stored values); monthly heatmap data.
+- [ ] Tools: `worship_get_day`, `worship_summary`, `worship_qaza_summary`, `worship_list_habits`, `worship_habit_history`, `worship_mark_prayer`, `worship_set_qaza`, `worship_add_habit`, `worship_log_habit`, `worship_delete_habit`, `worship_delete_qaza`.
+- [ ] Tests: day marking, qaza add/make-up math, streak calc, habit logs, tools.
+- [ ] `appservice_worship.go` + events.
+
+**Frontend (`screens/worship`)**
+
+- [ ] Tabs: আজ (Today) · কাযা (Qaza) · অভ্যাস (Habits).
+- [ ] `WorshipChecklist`: farz/sunnah/witr rows with status toggle, progress summary, date switcher for past days.
+- [ ] Qaza ledger: summary cards per prayer (remaining counts), add/edit/delete qaza, "made up" action reducing count, history.
+- [ ] Habits: habit cards with progress, add/edit/archive habit, `HabitHeatmap` monthly grid, streak stats.
+- [ ] Home ibadah summary wiring (`Summary`): namaz done count, qaza remaining, habit rings.
+- [ ] Light/dark + mobile/desktop verification.
+
+**Done when:** daily namaz/sunnah tracking, qaza accounting, and habits work end-to-end with correct streaks/totals and Home summary.
+
+---
+
+## M12 — Daily ayah / hadith module
+
+**Backend (`internal/modules/daily`)**
+
+- [ ] Migrations: `daily_items` (date, kind [ayah/hadith], ref module + id), `daily_reads` (date, kind, read_at, saved).
+- [ ] Deterministic selection: date-seeded from curated pool (no repeats until pool cycles); fallback if pool small.
+- [ ] Service: `GetToday()`, `GetByDate(date)`, `MarkRead(date, kind)`, `ToggleSaved`, `History(from, to)`.
+- [ ] Scheduler job: daily reminder (configurable time) → `reminder:fired` with daily card summary.
+- [ ] Tools: `daily_get_today`, `daily_get_history`, `daily_mark_read`.
+- [ ] Tests: deterministic pick, cycle coverage, read state, tools.
+- [ ] `appservice_daily.go` + events.
+
+**Frontend (`screens/daily` + Home card)**
+
+- [ ] `DailyCard` on Home: today's ayah + daily hadith, Arabic + Bangla translation + reference, tap opens source reader.
+- [ ] Daily screen: today's card expanded, archive by date, save/share.
+- [ ] Reminder settings entry.
+- [ ] Light/dark + viewport verification.
+
+**Done when:** Home shows today's ayah/hadith deterministically, opens the source, and the archive/reminder work.
+
+---
+
+## M13 — Journal module
+
+**Backend (`internal/modules/journal`)**
+
+- [ ] Migrations: `journal_entries`, `journal_tags`, `journal_entry_tags` (+ FTS5 on title/body).
+- [ ] Service: `List(filter, page)`, `Get(id)`, `Create`, `Update`, `Delete`, `Search(query)`, tags management.
+- [ ] Tools: `journal_list`, `journal_get`, `journal_search`, `journal_create`, `journal_update`, `journal_delete`.
+- [ ] Tests: CRUD, FTS search, tags, tools.
+- [ ] `appservice_journal.go` + events.
+
+**Frontend (`screens/journal`)**
+
+- [ ] Entries list (date, title, excerpt, tags) + search + tag filter.
+- [ ] Editor: title, Markdown body with preview, tags, autosave, delete confirm.
+- [ ] Mobile single-pane list/editor with back handling; desktop two-pane.
+- [ ] Light/dark + viewport verification.
+
+**Done when:** entries can be written, searched, tagged, edited, and deleted with autosave.
+
+---
+
+## M14 — Calendar (Hijri) module
+
+**Backend (`internal/modules/calendar`)**
+
+- [ ] Hijri↔Gregorian conversion (per chosen method; adjustable ±1 day setting), Hijri month names in Bangla, Islamic observance table (Ramadan, Eid, Ashura, etc.).
+- [ ] Migrations: `calendar_events` (title, description, start/end, all_day, hijri or gregorian basis, reminder_minutes, color/tag), `calendar_observances`.
+- [ ] Service: `HijriToday()`, `ConvertDate`, `MonthView(hijriYear, hijriMonth)` or Gregorian month with Hijri overlay, `ListObservances`, event CRUD, `Upcoming(limit)`.
+- [ ] Scheduler job: event reminders → `reminder:fired`.
+- [ ] Tools: `calendar_hijri_today`, `calendar_convert_date`, `calendar_list_events`, `calendar_list_observances`, `calendar_create_event`, `calendar_update_event`, `calendar_delete_event`.
+- [ ] Tests: conversion round-trips, month lengths, observance dates, reminders, tools.
+- [ ] `appservice_calendar.go` + events.
+
+**Frontend (`screens/calendar`)**
+
+- [ ] Month view: Hijri month grid with Hijri day, Gregorian date, Bangla date; today highlight; observance markers.
+- [ ] Day detail sheet: observances + events, add/edit event.
+- [ ] Upcoming events list; reminder settings.
+- [ ] Hijri + Bangla date widget for Home header.
+- [ ] Light/dark + viewport verification.
+
+**Done when:** month navigation, Hijri/Gregorian/Bangla dates, observances, and user events with reminders work.
+
+---
+
+## M15 — Home dashboard & global search
+
+**Backend**
+
+- [ ] `internal/modules/...` aggregates via `HomeService`: next prayer + today's times, daily ayah/hadith, last Quran read, worship summary (namaz/qaza/habits), Hijri + Bangla date, greeting data.
+- [ ] `SearchService`: parallel search across Quran, hadith, duas, journal, bookmarks with grouped results and limits.
+- [ ] `appservice_home.go`, `appservice_search.go`; tests.
+
+**Frontend (`screens/home`, global search)**
+
+- [ ] Home layout per `FRONTEND.md` §2.5: header (greeting + Hijri/Bangla date), `PrayerTimesCard` with countdown, Ask AI box, `DailyCard`, continue reading card, ibadah summary card, quick actions (Tasbih, Duas, Qibla, Hadith).
+- [ ] Desktop two-column grid; mobile single column with comfortable rhythm.
+- [ ] Skeleton loading; empty states when location/daily data not ready (e.g. "নামাজের সময় সেট করুন" CTA).
+- [ ] Global search / command palette: input, grouped results, keyboard navigation, opens target screen/record.
+- [ ] Light/dark + 320/390/1360px verification.
+
+**Done when:** Home is fully functional from real data and global search jumps to any record.
+
+---
+
+## M16 — AI assistant
+
+**Backend (`internal/ai`)**
+
+- [ ] `provider.go`: OpenAI-compatible client (`GET /models`, `POST /chat/completions` streaming + non-streaming, tools, tool_choice auto), timeouts, cancellation, error normalization (Bangla-friendly codes).
+- [ ] Provider management: CRUD with `key_ref` in secrets, test connection, model fetch → `ai_models`, KeyRoute preset (`127.0.0.1:11435/v1`, `auto`).
+- [ ] `engine.go`: sessions + messages persistence, streaming (`ai:delta`), tool loop (max 8 steps), read tools auto-run, write tools approval-gated (auto-approve off by default), delete tools always approval, pending approval map + cancel on stop/close, `ai:tool`, `ai:approval-request`, `ai:approval-resolved`, `ai:done`.
+- [ ] System prompt (Bangla) in `prompts/` implementing `BACKEND.md` §6.3 grounding rules + screen context note + date/time/timezone.
+- [ ] Citation capture: tool results with Quran/hadith/dua references stored as `citations_json` and emitted in final message.
+- [ ] Audit + undo: snapshots, statuses, undo handlers per tool kind, `audit_log` queries, undo API.
+- [ ] All module tools registered and wrapped (approval + audit + schema validation).
+- [ ] Tests: provider client with mock server (stream + tool calls), tool loop max steps, approval/reject flow, delete always asks, audit/undo round-trips, prompt grounding test cases from M1.
+- [ ] `appservice_ai.go` + events.
+
+**Frontend (`screens/ai` + `components/ai/`)**
+
+- [ ] Desktop AI side drawer (resizable, persists open state) + top bar toggle; mobile full-screen AI screen + bottom-nav tab.
+- [ ] Sessions list, new chat, rename/delete, message history, streaming text, Stop button, copy, retry on error.
+- [ ] `AIToolCallCard` (running/done/failed, Bangla tool labels), `ApprovalCard` (summary + অনুমোদন/প্রত্যাখ্যান), `CitationChip` → opens reader at reference, `ArabicText` blocks from structured tool data.
+- [ ] Disclaimer under composer + empty state: "AI-এর উত্তর ভুল হতে পারে। দ্বীনি মাসআলায় নির্ভরযোগ্য আলেমের পরামর্শ নিন।"
+- [ ] No-provider setup card → Settings → AI; 3 example Bangla prompts; screen context passed from active screen.
+- [ ] Settings → AI: providers list/add/edit/delete/test, model picker, default model, auto-approve toggle, audit list with undo.
+- [ ] Light/dark + mobile/desktop verification.
+
+**Done when:** with a configured provider, a user can chat in Bangla, get grounded answers with tappable citations, approve/reject write actions, and undo from the audit list; no-provider state guides setup cleanly.
+
+---
+
+## M17 — MCP & local server
+
+**Backend**
+
+- [ ] Local server routes on desktop: `GET /health`, `/mcp` (Streamable HTTP, JSON-RPC 2.0), `GET /api/v1/...` reserved; port setting + conflict error; disabled on Android.
+- [ ] MCP server: `initialize`, `tools/list` (read-only filter), `tools/call` (same handlers, `actor=mcp`, audit snapshots, `mcp_call_log`, no approval prompt), capabilities.
+- [ ] Auth: bearer token (32 random bytes, base64url) in `internal/secrets` + `local_tokens`; 401 on missing/wrong; rotate; light per-token rate limit.
+- [ ] MCP client: `stdio` (spawn on demand, keep alive, restart once, stop on close, stderr ring buffer) and `http` (url + headers); test connection → `tools/list` → `mcp_server_tools` sync; tools exposed to AI as `mcp_<server>_<tool>` with `readOnlyHint` mapping + 50k truncation.
+- [ ] `MCPService` + `appservice_mcp.go` + `server:status` events.
+- [ ] Tests: auth, read-only mode, tools/list/call, token rotation, client sync logic with fake server.
+
+**Frontend (Settings → MCP)**
+
+- [ ] Server panel (desktop): status, URL, token reveal/copy/rotate, read-only toggle, copy-paste client snippets (Claude/Cursor/OpenCode style JSON).
+- [ ] Android: "লোকাল MCP সার্ভার এই ডিভাইসে উপলব্ধ নয়" state, URL/token hidden.
+- [ ] External servers: list, add/edit/delete (stdio/http), test connection, per-tool enable toggles, last call log view.
+- [ ] Light/dark + viewport verification.
+
+**Done when:** an external MCP client can list and call tools on desktop with bearer auth; read-only mode blocks writes; Android shows the server as unavailable; external MCP tools appear in AI chat.
+
+---
+
+## M18 — Backup & restore
+
+**Backend (`internal/modules/backup`)**
+
+- [ ] Backup builder: `VACUUM INTO` snapshot in data-dir staging, copy attachments, `manifest.json` (app/schema version, installed packs, row counts, db sha256), non-secret `settings.json`, zip, retention (default 10), `backup_runs` row, `backup:progress` events.
+- [ ] `Target` interface + `FolderTarget`; staging under `<dataDir>/islamic-guide-backup-*` (never `os.TempDir()`).
+- [ ] Restore: manifest read, checksum + schema version checks, archive safety limits (entries, sizes, ratio, no symlinks), extraction bounds, pre-restore safety backup, stop jobs/streams/DB, replace DB (+ remove `-wal`/`-shm`) + attachments + settings, reopen, migrate, verify packs, emit change events.
+- [ ] Scheduled auto backup job + startup stale check.
+- [ ] Tools: `backup_list`, `backup_status`, `backup_now`.
+- [ ] Tests: create → restore round-trip, corrupt zip rejection, zip-bomb/limit rejection, schema-newer refusal, retention pruning, pack manifest check.
+- [ ] `appservice_backup.go` + events.
+
+**Frontend (Settings → Backup)**
+
+- [ ] Backup panel: "এখনই ব্যাকআপ নিন", target folder display + choose folder, backup list (date, size, trigger), retention setting, auto-backup toggle/time.
+- [ ] Restore flow: pick file (or list), validation summary, destructive confirm + automatic safety backup, progress, reload state.
+- [ ] Android: sandbox `backups/` folder for backups; "ফাইল থেকে রিস্টোর" via SAF picker.
+- [ ] Light/dark + viewport verification.
+
+**Done when:** backup zip restores cleanly on desktop and Android (emulator), unsafe archives are refused, and scheduled backups run.
+
+---
+
+## M19 — Settings & content management
+
+- [ ] Settings home with grouped sections: Profile & timezone, Appearance (system/light/dark), Language (বাংলা), Location & prayer, Content & storage, AI, MCP, Backup & restore, About.
+- [ ] Content & Storage panel: installed packs (size, version, source/license link, remove if optional), available packs (install), database size, row counts, "ডাটাবেস কম্প্যাক্ট করুন" action, storage breakdown.
+- [ ] Appearance: theme selector, preview; persisted instantly.
+- [ ] Profile: name, timezone (default Asia/Dhaka), Hijri adjustment ±1.
+- [ ] About: version, data dir path, platform, license/OFL notices for bundled fonts and content.
+- [ ] `AppService` methods for status/settings/open data folder; `ContentService` wiring.
+- [ ] Mobile layout for Settings with back handling.
+- [ ] Light/dark + viewport verification.
+
+**Done when:** every setting persists and takes effect immediately; content packs can be installed/removed with live size updates.
+
+---
+
+## M20 — Windows build & packaging
+
+- [ ] `build/windows/Taskfile.yml`: `windows:build` (production tags, `-H windowsgui`, `-ldflags "-w -s"`), `windows:package`.
+- [ ] Icon `.ico` + version resource (`info.json`, `wails3 generate syso`).
+- [ ] NSIS installer script (per-user install, start menu shortcut, uninstaller) → `bin/islamic-guide-amd64-installer.exe`.
+- [ ] Portable `bin/islamic-guide.exe` runs on a clean Windows profile (fresh `%APPDATA%\IslamicGuide`).
+- [ ] First-run flow works: packs import, DB created, window shows Home.
+- [ ] Smoke checks: launch, navigate main screens, backup, restart persistence.
+- [ ] SHA-256 checksums generated.
+
+**Done when:** both portable `.exe` and NSIS installer are produced from `wails3 task windows:*` and pass smoke checks.
+
+---
+
+## M21 — Linux build & packaging
+
+- [ ] `build/linux/Taskfile.yml`: `linux:build` (`-tags gtk3,production,sqlite_fts5`), `linux:package`.
+- [ ] `.desktop` entry, app icon sizes, nfpm `nfpm.yaml` metadata/version.
+- [ ] AppImage recipe/asset.
+- [ ] Run `linux:package` on a Linux host/CI runner → `bin/islamic-guide`, `bin/islamic-guide.deb`, `bin/islamic-guide-x86_64.AppImage`.
+- [ ] Smoke test: `/health` responds, app launches, data dir at XDG path, fresh-install import works.
+- [ ] SHA-256 checksums generated.
+
+**Done when:** all three Linux artifacts build in CI and the binary passes the launch + `/health` smoke test.
+
+---
+
+## M22 — Android host, mobile parity & APK/AAB
+
+**Host project (`build/android`)**
+
+- [ ] Gradle project from Persona's `build/android` pattern: `applicationId com.islamicguide.app`, `versionName 0.1.0`, `versionCode 1`, namespace/Java package `com.wails.app` (JNI symbols).
+- [ ] `MainActivity` (WebViewAssetLoader at `https://wails.localhost`, origin-scoped `WebMessageListener` bridge + document-start shim, no `addJavascriptInterface`), `ExternalLinks`, back callback → `islamic-guide:back`.
+- [ ] Manifest: minimal permissions (INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, foreground service only if used), `allowBackup="false"`.
+- [ ] App name `ইসলামিক সহায়িকা` in `strings.xml`; launcher + adaptive icons from `build/appicon.png`.
+- [ ] `scripts/androidtool`: `check-deps`, `compile` (NDK, `GOOS=android`, `c-shared`, `-tags production|debug,android,sqlite_fts5`), `assemble`, `run-apk`, `ensure-emulator`, `logs`.
+- [ ] `build/android/Taskfile.yml`: `install:deps`, `build`, `package`, `package:fat`, `bundle`, `bundle:fat`, `run`, `run:device`, `deploy-device`, `deploy-emulator`.
+
+**Platform Go files**
+
+- [ ] `main_android.go` active; `platform_android.go`: lifecycle tracking, background reminder notifications, optional foreground service for long jobs; `platform_desktop.go` parity stubs.
+- [ ] `internal/app/paths_android.go`, `local_server_android.go`, `internal/secrets/platform_android.go` active and tested on emulator.
+- [ ] Compass hook: Android sensor → `QiblaCompass` (if available in Wails v3 host; otherwise document manual fallback only).
+- [ ] Haptic feedback hook for Tasbih (optional, if host supports it).
+
+**Mobile UI & parity checks**
+
+- [ ] Mobile shell: drawer, compact top bar, bottom nav (হোম · কুরআন · নামাজ · AI · আরও), safe areas, IME resizing.
+- [ ] Phone-width sweep of every screen + overlays at 360/390/412 px in light + dark; pixel pass (touch targets, wrapping, scrollable modals).
+- [ ] Hardware/gesture back closes modals, drawers, reader panes, AI screen, then exits at root.
+- [ ] Secrets stored via Android Keystore-backed storage; MCP shows unavailable with no `11437` listener.
+- [ ] SAF restore verified end-to-end; sandbox backups folder works.
+- [ ] Reminder notifications appear when backgrounded; permission flow handled.
+- [ ] Debug APK installed and launched on emulator; logcat clean of secrets/payloads.
+- [ ] Release APK (arm64 + fat) → `bin/islamic-guide.apk`; AAB → `bin/islamic-guide.aab`; verified with `aapt2` + `apksigner`; SHA-256 recorded.
+- [ ] `docs/ANDROID.md` parity log completed for every row in `CROSS_PLATFORM.md` §9.
+
+**Done when:** release APK runs the full app on emulator/device with all modules, back navigation, notifications, backup/restore, and secrets parity verified.
+
+---
+
+## M23 — Release engineering & CI
+
+- [ ] `.github/workflows/desktop-packages.yml`: build Windows portable + NSIS and Linux binary/.deb/AppImage on hosted runners; `/health` smoke; upload artifacts + SHA-256.
+- [ ] Optional Android workflow (build APK/AAB with SDK/NDK, upload artifacts).
+- [ ] Version sync script/check: `internal/app/app.go`, `build/config.yml`, `build/windows/info.json`, `build/linux/nfpm/nfpm.yaml`, `build/android/app/build.gradle`, `frontend/package.json`.
+- [ ] `docs/RELEASE.md` final checklist; `CHANGELOG.md`; `README.md` (product overview, screenshots, build instructions, download table); `LICENSE` (code) + third-party license notices (fonts OFL, content pack licenses).
+- [ ] `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Persona pattern).
+- [ ] Tag `v0.1.0`; publish release artifacts + checksums.
+
+**Done when:** CI produces all desktop packages from a tag and the release checklist passes end-to-end.
+
+---
+
+## M24 — QA, performance & security hardening
+
+- [ ] Corpus-size benchmarks: cold start, Quran search latency, hadith search latency, DB size per pack, memory ceiling; fix regressions.
+- [ ] Data integrity: DB integrity check on open/close, `PRAGMA optimize`, WAL checkpoint behavior, compact action verified.
+- [ ] Accessibility pass: contrast AA in both themes, focus rings, keyboard navigation (desktop), touch target audit, screen-reader labels on icon buttons.
+- [ ] Edge cases: empty DB, no location set, no AI provider, offline mode, corrupt pack, interrupted download, low disk space, timezone/DST changes, Hijri ±1.
+- [ ] Security review: secrets never in logs/backups/DB, CSP verified, Android bridge/navigation allowlist, restore archive limits, MCP auth, tool input validation.
+- [ ] Full parity matrix re-verified; `docs/PROGRESS.md` complete; known-issues list written.
+
+**Done when:** all checks pass on Windows, Linux, and Android builds with no open blocker bugs.
+
+---
+
+## M25 — Later wave (after v0.1)
+
+- [ ] **Home-screen widgets:** Android AppWidget (today's prayer times + next prayer + daily ayah) and Windows widget, both fed by shared Go services through native hosts; update scheduling + tap-to-open.
+- [ ] **More worship insights:** monthly/yearly namaz & qaza reports, habit trend charts, Ramadan mode (fasting tracker, tarawih, quran khatm plan), "sunnah missed" stats.
+- [ ] **More modules:** e.g. Zakat calculator, inheritance calculator, 99 Names of Allah (asmaul husna), Prophet stories / seerah timeline, Islamic Q&A library, kids mode — each via the module system.
+- [ ] **Offline audio:** Quran recitation + adhan audio packs (download-on-demand, background playback on Android, desktop player).
+- [ ] **Cloud sync (optional):** E2E-encrypted multi-device sync reusing Persona's `internal/backupsync` pattern (Supabase/Firebase adapters), with local backup still first.
+- [ ] **Dual language:** English UI + translations (locale switch, `en.ts`), more languages after.
+- [ ] **More translations/tafsir/hadith packs:** expanded optional catalogue in Settings → Content.
+- [ ] **AI enhancements:** optional on-device/offline model support if feasible, voice input, streaming TTS, richer citation previews, evaluation suite expansion.
+- [ ] **Sharing & export:** journal export to Markdown, daily card image share, backup export to user-chosen folder on Android via SAF.
+
+---
+
+## Decisions log (append as we go)
+
+| Date | Milestone | Decision |
+|---|---|---|
+| — | M0 | Stack: Go 1.26 + Wails v3 + SQLite (CGO, FTS5) + Svelte 5 / TS / Vite 8 / Tailwind v4 |
+| — | M0 | Identity: Islamic Guide / ইসলামিক সহায়িকা / `com.islamicguide.app` |
+| — | M0 | Bangla-only UI v1; fonts Baloo Da 2 (UI) + Noto Naskh Arabic (Arabic) |
+| — | M0 | Emerald + gold + cream; light + dark system default; modern minimal + subtle Islamic geometry |
+| — | M0 | Mobile nav: হোম · কুরআন · নামাজ · AI · আরও; AI = desktop side drawer / mobile full screen |
+| — | M0 | App icon: flat 8-point star medallion, emerald field, cream lines, gold crescent-star, no text |
