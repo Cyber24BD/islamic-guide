@@ -13,12 +13,12 @@ The shared Svelte UI for **Islamic Guide** (ইসলামিক সহায�
 |---|---|---|
 | Framework | Svelte 5 (runes) + TypeScript | `$props`, `$state`, `$derived`, `$effect` |
 | Build | Vite 8 | `npm run build`, `npm run check` (`svelte-check`), dev port `9247` |
-| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) | Theme tokens as CSS variables in `app.css`; dark variant |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) | Theme tokens as CSS variables in `frontend/src/styles/tokens.css` (imported by `app.css`); dark variant |
 | Icons | `lucide-svelte` + a few custom SVGs | One stroke style; icons never replaced by emoji |
 | Markdown | `marked` + `dompurify` | Sanitized rendering only |
 | Bridge | `@wailsio/runtime` + generated `frontend/bindings/` | Regenerate after Go service changes |
 
-No UI component library. Shared components are small Svelte files in `lib/components/`.
+No UI component library. The UI is split feature-first: every feature owns `frontend/src/features/<name>/` (screens, components, state, api, routes), shared presentational primitives live in `frontend/src/lib/ui/<group>/`, and the app shell lives in `frontend/src/shell/`. Full tree and import rules: [STRUCTURE.md](STRUCTURE.md) §4.
 
 ---
 
@@ -45,7 +45,7 @@ No UI component library. Shared components are small Svelte files in `lib/compon
 
 ### 2.3 System back (Android)
 
-`MainActivity` routes hardware/gesture back through the shared `islamic-guide:back` event handled by `lib/back.svelte.ts` (a stack of cancelable handlers). Modals, drawers, the mobile sidebar, reader panes, and the mobile AI screen register a handler and close first; at the root the host falls back to WebView history and exits.
+`MainActivity` routes hardware/gesture back through the shared `islamic-guide:back` event handled by `frontend/src/lib/platform/back.svelte.ts` (a stack of cancelable handlers). Modals, drawers, the mobile sidebar, reader panes, and the mobile AI screen register a handler and close first; at the root the host falls back to WebView history and exits.
 
 ### 2.4 Screens
 
@@ -83,45 +83,46 @@ The layout is card-light (borders over shadows), scannable, and calm: no hero ba
 
 ## 3. State & data flow
 
-- **Stores** (`lib/stores/`, Svelte 5 runes):
-  - `app.svelte.ts` — theme, active screen, navigation/sub-route state, user profile, server status, installed content summary.
-  - `ai.svelte.ts` — sessions, streaming text, pending approvals, drawer open state (desktop).
-  - `palette.svelte.ts` — command palette / global search state.
+- **Shared stores** (`frontend/src/lib/stores/`, Svelte 5 runes) — cross-feature state only:
+  - `app.svelte.ts` — active route + params, navigation/back stack, user profile, server status.
+  - `theme.svelte.ts` — `system | light | dark`, persisted in settings, applied as `.dark` on `<html>`; pure CSS variables make charts/SVGs adapt.
+  - `palette.svelte.ts` — command palette / global search open state.
   - `notifications.svelte.ts` — reminder feed and unread count.
-  - `reader.svelte.ts` — font sizes, translation visibility, last-read sync.
-- **Theme** (`lib/theme.svelte.ts`) — `system | light | dark`, persisted in settings, applied as `.dark` on `<html>`; pure CSS variables make charts/SVGs adapt.
-- **Data loading**: each screen loads through `lib/api/<module>.ts` in `onMount`/`$effect`, subscribes to `islamic-guide:changed`, reloads only its module (debounced ~150 ms), and applies returned records from mutations immediately. No global cache library.
+- **Feature state** (`frontend/src/features/<name>/state/*.svelte.ts`, one concern per file) — e.g. `features/quran/state/reader.svelte.ts` (font sizes, translation visibility), `search.svelte.ts`, `bookmarks.svelte.ts`; `features/ai/state/chat.svelte.ts` (sessions, streaming text, pending approvals, drawer open state).
+- **Data loading**: each screen loads through its feature's `api.ts` (wrapping `frontend/src/lib/api/<service>.ts`) in `onMount`/`$effect`, subscribes to `islamic-guide:changed`, reloads only its module (debounced ~150 ms), and applies returned records from mutations immediately. No global cache library. A feature never imports another feature's internals — only its `index.ts` public surface when truly needed.
 - **Events**: thin typed wrappers over Wails events in `lib/api/events.ts` for every event in [BACKEND.md](BACKEND.md) §10 (`ai:delta`, `ai:tool`, `ai:approval-request`, `reminder:fired`, `backup:progress`, `content:progress`, `server:status`).
 - **Errors**: every API call wrapped in `try/catch`; errors surface as Bangla toasts; empty states give one clear next action; loading uses light skeletons (no spinners on full pages).
 
 ---
 
-## 4. Shared component kit (`lib/components/`)
+## 4. Shared UI kit (`frontend/src/lib/ui/`) & feature components
 
-**Primitives:** `Button`, `IconButton`, `Input`, `Select`, `Textarea`, `Checkbox`, `Switch`, `DatePicker` (native inputs styled), `Modal`, `Drawer`, `ConfirmDialog`, `Toast`, `Tabs`, `Chip`, `Badge`, `Table`, `ProgressBar`, `ProgressRing`, `Skeleton`, `EmptyState`, `PageHeader`, `SearchInput`, `SectionTitle`, `CommandPalette`, `Stepper`.
+**Shared primitives** — presentational only, no backend calls, grouped folders (one component per file, each ≤ 250 lines; see [STRUCTURE.md](STRUCTURE.md) §4.1):
 
-**Domain components:**
+- `forms/` — `Button`, `IconButton`, `Input`, `Select`, `Textarea`, `Checkbox`, `Switch`, `SearchInput`, `Stepper`
+- `overlay/` — `Modal`, `Drawer`, `ConfirmDialog`, `Toast`, `ToastHost`, `ModalHost`
+- `layout/` — `PageHeader`, `SectionTitle`, `Tabs`, `Card`, `EmptyState`, `Skeleton`, `BottomSheet`
+- `data/` — `Badge`, `Chip`, `Table`, `ProgressBar`, `ProgressRing`, `Heatmap`
+- `text/` — `ArabicText`, `BanglaNumber`, `CitationChip`, `AppIconMark`, `GeometricDivider`
 
-| Component | Used by | Notes |
+**Feature-owned components** live in `frontend/src/features/<name>/components/`; the shell owns `Sidebar`, `TopBar`, `MobileDrawer`, `BottomNav` (`frontend/src/shell/`).
+
+| Component | Lives in | Notes |
 |---|---|---|
-| `ArabicText` | Quran, Hadith, Duas, Daily, AI citations | `lang="ar" dir="rtl"`, Noto Naskh Arabic, never strips harakat/pause marks, user-size aware |
-| `VerseCard` / `AyahRow` | Quran, Daily | Arabic + translation block + reference + verse actions; ayah number in Bangla-orientation medallion (٨-point star marker) |
-| `SurahListItem` | Quran | Number, Arabic name, Bangla name/meaning, ayah count, revelation place |
-| `HadithCard` | Hadith, Daily | Arabic, Bangla translation, grade/reference, bookmark |
-| `DuaCard` | Duas | Arabic, transliteration, Bangla meaning, reference, bookmark |
-| `PrayerTimesCard` | Home, Prayer | Next prayer countdown + five times row, active highlight |
-| `QiblaCompass` | Prayer | Bearing dial; rotates with device compass on Android when available, otherwise static bearing + instructions |
-| `TasbihCounter` | Tasbih, Home quick action | Big tap target, count in Bangla digits, target ring |
-| `WorshipChecklist` | Worship, Home | Farz/sunnah/witr check rows, qaza badge |
-| `HabitHeatmap` | Worship | CSS grid heatmap, token colors only |
-| `CitationChip` | AI | Tappable reference (২:২৫৫, সহিহ বুখারি ১) → opens the reader at that record |
-| `AIToolCallCard` | AI | Compact running/done/failed tool row |
-| `ApprovalCard` | AI | Write/delete approval with summary + Approve/Reject in Bangla |
-| `ContentPackCard` | Settings → Content | Installed/available pack, size, source, license, install/remove |
-| `BottomNav` | Mobile shell | 4 tabs + More, safe-area padded |
-| `AppIconMark` | Sidebar, About, empty states | Inline SVG of the geometric star mark |
+| `ArabicText` *(shared)* | `lib/ui/text/` | `lang="ar" dir="rtl"`, Noto Naskh Arabic, never strips harakat/pause marks, user-size aware |
+| `CitationChip` *(shared)* | `lib/ui/text/` | Tappable reference (২:২৫৫, সহিহ বুখারি ১) → opens the reader at that record |
+| `AyahRow` | `features/quran/components/` | Arabic + translation block + reference + verse actions; ayah number in 8-point star medallion |
+| `SurahListItem` | `features/quran/components/` | Number, Arabic name, Bangla name/meaning, ayah count, revelation place |
+| `HadithCard` | `features/hadith/components/` | Arabic, Bangla translation, grade/reference, bookmark |
+| `DuaCard` | `features/duas/components/` | Arabic, transliteration, Bangla meaning, reference, bookmark |
+| `PrayerTimesCard`, `QiblaCompass` | `features/prayer/components/` | Next prayer + five times row; bearing dial that rotates with the device compass on Android when available (manual fallback) |
+| `DailyCard` | `features/daily/components/` | Today's ayah / daily hadith card shown on the Daily screen and re-exported for Home |
+| `TasbihCounter` | `features/tasbih/components/` | Big tap target, count in Bangla digits, target ring |
+| `WorshipChecklist`, `HabitHeatmap` | `features/worship/components/` | Farz/sunnah/witr check rows, qaza badge; CSS grid heatmap, token colors only |
+| `AIToolCallCard`, `ApprovalCard`, `CitationList`, `Composer` | `features/ai/components/` | Tool row (running/done/failed), write/delete approval with Bangla actions, citation chips, input bar |
+| `ContentPackCard` | `features/content/components/` | Installed/available pack, size, source, license, install/remove |
 
-Component rules: props typed, no business logic, strings from i18n, tokens only (no raw hex in components), each interactive target ≥ 44 px on touch (≥ 32 px minimum for compact controls).
+Component rules: props typed, no business logic, strings from i18n, tokens only (no raw hex in components), each interactive target ≥ 44 px on touch (≥ 32 px minimum for compact controls). A component belongs in `lib/ui/` only if it is generic or reused by 2+ features; otherwise it stays inside its feature.
 
 ---
 
@@ -138,7 +139,7 @@ Component rules: props typed, no business logic, strings from i18n, tokens only 
 
 ## 6. Typography & fonts
 
-All fonts are **self-hosted woff2** in `frontend/src/assets/fonts/`, declared with `@font-face` in `app.css` (`font-display: swap`, `unicode-range`, preloaded for the weights used above the fold). No remote font/CDN requests — works fully offline and keeps the CSP strict.
+All fonts are **self-hosted woff2** in `frontend/src/assets/fonts/`, declared with `@font-face` in `frontend/src/styles/typography.css` (`font-display: swap`, `unicode-range`, preloaded for the weights used above the fold). No remote font/CDN requests — works fully offline and keeps the CSP strict.
 
 | Role | Font | Source / license | Notes |
 |---|---|---|---|
@@ -151,7 +152,7 @@ Type scale (px / line-height): display 28/1.3 · h1 22/1.35 · h2 18/1.4 · h3 1
 
 ## 7. Language & i18n
 
-- **Bangla-only UI in v1.** Every string lives in `frontend/src/lib/i18n/bn.ts` under grouped keys; components never hardcode user-visible text. Adding English later = adding `en.ts` + a locale switch; no component refactor.
+- **Bangla-only UI in v1.** Every string lives in `frontend/src/lib/i18n/bn/<namespace>.ts` (one file per feature namespace, merged in `bn/index.ts`); components never hardcode user-visible text. Adding English later = adding an `en/` folder + a locale switch; no component refactor.
 - **Formatting** (`lib/i18n/format.ts`): Bangla numerals (`০১২৩৪৫৬৭৮৯`) for all displayed numbers, times, dates, and counters; Bangla month names; Hijri date formatting (`১ রজব ১৪৪৮ হিজরি`); relative time ("আজ", "গতকাল", "৩ দিন আগে"). Inputs accept Bangla or English digits and normalize.
 - **Numbers in API/code stay Western**; conversion happens only at display.
 - **Date/time:** stored UTC / ISO in backend; formatted in the user's local timezone (default `Asia/Dhaka`).
@@ -166,7 +167,7 @@ Type scale (px / line-height): display 28/1.3 · h1 22/1.35 · h2 18/1.4 · h3 1
 
 ### 8.1 Color palette
 
-Tokens are CSS variables on `:root` (light) and `.dark` (dark) in `app.css`. Components use tokens only.
+Tokens are CSS variables on `:root` (light) and `.dark` (dark) in `frontend/src/styles/tokens.css` (imported by `app.css`). Components use tokens only.
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
@@ -257,10 +258,48 @@ Usage rules:
 
 ---
 
-## 11. Frontend verification
+## 11. Widgets — every device *(kinds chosen by the project owner later)*
+
+Widgets must feel native on each device while sharing one data source and one design language. The final widget kinds will be chosen by the owner; the architecture supports any kind that is a small read-mostly card plus optional settings. **Candidate kinds (proposals only, not final):** prayer times + next-prayer countdown · daily ayah / daily hadith · continue reading (Quran) · tasbih quick counter · ibadah summary (namaz / sunnah / qaza) · qaza summary · Hijri & Bangla date.
+
+### 11.1 Desktop widget windows (Windows + Linux) — shared implementation
+
+- Desktop widgets are real **frameless, transparent, always-on-top, fixed-grid Wails windows** created by the main app process (`internal/shell/widget_windows.go`). No separate executable, no per-OS UI code — one shared Svelte implementation for Windows and Linux.
+- **Second frontend entry:** `frontend/widget.html` → `src/widget-main.ts` → `features/widgets/widget/WidgetRoot.svelte`. It reads the instance id from the URL (`widget.html?widget=<id>`), calls `WidgetsService.GetSnapshot(id)`, and renders the component for that kind. The main `index.html` bundle is untouched.
+- **Live data:** widget windows update instantly on `widgets:snapshot` events and re-fetch on `islamic-guide:changed`; no polling.
+- **Interaction:** a drag region moves the window (bounds are persisted); a click opens the main window at the related route (`app:open-route`, e.g. prayer widget → Prayer screen). Inline actions (e.g. tasbih +1) call the same backend service as the app, so the main UI updates live.
+- **Footprints:** S = 180×180, M = 360×180, L = 360×360 (window sizes snap to these); each widget component is responsive inside its footprint and never scrolls.
+- **Look:** the same tokens, fonts and numbers (Bangla digits) as the app; per-instance theme `system | light | dark` plus a calm `emerald` / `cream` surface option. Ornament is limited to a faint corner geometric watermark (≤ 6% opacity); data first. No title bars, no clutter, no "widget chrome" from other apps.
+
+### 11.2 Android home-screen widgets — native host, shared data
+
+- Android widgets are native **AppWidgets** (Java `AppWidgetProvider` + `RemoteViews` XML under `build/android/app/src/main/java/com/wails/app/widgets/` and `res/layout/widget_*`). WebView/Svelte cannot run inside a launcher widget, so the shared Go `widgets` feature writes precomputed snapshots to `<dataDir>/widgets/<instanceId>.json` and the provider only inflates the right layout and fills the current slot ([BACKEND.md](BACKEND.md) §3.6).
+- **Offline by design:** snapshots carry upcoming days (prayer times for the next 7–14 days, daily ayah/hadith per date, Hijri dates) and a `nextRefreshAt` time; the provider reschedules itself with `AlarmManager`/`WorkManager` and keeps working while the app is closed. A stale snapshot shows the last-known values with a quiet refresh hint.
+- **Sizes:** small (2×2), medium (4×2), large (4×4) layouts per kind, with light + dark resources mirroring `tokens.css`. Bangla text and digits are pre-formatted in the snapshot (no Bangla shaping inside `RemoteViews`).
+- **Taps:** open the app and navigate straight to the related route (`app:open-route`).
+- **Pinning:** the in-app manager uses `AppWidgetManager.requestPinAppWidget` (Android 8+); if the launcher does not support pinning, show two lines of Bangla instructions to add from the launcher's widget picker.
+- No extra permissions are needed for widgets.
+
+### 11.3 Widgets manager (in-app, route `widgets.manage`)
+
+- Reached from **More** and Settings. Lists available kinds (live preview card from a real snapshot, short Bangla description, per-kind options) and added instances (size, theme, options, "রিফ্রেশ", remove).
+- **Desktop:** "ডেস্কটপে যোগ করুন" opens a widget window; closing the window asks once whether to remove the widget.
+- **Android:** "হোম স্ক্রিনে যোগ করুন" triggers the launcher pin request.
+- Empty state: one short Bangla line explaining widgets + the available kinds. No marketing copy.
+
+### 11.4 Rules
+
+- Widgets are read-mostly; any write goes through the normal backend service with the same validation and audit rules.
+- No business logic or calculations in widget components or Java providers — they render snapshot slots only.
+- One component file per kind, ≤ 250 lines (500 hard cap). Strings via `lib/i18n/bn/widgets.ts` (Svelte side) or baked into snapshots by Go (Android side).
+- Verified in light + dark at every footprint on desktop, and on the Android emulator launcher (pin, refresh at `nextRefreshAt`, tap-through) before the widget milestone is done.
+
+---
+
+## 12. Frontend verification
 
 - `cd frontend && npm run check && npm run build` must pass every milestone.
 - Regenerate bindings after any Go service/model change: `wails3 generate bindings -clean=true -ts -i`.
 - Phone-width sweep (360/390/412 px light + dark) of every screen and open overlay before Android packaging; desktop sweep at 1360 px.
-- Check: no hardcoded Bangla strings outside `i18n/`, no raw hex colors outside `app.css`, no remote font/CDN requests.
+- Check: no hardcoded Bangla strings outside `lib/i18n/bn/`, no raw hex colors outside `frontend/src/styles/tokens.css`, no remote font/CDN requests; `task check:filelen` passes (no code file over 500 lines, [STRUCTURE.md](STRUCTURE.md) §1 R1).
 - Confirm Android hardware back closes overlays, drawers, reader panes, and the mobile AI screen before exiting.

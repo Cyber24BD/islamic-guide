@@ -47,7 +47,7 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 | **M22** | Android host, mobile parity & APK/AAB | ⬜ Not started |
 | **M23** | Release engineering & CI | ⬜ Not started |
 | **M24** | QA, performance & security hardening | ⬜ Not started |
-| **M25** | Later wave (widgets, sync, audio, dual language, more) | ⬜ Not started |
+| **M25** | Later wave — widgets on every device, sync, audio, dual language, more | ⬜ Not started |
 
 **Dependency order:** M0 → M1 → M2 → M3 + M4 → M5 → M6 → M7 → M8 → M9 → M10 → M11 → M12 → M13 → M14 → M15 → M16 → M17 → M18 → M19 → M20 → M21 → M22 → M23 → M24 → M25. M20/M21 can run alongside M16–M19 as smoke builds.
 
@@ -55,14 +55,15 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## Definition of Done (every milestone)
 
-- [ ] Feature implemented in the **shared** layer first (`internal/**`, `frontend/src/**`); no platform forks.
-- [ ] `go test -count=1 ./internal/...` passes.
+- [ ] Feature implemented in the **shared** layer first; code lives in the right feature/shared folder and follows the import matrix + standard anatomy in [STRUCTURE.md](STRUCTURE.md).
+- [ ] **File-size rule (`task check:filelen`) passes** — no code file over 500 lines, no split-avoidance tricks (STRUCTURE.md §1 R1).
+- [ ] `go test -count=1 ./internal/... ./tools/...` passes.
 - [ ] `go test -tags sqlite_fts5 -count=1 ./internal/...` passes.
-- [ ] `go vet ./internal/... .` is clean.
+- [ ] `go vet ./...` is clean.
 - [ ] `cd frontend && npm run check && npm run build` passes.
 - [ ] Bindings regenerated if any Go service method or model changed (`wails3 generate bindings -clean=true -ts -i`).
 - [ ] UI verified in light + dark at phone width (390×844) and desktop width (1360×860).
-- [ ] No hardcoded Bangla strings outside `frontend/src/lib/i18n/bn.ts`; no raw hex colors outside `app.css`.
+- [ ] No hardcoded Bangla strings outside `frontend/src/lib/i18n/bn/`; no raw hex colors outside `frontend/src/styles/tokens.css`.
 - [ ] Parity matrix updated if OS-specific behavior was touched.
 - [ ] ROADMAP boxes ticked; `docs/PROGRESS.md` entry added.
 - [ ] No secrets, keystores, or build artifacts committed.
@@ -129,168 +130,182 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 - [ ] Android: JDK 21, Android SDK platform 35 + build-tools 35.0.0 + platform-tools, NDK 26.3+.
 - [ ] Task runner available (`task` or `wails3 task`).
 
-**Repository skeleton**
+**Repository skeleton (per [STRUCTURE.md](STRUCTURE.md))**
 
-- [ ] `git init` + first commit (recommended).
+- [ ] `git init` + first commit (already initialised locally as `main`; remote `Toamun` added when pushing).
 - [ ] `go mod init islamic-guide` (`go 1.26.0`).
-- [ ] `.gitignore` (bin/, frontend/bindings/, node_modules/, dist, jniLibs, keystores, local DBs).
-- [ ] `main.go` — Wails v3 app shell embedding `frontend/dist`, placeholder window (title ইসলামিক সহায়িকা, 1360×860, min 960×640, background cream).
+- [ ] `.gitignore`, `.editorconfig` (UTF-8, LF, final newline).
+- [ ] Empty folder skeleton created exactly as `STRUCTURE.md` §2–§4: `internal/{platform,kernel,content,ai,mcp,server,shell,features,app}`, `frontend/src/{styles,assets,lib,shell,features}`, `build/{windows,linux,android}`, `packs/`, `tools/`.
+- [ ] `tools/checks/filelen/` — `main.go`, `scan.go`, `rules.go`, `allowlist.txt`, `scan_test.go`: enforces the **500-line rule** (R1) from day one.
+- [ ] `tools/checks/versionsync/` — `main.go`, `targets.go`, `targets_test.go` (version check skeleton).
+- [ ] Root `Taskfile.yml` (dev, build, run, package, test, check:filelen, check:versions, check:frontend, includes for windows/linux/android) + `build/Taskfile.yml`.
+- [ ] `internal/app/version.go` — `Version`, `AppName`, `AppID` constants.
+- [ ] `main.go` — ~40 lines: embed `frontend/dist`, call `shell.Run(assets)`.
 - [ ] `main_android.go` — `//go:build android` entrypoint registration.
-- [ ] `platform_desktop.go` / `platform_android.go` — stub hooks with identical signatures.
-- [ ] `events.go` — event name constants + payload structs + emit helper.
-- [ ] `appservice.go` — `AppService.GetStatus` stub (app name, version, platform, data dir).
-- [ ] `build/config.yml` — product info (Islamic Guide, `com.islamicguide.app`, version 0.1.0, description) + dev mode.
-- [ ] `build/Taskfile.yml`, root `Taskfile.yml` (dev, build, run, package, test, check:frontend, includes for windows/linux/android).
-- [ ] `frontend/` scaffold: `package.json`, `vite.config.ts`, `tsconfig.json`, `svelte.config.js`, `index.html` (CSP, `viewport-fit=cover`), `src/main.ts`, `src/App.svelte` placeholder.
+- [ ] `internal/shell/app.go` — Wails v3 app creation, placeholder window (title ইসলামিক সহায়িকা, 1360×860, min 960×640, background cream), `Run()`.
+- [ ] `internal/shell/register.go` — service registration list; `internal/shell/services/app_service.go` — `AppService.GetStatus` stub.
+- [ ] `frontend/` scaffold: `package.json`, `vite.config.ts`, `tsconfig.json`, `svelte.config.js`, `index.html` (CSP, `viewport-fit=cover`), `src/main.ts`, `src/App.svelte` placeholder, `src/app.css` importing `styles/*.css`.
 - [ ] Wails bindings generation works (`frontend/bindings/` produced).
 - [ ] `wails3 dev -config ./build/config.yml` opens the desktop window on Windows.
-- [ ] `npm run check` and `npm run build` pass.
-- [ ] `AGENTS.md` committed.
+- [ ] `npm run check` and `npm run build` pass; `task check:filelen` passes.
+- [ ] `AGENTS.md` committed (rules R1–R7, check commands, parity rules from Persona's agent guide).
+- [ ] `.github/workflows/checks.yml` skeleton running tests + filelen + frontend checks.
 
-**Done when:** dev window opens showing live backend status from `AppService.GetStatus`; frontend build + checks pass; first commit made.
+**Done when:** dev window opens showing live backend status from `AppService.GetStatus`; `task check:filelen` and frontend build/checks pass; skeleton matches `STRUCTURE.md`; committed.
 
 ---
 
 ## M3 — Backend foundation
 
-**Runtime & paths (`internal/app`)**
+All packages below follow the layer/import matrix in [STRUCTURE.md](STRUCTURE.md) §1 R3–R4; every file stays inside its role budget (R1).
 
-- [ ] `app.go`: `Runtime` struct, `Start(Config)`, `Close()`, `Version` constant, wiring order (store → secrets → content → modules → ai → mcp → scheduler → server).
-- [ ] `paths.go`: data dir, DB path, attachments, content, backups, exports, logs, staging dirs; `ISLAMIC_GUIDE_DATA_DIR` override.
-- [ ] `paths_desktop.go` (`!android`): `%APPDATA%\IslamicGuide`, XDG data dir, macOS fallback.
-- [ ] `paths_android.go` (`android`): `filesDir/IslamicGuide` via Wails mobile storage path.
-- [ ] `local_server_other.go` / `local_server_android.go`: `LocalServerSupported()`.
-- [ ] Tests for path resolution and env override.
+**Platform boundary (`internal/platform/`)** — the only OS-specific Go package
 
-**Store (`internal/store`)**
+- [ ] `platform.go`: capability interfaces (`Paths`, `SecureStore`, `Notifier`, `Lifecycle`, `Compass`, `Haptics`) + `LocalServerSupported()`.
+- [ ] `paths_desktop.go` (`!android`): `%APPDATA%\IslamicGuide`, XDG data dir, macOS fallback; `paths_android.go` (`android`): `filesDir/IslamicGuide` via Wails mobile storage path.
+- [ ] `secure_desktop.go` (`!android`): `go-keyring`; `secure_android.go` (`android`): `application.Mobile.Secure*`.
+- [ ] `server_desktop.go` (`!android`, true) / `server_android.go` (`android`, false).
+- [ ] `notify_desktop.go` / `notify_android.go`, `lifecycle_desktop.go` / `lifecycle_android.go`, `sensor_desktop.go` / `sensor_android.go`, `haptics_desktop.go` / `haptics_android.go` — compilable stubs first, full behavior in M22.
+- [ ] Tests for path helpers and `ISLAMIC_GUIDE_DATA_DIR` override.
 
-- [ ] `store.go`: open SQLite with pragmas (WAL, foreign_keys, busy_timeout, synchronous, page_size), `SetMaxOpenConns(1)`, tx helper.
-- [ ] `migrations.go`: `schema_migrations(module, version, applied_at)`, per-module ordered application in transaction, append-only guard.
+**Store (`internal/kernel/store/`)**
+
+- [ ] `store.go`: open SQLite with pragmas (WAL, foreign_keys, busy_timeout, synchronous, page_size), `SetMaxOpenConns(1)`; `tx.go`: transaction helper.
+- [ ] `migrations.go`: `schema_migrations(module, version, applied_at)`, per-module ordered application in transaction, append-only guard; embeds the core schema from `kernel/store/migrations/`.
 - [ ] `settings.go`: typed get/set + validation (`mcp_port`, `timezone`, `theme`, etc.).
-- [ ] `attachments.go`: metadata table + file storage under `<dataDir>/attachments/<module>/`.
+- [ ] `attachments.go`: metadata table + file storage under `<dataDir>/attachments/<feature>/`.
 - [ ] `audit.go`: `activity_log`, `audit_log` tables + insert/query helpers.
-- [ ] `fts.go`: FTS5 availability detection, create/rebuild helpers, external-content table helper, `LIKE` fallback.
-- [ ] Core table migrations: settings, attachments, tags, activity_log, audit_log, content_packs, ai_*, mcp_*, local_tokens, backup_runs.
+- [ ] `fts.go`: FTS5 availability detection, external-content helpers, rebuild helper, `LIKE` fallback.
+- [ ] Core table migrations (schema only): settings, attachments, tags, activity_log, audit_log, content_packs, ai_*, mcp_*, local_tokens, backup_runs.
 - [ ] Tests: migrations apply once, rollback on error, FTS fallback, settings validation.
 
-**Secrets (`internal/secrets`)**
+**Secrets (`internal/kernel/secrets/` over `internal/platform` secure store)**
 
-- [ ] `secrets.go`: `Store` interface (`Set/Get/Delete/Has`), key naming convention, `0600` fallback file.
-- [ ] `platform_keyring.go` (`!android`): `go-keyring`.
-- [ ] `platform_android.go` (`android`): `application.Mobile.Secure*` + fallback.
+- [ ] `secrets.go`: `Store` interface (`Set/Get/Delete/Has`), key naming convention (`keys.go`); `fallback.go`: `0600` fallback file.
+- [ ] Integration with `platform.SecureStore` (desktop keyring / Android secure storage) with fallback when unavailable.
 - [ ] Tests: fallback file permissions, round-trip, missing key behaviour.
 
-**Module & tool registry**
+**Kernel contracts (`internal/kernel/`)**
 
-- [ ] `internal/modules/registry.go`: `Module` interface, `Registry` (fixed order, names, migrations collection, start/stop, lookup by name).
-- [ ] `internal/ai/tools.go`: `Tool`, `ToolKind`, `Registry` (register, list, lookup, schema validation), result envelope `{ok,data|error}`, name validation regex.
-- [ ] Approval/audit wrapper skeleton: write/delete hooks with `before_json` snapshot via module get-tool, `audit_log` statuses, undo dispatch.
+- [ ] `events/` (`names.go`, `payloads.go`, `bus.go`): all event names + payload structs + emit hook.
+- [ ] `module/` (`module.go`, `registry.go`): `Module` interface, `Registry` (fixed order, names, migrations collection, start/stop, lookup by name).
+- [ ] `tools/` (`tool.go`, `registry.go`, `schema.go`, `envelope.go`): `Tool`, `ToolKind`, `Registry` (register, list, lookup, strict JSON-schema validation), result envelope `{ok,data|error}`, name regex.
+- [ ] `ports/`: cross-feature interfaces only (`quran.go`, `hadith.go`, `prayer.go`, `duas.go`, `daily.go`, `worship.go`, `content.go`, `search.go`).
+- [ ] `packs/` (`manifest.go`, `importer.go`, `kinds.go`): pack manifest struct, `Importer` interface, `TableSpec`, kind constants.
+- [ ] Approval/audit wrapper skeleton: write/delete hooks with `before_json` snapshot via the feature's get-tool, `audit_log` statuses, undo dispatch (full logic in M16).
 - [ ] Tests: registry order, duplicate tool rejection, schema validation, delete-never-auto-approved rule.
 
-**Content core (`internal/content`)**
+**Content core (`internal/content/`)**
 
-- [ ] `manifest.go`: manifest struct, checksum verify, `minAppVersion` check, kind constants.
-- [ ] `registry.go`: installed packs query, available packs list, storage stats struct.
-- [ ] `importer.go`: skeleton (full logic in M5).
-- [ ] `normalize.go`: Arabic harakat/tatweel stripper (search key), Bangla Unicode normalization, Arabic↔Bangla transliteration map helper; unit tests with real examples.
+- [ ] `manifest.go` (checksum verify, `minAppVersion`), `archive.go` (zip read/write + safety limits), `registry.go` (installed packs, available list, storage stats), `importer.go` (orchestration skeleton, full logic in M5), `bundle.go` (`//go:embed bundled/*.zip`), `download.go` (skeleton), `stats.go`.
+- [ ] `internal/kernel/textnorm/` (`arabic.go`, `bangla.go`, `translit.go`): Arabic harakat/tatweel stripper for search keys, Bangla Unicode normalization, Arabic↔Bangla transliteration helper; unit tests with real examples.
 
 **Scheduler, notify, server**
 
-- [ ] `internal/scheduler`: ticker job runner, job registration, last-run/error tracking, panic-safe, tests with fake clock.
-- [ ] `internal/notify`: reminder hook type + dispatch to platform hook.
-- [ ] `internal/server`: `Options{Port, Disabled}`, `Start/Stop/Running/BaseURL`, `GET /health` → `{status, version, name}`, 127.0.0.1 binding only, port-conflict error surfaced; tests (health, disabled mode, port conflict).
+- [ ] `internal/kernel/scheduler/` (`scheduler.go`, `job.go`, `clock.go`): ticker job runner, job registration, last-run/error tracking, panic-safe; tests with fake clock.
+- [ ] `internal/kernel/notify/notify.go`: reminder hook type + dispatch to `platform.Notifier`.
+- [ ] `internal/server/` (`server.go`, `routes.go`, `mcp_handler.go` skeleton): `Options{Port, Disabled}`, `Start/Stop/Running/BaseURL`, `GET /health` → `{status, version, name}`, 127.0.0.1 binding only, port-conflict error surfaced; tests (health, disabled mode, port conflict).
 
-**Done when:** `wails3 dev` shows runtime status (data dir, DB schema version, modules list, local server state); all backend foundation tests pass with both tags.
+**Composition root (`internal/app/`)**
+
+- [ ] `runtime.go`: `Runtime` struct, `Start(Config)`, `Close()` (store → secrets → content → module registry → engines → scheduler → server).
+- [ ] `wire_core.go`, `wire_features.go` (one line per feature), `wire_ai.go` (skeleton), `ports.go` (port adapters).
+- [ ] `internal/shell/register.go` + `services/app_service.go` return runtime status: data dir, DB schema version, features list, local server state.
+- [ ] Tests: start/close with temp data dir, double-close safe.
+
+**Done when:** `wails3 dev` shows runtime status (data dir, DB schema version, features list, local server state); `go test` passes for plain + `sqlite_fts5` tags; filelen check passes.
 
 ---
 
 ## M4 — Frontend foundation & design system
 
-**Design tokens & fonts**
+All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md) §1 R5 and the 500-line rule (R1).
 
-- [ ] `app.css`: Tailwind v4 import, `:root` + `.dark` tokens from `FRONTEND.md` §8.1 (bg, surface, surface-muted, border, text, text-muted, primary*, accent*, success, warning, danger, info, overlay), radius, spacing, shadows, transitions.
+**Design tokens, styles & fonts**
+
+- [ ] `frontend/src/styles/tokens.css`: `:root` + `.dark` tokens from `FRONTEND.md` §8.1 (bg, surface, surface-muted, border, text, text-muted, primary*, accent*, success, warning, danger, info, overlay), radius, spacing, shadows, transitions.
+- [ ] `frontend/src/styles/base.css` (reset, focus-visible, scrollbars, selection), `styles/typography.css` (type scale, Arabic base), `styles/motion.css` (transitions + `prefers-reduced-motion`); `app.css` imports Tailwind v4 + these files only.
 - [ ] `color-scheme` + `html.dark` handling; base typography (Baloo Da 2 for UI, Noto Naskh Arabic class for Arabic).
 - [ ] Download and bundle **Baloo Da 2** woff2 (weights 400–800, Bangla + Latin subsets) in `frontend/src/assets/fonts/` + `OFL.txt`.
 - [ ] Download and bundle **Noto Naskh Arabic** woff2 (weights 400–700) + `OFL.txt`.
-- [ ] `@font-face` declarations, preload critical weights, `font-display: swap`, verify zero network font requests.
-- [ ] Custom SVG icon set: qibla compass, tasbih beads, mosque dome, crescent, mushaf, 8-point star medallion.
+- [ ] `@font-face` declarations in `typography.css`, preload critical weights, `font-display: swap`, verify zero network font requests.
+- [ ] Custom SVG icon set in `frontend/src/assets/icons/`: qibla compass, tasbih beads, mosque dome, crescent, mushaf, 8-point star medallion.
 - [ ] App icon master `build/appicon.png` (emerald field, cream star, gold crescent-star) + size exports (256/512/1024).
 
-**i18n, theme, utilities**
+**i18n, routing types, theme, platform glue**
 
-- [ ] `lib/i18n/bn.ts`: grouped Bangla catalog (nav, common, home, quran, prayer, hadith, duas, tasbih, worship, journal, calendar, daily, ai, settings, errors, empty states).
+- [ ] `lib/routing/types.ts`: `RouteDef`, `NavEntry`, `RouteParams`; `lib/routing/params.ts` helpers.
+- [ ] `lib/i18n/bn/` namespaces (one file each, ≤ 350 lines): `common.ts`, `nav.ts`, `errors.ts` + placeholder namespace per feature; `bn/index.ts` merges them.
 - [ ] `lib/i18n/format.ts`: Bangla numerals, Bangla/Hijri/Gregorian date formatting, relative time, time formatting, input digit normalization; tests.
 - [ ] `lib/i18n/index.ts`: `t(key, params)` + locale state (bn only for now, structure ready for en).
-- [ ] `lib/theme.svelte.ts`: `system | light | dark`, OS change listener, persist via settings, `.dark` toggle.
-- [ ] `lib/viewport.svelte.ts`: `isMobileViewport()` (max-width 899px).
-- [ ] `lib/back.svelte.ts`: handler stack + `islamic-guide:back` listener.
+- [ ] `lib/stores/theme.svelte.ts`: `system | light | dark`, OS change listener, persist via settings, `.dark` toggle.
+- [ ] `lib/platform/viewport.svelte.ts`: `isMobileViewport()` (max-width 899px); `lib/platform/back.svelte.ts`: handler stack + `islamic-guide:back` listener; `share.ts`, `haptics.ts` (fallbacks).
+- [ ] Feature-owned state rule: reader prefs live in `features/quran/state/` (M6), AI chat state in `features/ai/state/` (M16) — nothing feature-specific goes into `lib/stores/`.
 
-**API layer & stores**
+**API layer & shared stores**
 
-- [ ] `lib/api/client.ts`: wrapper around generated bindings with unified error handling (Bangla messages) + toast on failure.
-- [ ] `lib/api/events.ts`: typed `on('islamic-guide:changed' | 'ai:*' | 'reminder:fired' | 'backup:progress' | 'content:progress' | 'server:status')`.
+- [ ] `lib/api/client.ts`: wrapper around generated bindings with unified error handling (Bangla messages); `lib/api/errors.ts`.
+- [ ] `lib/api/events.ts`: typed `on('islamic-guide:changed' | 'ai:*' | 'reminder:fired' | 'backup:progress' | 'content:progress' | 'widgets:*' | 'server:status')`.
 - [ ] `lib/api/app.ts`: status, settings get/set.
-- [ ] `lib/stores/app.svelte.ts`: active screen, sub-route history, profile, status.
+- [ ] `lib/stores/app.svelte.ts`: active route + params, back stack, profile, status.
 - [ ] `lib/stores/notifications.svelte.ts`: reminder feed + unread count.
 - [ ] `lib/stores/palette.svelte.ts`: command palette / search open state.
-- [ ] `lib/stores/reader.svelte.ts`: Arabic/translation font sizes, translation visibility (persisted).
-- [ ] `lib/stores/ai.svelte.ts`: placeholder state shape for M16.
-- [ ] `lib/toast.svelte.ts`: toast queue (Bangla, calm styling).
+- [ ] `lib/stores/toast.svelte.ts`: toast queue (Bangla, calm styling).
 
-**Shell & navigation**
+**Shell & navigation (`frontend/src/shell/`)**
 
-- [ ] `App.svelte` desktop: sidebar (brand mark + ইসলামিক সহায়িকা, grouped nav, footer), top bar (search trigger, date slot, AI toggle slot, notifications), main content, overlay hosts.
-- [ ] `App.svelte` mobile: off-canvas sidebar drawer, compact top bar, `BottomNav` (হোম · কুরআন · নামাজ · AI · আরও), safe-area padding.
-- [ ] Screen registry + navigation (Home, Quran, Hadith, Prayer, Duas, Tasbih, Worship, Journal, Calendar, Daily, AI, More, Settings, Search) with placeholder screens.
-- [ ] More hub screen listing all modules not in the bottom nav.
-- [ ] Toast host, modal host, drawer host, command palette skeleton.
+- [ ] `Sidebar.svelte` (brand mark + ইসলামিক সহায়িকা, grouped nav, footer), `TopBar.svelte` (search trigger, date slot, AI toggle slot, notifications), `MobileDrawer.svelte`, `BottomNav.svelte` (হোম · কুরআন · নামাজ · AI · আরও, safe-area padding).
+- [ ] `router.svelte.ts` (`navigate(name, params)`, `goBack()`, active route), `routes.ts` (builds from `features/registry.ts`), `navigation.ts` (sidebar groups + bottom-nav slots from route metadata), `AIDrawerHost.svelte` (stub until M16).
+- [ ] `frontend/src/features/registry.ts` + placeholder feature folders for every feature (each with `index.ts` exporting routes; placeholder screens allowed).
+- [ ] `App.svelte` thin root: desktop shell ≥ 900px / mobile shell < 900px, overlay hosts (toast/modal/drawer), screen outlet.
+- [ ] More hub placeholder route listing features not in the bottom nav.
 
-**Shared primitive components** (`lib/components/`)
+**Shared UI primitives (`frontend/src/lib/ui/`)** — one component per file, ≤ 250 lines
 
-- [ ] Button (variants: primary, secondary, ghost, danger; sizes; loading state).
-- [ ] IconButton, Input, Select, Textarea, Checkbox, Switch, SearchInput, Stepper.
-- [ ] Modal, Drawer, ConfirmDialog (focus trap, Escape, mobile full-width behavior).
-- [ ] Tabs, Chip, Badge, ProgressBar, ProgressRing, Skeleton, EmptyState, PageHeader, SectionTitle, Table.
-- [ ] `ArabicText`, `AppIconMark` (geometric star SVG), geometric divider/watermark asset.
-- [ ] Component demo/verification pass in light + dark, mobile + desktop.
+- [ ] `forms/`: Button (primary/secondary/ghost/danger, sizes, loading), IconButton, Input, Select, Textarea, Checkbox, Switch, SearchInput, Stepper.
+- [ ] `overlay/`: Modal, Drawer, ConfirmDialog (focus trap, Escape, mobile full-width), Toast, ToastHost, ModalHost.
+- [ ] `layout/`: PageHeader, SectionTitle, Tabs, Card, EmptyState, Skeleton, BottomSheet.
+- [ ] `data/`: Badge, Chip, Table, ProgressBar, ProgressRing, Heatmap.
+- [ ] `text/`: ArabicText, BanglaNumber, CitationChip, AppIconMark (geometric star SVG), GeometricDivider.
+- [ ] Component verification pass in light + dark, mobile + desktop.
 
-**Done when:** app shell navigates between placeholder screens on desktop and mobile layouts; all tokens/fonts render correctly offline; `npm run check && npm run build` pass; visual check at 390px and 1360px in both themes.
+**Done when:** app shell navigates between placeholder feature routes on desktop and mobile layouts; all tokens/fonts render correctly offline; `npm run check && npm run build` pass; visual check at 390px and 1360px in both themes; `task check:filelen` passes.
 
 ---
 
 ## M5 — Content pipeline & packs
 
-**Importer engine**
+**Importer engine (`internal/content/` + `internal/kernel/packs/`)**
 
-- [ ] Finalize pack manifest JSON schema (per `BACKEND.md` §5.1) + validation.
-- [ ] Pack archive format: zip with `manifest.json` + data files (JSONL/CSV/SQLite-ready) + optional license file.
-- [ ] Importer: table allowlist per pack kind, checksum verification, `minAppVersion` gate, batched transactions, idempotent re-import, upgrade path.
+- [ ] Finalize pack manifest schema in `internal/kernel/packs/manifest.go` (per `BACKEND.md` §5.1) + validation; pack kinds in `kinds.go`.
+- [ ] Pack archive format (`internal/content/archive.go`): zip with `manifest.json` + data files (JSONL/CSV) + optional license file; safety limits.
+- [ ] Importer (`internal/content/importer.go`): table allowlist per pack kind, checksum verification, `minAppVersion` gate, batched transactions, idempotent re-import, upgrade path; orchestration only — each feature supplies its own `import_<kind>.go`.
 - [ ] Pack removal: delete pack rows, run incremental `VACUUM`, protect built-in packs.
 - [ ] FTS index rebuild once per pack import; external-content FTS tables with triggers.
-- [ ] Bundled packs: `go:embed` archive files, first-run import on startup with progress, fast path when already installed.
-- [ ] Optional downloads: HTTPS-only fetch, size cap, checksum verify, staging in `<dataDir>/content`, resume/retry, `content:progress` events.
-- [ ] `content_packs` rows updated with size/row counts/checksum/installed_at.
-- [ ] `ContentService` + `appservice_content.go`: list installed, list available, install, remove, storage stats, compact DB, update check.
-- [ ] Pack build scripts (Go or Node tool in `tools/packs/`) that convert raw source files into signed/checksummed pack archives from `docs/CONTENT.md` sources.
-- [ ] Tests: import idempotency, checksum failure, version gate, remove + vacuum, FTS search after import, normalization cases.
+- [ ] Bundled packs (`internal/content/bundle.go`): `go:embed bundled/*.zip`, first-run import on startup with progress, fast path when already installed.
+- [ ] Optional downloads (`internal/content/download.go`): HTTPS-only fetch, size cap, checksum verify, staging in `<dataDir>/content`, resume/retry, `content:progress` events.
+- [ ] `content_packs` rows updated with size/row counts/checksum/installed_at; `stats.go` storage stats.
+- [ ] `ContentService` + `internal/shell/services/content_service.go`: list installed, list available, install, remove, storage stats, compact DB, update check.
+- [ ] Pack builder `tools/packs/` (`main.go`, `manifest.go`, `build.go`, `verify.go`): converts raw sources per `packs/<pack-id>/pack.json` recipe into checksummed archives in `internal/content/bundled/` (or optional bundle output).
+- [ ] Tests: import idempotency, checksum failure, version gate, remove + vacuum, FTS search after import, normalization cases, archive safety limits.
 
-**First packs**
+**First packs (recipes in `packs/<pack-id>/`; catalogue in `docs/CONTENT.md`)**
 
-- [ ] `quran-text` (Arabic, Uthmani) pack built and imported.
-- [ ] `quran-translation-bn` (default Bangla) pack built and imported.
+- [ ] `quran-text` (Arabic, Uthmani) pack recipe + built archive imported.
+- [ ] `quran-translation-bn-default` (default Bangla) pack built and imported.
 - [ ] `duas-core` pack built and imported.
-- [ ] `hadith-core` pack(s) built (at least the first collection set chosen in M1).
-- [ ] `hijri-calendar` data pack/table seeded.
-- [ ] Cities dataset seeded (Bangladesh + world cities).
-- [ ] Optional packs list wired in Settings data (even if content is added later).
+- [ ] `hadith-core-*` pack(s) built (at least the first collection set chosen in M1).
+- [ ] Hijri calendar data seeded (small constant data in `features/calendar/hijri/` or pack — decided in M1).
+- [ ] Cities dataset seeded via pack/importer (Bangladesh + world cities).
+- [ ] Optional packs list wired in content registry (even if content is added later).
 
-**Done when:** a fresh data dir auto-imports bundled packs on first start; Settings → Content (via `ContentService`) reports accurate sizes/counts; removing an optional pack frees space; corpus-size latency test passes.
+**Done when:** fresh data dir auto-imports bundled packs on first start; Settings → Content (via `ContentService`) reports accurate sizes/counts; removing an optional pack frees space; corpus-size latency test passes.
 
 ---
 
 ## M6 — Quran module (reader + search)
 
-**Backend (`internal/modules/quran`)**
+**Backend (`internal/features/quran`)**
 
 - [ ] Migrations: `surahs`, `ayahs`, `quran_translations`, `quran_tafsir`, `quran_bookmarks`, `quran_last_read` (+ FTS5 tables).
 - [ ] Pack importers: `quran_text`, `quran_translation`, `quran_tafsir`.
@@ -298,9 +313,9 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 - [ ] Search: FTS5 ranked, Arabic + Bangla translation search, snippet with reference, pagination; normalized query.
 - [ ] Tools: `quran_search`, `quran_get_ayah`, `quran_get_surah`, `quran_list_translations`, `quran_list_bookmarks`, `quran_get_last_read`, `quran_add_bookmark`, `quran_set_last_read`, `quran_delete_bookmark`.
 - [ ] Tests: import, surah/ayah fetch, search ranking + fallback, bookmarks, last read, tool schemas/handlers.
-- [ ] `appservice_quran.go` + `islamic-guide:changed` events.
+- [ ] `internal/shell/services/quran_service.go` + `islamic-guide:changed` events.
 
-**Frontend (`screens/quran`)**
+**Frontend (`frontend/src/features/quran`)**
 
 - [ ] Quran home: last-read card (continue), tabs/list for Surah / Bookmarks / Search.
 - [ ] `SurahListItem`: number medallion, Arabic name, Bangla name/meaning, ayah count, Makki/Madani badge.
@@ -319,7 +334,7 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## M7 — Prayer times & Qibla module
 
-**Backend (`internal/modules/prayer`)**
+**Backend (`internal/features/prayer`)**
 
 - [ ] Prayer-time engine (pure Go): solar position (NOAA algorithm), imsak, fajr, sunrise, dhuhr, asr, maghrib, isha, midnight, last third; methods: Islamic Foundation Bangladesh, Muslim World League, Umm al-Qura, Karachi, ISNA, Egyptian, Custom (fajr/isha angles, maghrib delay, imsak offset); Asr: Hanafi / Shafi; high-latitude rules (Middle of Night, Seventh of Night, Angle-Based, None); timezone/DST handling.
 - [ ] Qibla: great-circle bearing to Kaaba + distance; tests against known city bearings.
@@ -328,9 +343,9 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 - [ ] Scheduler jobs: next-prayer computation + per-minute adhan reminder scan → `reminder:fired` with prayer name; per-prayer enable/offset settings.
 - [ ] Tools: `prayer_times_for_date`, `prayer_qibla`, `prayer_get_settings`, `prayer_set_location`, `prayer_set_method`.
 - [ ] Tests: reference tables for Dhaka + world cities (±1–2 min tolerance), high-latitude cases, Asr madhab difference, qibla bearings, reminder firing.
-- [ ] `appservice_prayer.go` + events.
+- [ ] `internal/shell/services/prayer_service.go` + events.
 
-**Frontend (`screens/prayer`)**
+**Frontend (`frontend/src/features/prayer`)**
 
 - [ ] Prayer home: next prayer card with live countdown, today's five times + sunrise, active prayer highlight.
 - [ ] Monthly table view (date, five times) for chosen month.
@@ -346,16 +361,16 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## M8 — Hadith module
 
-**Backend (`internal/modules/hadith`)**
+**Backend (`internal/features/hadith`)**
 
 - [ ] Migrations: `hadith_collections`, `hadith_books`, `hadiths`, `hadith_translations`, `hadith_bookmarks` (+ FTS5).
 - [ ] Pack importer: `hadith_collection`.
 - [ ] Service: `ListCollections`, `ListBooks(collectionId)`, `ListHadiths(bookId, page)`, `GetHadith(id, translationLang)`, `Search(query, collectionId, limit, offset)`, bookmark add/delete/list.
 - [ ] Tools: `hadith_search`, `hadith_get`, `hadith_list_collections`, `hadith_list_bookmarks`, `hadith_add_bookmark`, `hadith_delete_bookmark`.
 - [ ] Tests: import, search, pagination, bookmarks, tools.
-- [ ] `appservice_hadith.go` + events.
+- [ ] `internal/shell/services/hadith_service.go` + events.
 
-**Frontend (`screens/hadith`)**
+**Frontend (`frontend/src/features/hadith`)**
 
 - [ ] Collections list with installed state + download/install prompt for optional packs.
 - [ ] Collection → books/chapters list.
@@ -371,16 +386,16 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## M9 — Duas & Adhkar module
 
-**Backend (`internal/modules/duas`)**
+**Backend (`internal/features/duas`)**
 
 - [ ] Migrations: `dua_categories`, `duas`, `dua_translations` (Bangla meaning + transliteration), `dua_bookmarks`, `adhkar_daily_progress` (+ FTS5 on Bangla meaning).
 - [ ] Pack importer: `duas`.
 - [ ] Service: `ListCategories`, `ListDuas(categoryId)`, `GetDua(id)`, `Search(query)`, bookmarks, `GetDailyAdhkar(date)`, `ToggleAdhkarItem(date, duaId)`, `GetAdhkarProgress(date)`.
 - [ ] Tools: `duas_search`, `duas_list_categories`, `duas_get`, `duas_get_daily_adhkar`, `duas_add_bookmark`, `duas_toggle_adhkar_item`, `duas_delete_bookmark`.
 - [ ] Tests: import, search, daily progress reset per date, tools.
-- [ ] `appservice_duas.go` + events.
+- [ ] `internal/shell/services/duas_service.go` + events.
 
-**Frontend (`screens/duas`)**
+**Frontend (`frontend/src/features/duas`)**
 
 - [ ] Categories screen (Morning/Evening adhkar, after prayer, sleep, travel, etc.).
 - [ ] Dua list + `DuaCard` (Arabic, transliteration, Bangla meaning, reference, bookmark).
@@ -395,16 +410,16 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## M10 — Tasbih module
 
-**Backend (`internal/modules/tasbih`)**
+**Backend (`internal/features/tasbih`)**
 
 - [ ] Migrations: `tasbih_presets` (seeded: সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবার, লা ইলাহা ইল্লাল্লাহ, আস্তাগফিরুল্লাহ, দরুদ, custom), `tasbih_sessions` (preset, count, target, started_at, ended_at).
 - [ ] Service: `ListPresets`, `CreatePreset`, `DeletePreset`, `StartSession`, `Count(sessionId)`, `ResetSession`, `EndSession`, `History(limit)`, `Summary`.
 - [ ] Persist count on each tap; resume active session after app restart.
 - [ ] Tools: `tasbih_list_presets`, `tasbih_get_session`, `tasbih_summary`, `tasbih_create_preset`, `tasbih_count`, `tasbih_reset`, `tasbih_delete_preset`.
 - [ ] Tests: counting, reset, resume, history, tools.
-- [ ] `appservice_tasbih.go` + events.
+- [ ] `internal/shell/services/tasbih_service.go` + events.
 
-**Frontend (`screens/tasbih`)**
+**Frontend (`frontend/src/features/tasbih`)**
 
 - [ ] `TasbihCounter`: large circular tap target, count in Bangla digits, target ring (৩৩ / ১০০ / custom), haptic hook on mobile (if available), reset with confirm.
 - [ ] Preset picker (horizontal chips) + custom dhikr creation.
@@ -417,16 +432,16 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## M11 — Worship tracker module (namaz, sunnah, qaza, habits)
 
-**Backend (`internal/modules/worship`)**
+**Backend (`internal/features/worship`)**
 
 - [ ] Migrations: `worship_items` (seeded defaults: 5 farz, sunnah muakkadah/rawatib, witr, tilawat, zikr, fasting), `worship_day_status`, `qaza_entries` (prayer, kind [farz/sunnah/witr], count, note, updated_at), `qaza_makeups` (date, prayer, kind, count), `habits`, `habit_logs` (unique habit_id+date).
 - [ ] Service: `GetDay(date)` (checklist with status), `MarkItem(date, itemId, status)`, `GetQazaSummary()` (remaining per prayer/kind), `AddQaza`, `UpdateQaza`, `DeleteQaza`, `MarkQazaMadeUp(prayer, kind, count)`, `ListHabits`, `AddHabit`, `UpdateHabit`, `ArchiveHabit`, `LogHabit(habitId, date, value)`, `HabitHistory(habitId, from, to)`, `Summary(date)`.
 - [ ] Streak & completion computations in Go/SQL (no stale stored values); monthly heatmap data.
 - [ ] Tools: `worship_get_day`, `worship_summary`, `worship_qaza_summary`, `worship_list_habits`, `worship_habit_history`, `worship_mark_prayer`, `worship_set_qaza`, `worship_add_habit`, `worship_log_habit`, `worship_delete_habit`, `worship_delete_qaza`.
 - [ ] Tests: day marking, qaza add/make-up math, streak calc, habit logs, tools.
-- [ ] `appservice_worship.go` + events.
+- [ ] `internal/shell/services/worship_service.go` + events.
 
-**Frontend (`screens/worship`)**
+**Frontend (`frontend/src/features/worship`)**
 
 - [ ] Tabs: আজ (Today) · কাযা (Qaza) · অভ্যাস (Habits).
 - [ ] `WorshipChecklist`: farz/sunnah/witr rows with status toggle, progress summary, date switcher for past days.
@@ -441,7 +456,7 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## M12 — Daily ayah / hadith module
 
-**Backend (`internal/modules/daily`)**
+**Backend (`internal/features/daily`)**
 
 - [ ] Migrations: `daily_items` (date, kind [ayah/hadith], ref module + id), `daily_reads` (date, kind, read_at, saved).
 - [ ] Deterministic selection: date-seeded from curated pool (no repeats until pool cycles); fallback if pool small.
@@ -449,9 +464,9 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 - [ ] Scheduler job: daily reminder (configurable time) → `reminder:fired` with daily card summary.
 - [ ] Tools: `daily_get_today`, `daily_get_history`, `daily_mark_read`.
 - [ ] Tests: deterministic pick, cycle coverage, read state, tools.
-- [ ] `appservice_daily.go` + events.
+- [ ] `internal/shell/services/daily_service.go` + events.
 
-**Frontend (`screens/daily` + Home card)**
+**Frontend (`frontend/src/features/daily` + Home card)**
 
 - [ ] `DailyCard` on Home: today's ayah + daily hadith, Arabic + Bangla translation + reference, tap opens source reader.
 - [ ] Daily screen: today's card expanded, archive by date, save/share.
@@ -464,15 +479,15 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## M13 — Journal module
 
-**Backend (`internal/modules/journal`)**
+**Backend (`internal/features/journal`)**
 
 - [ ] Migrations: `journal_entries`, `journal_tags`, `journal_entry_tags` (+ FTS5 on title/body).
 - [ ] Service: `List(filter, page)`, `Get(id)`, `Create`, `Update`, `Delete`, `Search(query)`, tags management.
 - [ ] Tools: `journal_list`, `journal_get`, `journal_search`, `journal_create`, `journal_update`, `journal_delete`.
 - [ ] Tests: CRUD, FTS search, tags, tools.
-- [ ] `appservice_journal.go` + events.
+- [ ] `internal/shell/services/journal_service.go` + events.
 
-**Frontend (`screens/journal`)**
+**Frontend (`frontend/src/features/journal`)**
 
 - [ ] Entries list (date, title, excerpt, tags) + search + tag filter.
 - [ ] Editor: title, Markdown body with preview, tags, autosave, delete confirm.
@@ -485,7 +500,7 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## M14 — Calendar (Hijri) module
 
-**Backend (`internal/modules/calendar`)**
+**Backend (`internal/features/calendar`)**
 
 - [ ] Hijri↔Gregorian conversion (per chosen method; adjustable ±1 day setting), Hijri month names in Bangla, Islamic observance table (Ramadan, Eid, Ashura, etc.).
 - [ ] Migrations: `calendar_events` (title, description, start/end, all_day, hijri or gregorian basis, reminder_minutes, color/tag), `calendar_observances`.
@@ -493,9 +508,9 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 - [ ] Scheduler job: event reminders → `reminder:fired`.
 - [ ] Tools: `calendar_hijri_today`, `calendar_convert_date`, `calendar_list_events`, `calendar_list_observances`, `calendar_create_event`, `calendar_update_event`, `calendar_delete_event`.
 - [ ] Tests: conversion round-trips, month lengths, observance dates, reminders, tools.
-- [ ] `appservice_calendar.go` + events.
+- [ ] `internal/shell/services/calendar_service.go` + events.
 
-**Frontend (`screens/calendar`)**
+**Frontend (`frontend/src/features/calendar`)**
 
 - [ ] Month view: Hijri month grid with Hijri day, Gregorian date, Bangla date; today highlight; observance markers.
 - [ ] Day detail sheet: observances + events, add/edit event.
@@ -511,11 +526,11 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 **Backend**
 
-- [ ] `internal/modules/...` aggregates via `HomeService`: next prayer + today's times, daily ayah/hadith, last Quran read, worship summary (namaz/qaza/habits), Hijri + Bangla date, greeting data.
-- [ ] `SearchService`: parallel search across Quran, hadith, duas, journal, bookmarks with grouped results and limits.
-- [ ] `appservice_home.go`, `appservice_search.go`; tests.
+- [ ] `internal/features/home` (`HomeService`): aggregates other features only through `internal/kernel/ports` — next prayer + today's times, daily ayah/hadith, last Quran read, worship summary (namaz/qaza/habits), Hijri + Bangla date, greeting data.
+- [ ] `internal/features/search` (`SearchService`): parallel search across Quran, hadith, duas, journal, bookmarks (via ports) with grouped results and limits.
+- [ ] `internal/shell/services/home_service.go`, `internal/shell/services/search_service.go`; tests.
 
-**Frontend (`screens/home`, global search)**
+**Frontend (`frontend/src/features/home`, `frontend/src/features/search`)**
 
 - [ ] Home layout per `FRONTEND.md` §2.5: header (greeting + Hijri/Bangla date), `PrayerTimesCard` with countdown, Ask AI box, `DailyCard`, continue reading card, ibadah summary card, quick actions (Tasbih, Duas, Qibla, Hadith).
 - [ ] Desktop two-column grid; mobile single column with comfortable rhythm.
@@ -531,17 +546,17 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 **Backend (`internal/ai`)**
 
-- [ ] `provider.go`: OpenAI-compatible client (`GET /models`, `POST /chat/completions` streaming + non-streaming, tools, tool_choice auto), timeouts, cancellation, error normalization (Bangla-friendly codes).
-- [ ] Provider management: CRUD with `key_ref` in secrets, test connection, model fetch → `ai_models`, KeyRoute preset (`127.0.0.1:11435/v1`, `auto`).
-- [ ] `engine.go`: sessions + messages persistence, streaming (`ai:delta`), tool loop (max 8 steps), read tools auto-run, write tools approval-gated (auto-approve off by default), delete tools always approval, pending approval map + cancel on stop/close, `ai:tool`, `ai:approval-request`, `ai:approval-resolved`, `ai:done`.
-- [ ] System prompt (Bangla) in `prompts/` implementing `BACKEND.md` §6.3 grounding rules + screen context note + date/time/timezone.
+- [ ] `internal/ai/providers/` (`client.go`, `stream.go`, `models.go`, `errors.go`): OpenAI-compatible client (`GET /models`, `POST /chat/completions` streaming + non-streaming, tools, tool_choice auto), timeouts, cancellation, error normalization (Bangla-friendly codes).
+- [ ] Provider management: CRUD with `key_ref` in `internal/kernel/secrets`, test connection, model fetch → `ai_models`, KeyRoute preset (`127.0.0.1:11435/v1`, `auto`).
+- [ ] `internal/ai/chat/` (`engine.go`, `loop.go`, `approvals.go`, `sessions.go`, `citations.go`): sessions + messages persistence, streaming (`ai:delta`), tool loop (max 8 steps), read tools auto-run, write tools approval-gated (auto-approve off by default), delete tools always approval, pending approval map + cancel on stop/close, `ai:tool`, `ai:approval-request`, `ai:approval-resolved`, `ai:done`.
+- [ ] System prompt (Bangla) in `internal/ai/prompts/` (`system_bn.md`, `prompts.go`, `context.go`) implementing `BACKEND.md` §6.3 grounding rules + screen context note + date/time/timezone.
 - [ ] Citation capture: tool results with Quran/hadith/dua references stored as `citations_json` and emitted in final message.
-- [ ] Audit + undo: snapshots, statuses, undo handlers per tool kind, `audit_log` queries, undo API.
-- [ ] All module tools registered and wrapped (approval + audit + schema validation).
+- [ ] Audit + undo (`internal/ai/guard/audit.go`, `undo.go`): snapshots, statuses, undo handlers per tool kind, `audit_log` queries, undo API.
+- [ ] `internal/ai/service.go` facade + all feature tools registered and wrapped (approval + audit + schema validation via `internal/kernel/tools`).
 - [ ] Tests: provider client with mock server (stream + tool calls), tool loop max steps, approval/reject flow, delete always asks, audit/undo round-trips, prompt grounding test cases from M1.
-- [ ] `appservice_ai.go` + events.
+- [ ] `internal/shell/services/ai_service.go` + events.
 
-**Frontend (`screens/ai` + `components/ai/`)**
+**Frontend (`frontend/src/features/ai` — screens/, components/, state/)**
 
 - [ ] Desktop AI side drawer (resizable, persists open state) + top bar toggle; mobile full-screen AI screen + bottom-nav tab.
 - [ ] Sessions list, new chat, rename/delete, message history, streaming text, Stop button, copy, retry on error.
@@ -561,12 +576,12 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 - [ ] Local server routes on desktop: `GET /health`, `/mcp` (Streamable HTTP, JSON-RPC 2.0), `GET /api/v1/...` reserved; port setting + conflict error; disabled on Android.
 - [ ] MCP server: `initialize`, `tools/list` (read-only filter), `tools/call` (same handlers, `actor=mcp`, audit snapshots, `mcp_call_log`, no approval prompt), capabilities.
-- [ ] Auth: bearer token (32 random bytes, base64url) in `internal/secrets` + `local_tokens`; 401 on missing/wrong; rotate; light per-token rate limit.
+- [ ] Auth: bearer token (32 random bytes, base64url) in `internal/kernel/secrets` + `local_tokens`; 401 on missing/wrong; rotate; light per-token rate limit.
 - [ ] MCP client: `stdio` (spawn on demand, keep alive, restart once, stop on close, stderr ring buffer) and `http` (url + headers); test connection → `tools/list` → `mcp_server_tools` sync; tools exposed to AI as `mcp_<server>_<tool>` with `readOnlyHint` mapping + 50k truncation.
-- [ ] `MCPService` + `appservice_mcp.go` + `server:status` events.
+- [ ] `MCPService` + `internal/shell/services/mcp_service.go` + `server:status` events.
 - [ ] Tests: auth, read-only mode, tools/list/call, token rotation, client sync logic with fake server.
 
-**Frontend (Settings → MCP)**
+**Frontend (`frontend/src/features/mcp` — Settings → MCP)**
 
 - [ ] Server panel (desktop): status, URL, token reveal/copy/rotate, read-only toggle, copy-paste client snippets (Claude/Cursor/OpenCode style JSON).
 - [ ] Android: "লোকাল MCP সার্ভার এই ডিভাইসে উপলব্ধ নয়" state, URL/token hidden.
@@ -579,7 +594,7 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## M18 — Backup & restore
 
-**Backend (`internal/modules/backup`)**
+**Backend (`internal/features/backup`)**
 
 - [ ] Backup builder: `VACUUM INTO` snapshot in data-dir staging, copy attachments, `manifest.json` (app/schema version, installed packs, row counts, db sha256), non-secret `settings.json`, zip, retention (default 10), `backup_runs` row, `backup:progress` events.
 - [ ] `Target` interface + `FolderTarget`; staging under `<dataDir>/islamic-guide-backup-*` (never `os.TempDir()`).
@@ -587,9 +602,9 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 - [ ] Scheduled auto backup job + startup stale check.
 - [ ] Tools: `backup_list`, `backup_status`, `backup_now`.
 - [ ] Tests: create → restore round-trip, corrupt zip rejection, zip-bomb/limit rejection, schema-newer refusal, retention pruning, pack manifest check.
-- [ ] `appservice_backup.go` + events.
+- [ ] `internal/shell/services/backup_service.go` + events.
 
-**Frontend (Settings → Backup)**
+**Frontend (`frontend/src/features/backup` — Settings → Backup)**
 
 - [ ] Backup panel: "এখনই ব্যাকআপ নিন", target folder display + choose folder, backup list (date, size, trigger), retention setting, auto-backup toggle/time.
 - [ ] Restore flow: pick file (or list), validation summary, destructive confirm + automatic safety backup, progress, reload state.
@@ -646,17 +661,17 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 **Host project (`build/android`)**
 
-- [ ] Gradle project from Persona's `build/android` pattern: `applicationId com.islamicguide.app`, `versionName 0.1.0`, `versionCode 1`, namespace/Java package `com.wails.app` (JNI symbols).
+- [ ] Gradle host project in `build/android/` (own layout per `STRUCTURE.md` §7; Persona's host is a reference only): `applicationId com.islamicguide.app`, `versionName 0.1.0`, `versionCode 1`, namespace/Java package `com.wails.app` (JNI symbols). Java host split into small classes: `MainActivity`, `WailsBridge`, `ExternalLinks`, `NotificationHelper`, `CompassSensor`, `BackgroundService`.
 - [ ] `MainActivity` (WebViewAssetLoader at `https://wails.localhost`, origin-scoped `WebMessageListener` bridge + document-start shim, no `addJavascriptInterface`), `ExternalLinks`, back callback → `islamic-guide:back`.
 - [ ] Manifest: minimal permissions (INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, foreground service only if used), `allowBackup="false"`.
 - [ ] App name `ইসলামিক সহায়িকা` in `strings.xml`; launcher + adaptive icons from `build/appicon.png`.
-- [ ] `scripts/androidtool`: `check-deps`, `compile` (NDK, `GOOS=android`, `c-shared`, `-tags production|debug,android,sqlite_fts5`), `assemble`, `run-apk`, `ensure-emulator`, `logs`.
+- [ ] `build/android/scripts/androidtool/` (`main.go`, `deps.go`, `compile.go`, `assemble.go`, `adb.go`): `check-deps`, `compile` (NDK, `GOOS=android`, `c-shared`, `-tags production|debug,android,sqlite_fts5`), `assemble`, `run-apk`, `ensure-emulator`, `logs`.
 - [ ] `build/android/Taskfile.yml`: `install:deps`, `build`, `package`, `package:fat`, `bundle`, `bundle:fat`, `run`, `run:device`, `deploy-device`, `deploy-emulator`.
 
 **Platform Go files**
 
-- [ ] `main_android.go` active; `platform_android.go`: lifecycle tracking, background reminder notifications, optional foreground service for long jobs; `platform_desktop.go` parity stubs.
-- [ ] `internal/app/paths_android.go`, `local_server_android.go`, `internal/secrets/platform_android.go` active and tested on emulator.
+- [ ] `main_android.go` active; `internal/platform/lifecycle_android.go` + `notify_android.go`: lifecycle tracking, background reminder notifications, optional foreground service for long jobs; `internal/shell/hooks_android.go` wires Wails lifecycle events; the `*_desktop.go` files stay parity no-ops.
+- [ ] `internal/platform/paths_android.go`, `server_android.go`, `secure_android.go` active and tested on emulator.
 - [ ] Compass hook: Android sensor → `QiblaCompass` (if available in Wails v3 host; otherwise document manual fallback only).
 - [ ] Haptic feedback hook for Tasbih (optional, if host supports it).
 
@@ -680,7 +695,7 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 - [ ] `.github/workflows/desktop-packages.yml`: build Windows portable + NSIS and Linux binary/.deb/AppImage on hosted runners; `/health` smoke; upload artifacts + SHA-256.
 - [ ] Optional Android workflow (build APK/AAB with SDK/NDK, upload artifacts).
-- [ ] Version sync script/check: `internal/app/app.go`, `build/config.yml`, `build/windows/info.json`, `build/linux/nfpm/nfpm.yaml`, `build/android/app/build.gradle`, `frontend/package.json`.
+- [ ] Version sync check (`tools/checks/versionsync`, `task check:versions`): `internal/app/version.go`, `build/config.yml`, `build/windows/info.json`, `build/linux/nfpm/nfpm.yaml`, `build/android/app/build.gradle`, `frontend/package.json`.
 - [ ] `docs/RELEASE.md` final checklist; `CHANGELOG.md`; `README.md` (product overview, screenshots, build instructions, download table); `LICENSE` (code) + third-party license notices (fonts OFL, content pack licenses).
 - [ ] `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Persona pattern).
 - [ ] Tag `v0.1.0`; publish release artifacts + checksums.
@@ -704,7 +719,19 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 
 ## M25 — Later wave (after v0.1)
 
-- [ ] **Home-screen widgets:** Android AppWidget (today's prayer times + next prayer + daily ayah) and Windows widget, both fed by shared Go services through native hosts; update scheduling + tap-to-open.
+**Widgets on every device** *(architecture already documented — [CROSS_PLATFORM.md](CROSS_PLATFORM.md) §6.1, [BACKEND.md](BACKEND.md) §3.6, [FRONTEND.md](FRONTEND.md) §11, [STRUCTURE.md](STRUCTURE.md). Final widget kinds will be chosen by the project owner; candidates only: prayer times + next-prayer countdown, daily ayah/hadith, continue reading, tasbih quick counter, ibadah/qaza summary, Hijri & Bangla date.)*
+
+- [ ] Backend feature `internal/features/widgets/`: migrations (`widget_instances`), `instances.go`, `storage.go` (atomic snapshot writes to `<dataDir>/widgets/`), `snapshots.go`, `builders.go` + `snapshot_<kind>.go` per chosen kind, `ports.go`, `tools_read.go`, `tools_write.go`, tests (slot selection by time, `nextRefreshAt`, stale snapshot handling).
+- [ ] `WidgetsService` + `internal/shell/services/widgets_service.go`; regenerate bindings; tools `widgets_list_kinds`, `widgets_list_instances`, `widgets_get_snapshot`, `widgets_add`, `widgets_configure`, `widgets_remove`.
+- [ ] Snapshot rebuild hooks on relevant `islamic-guide:changed` events, date/timezone rollover, app start, manual refresh; `widgets:updated` + `widgets:snapshot` events; `app:open-route` handled by `shell/router.svelte.ts`.
+- [ ] **Desktop (Windows + Linux, shared):** `internal/shell/widget_windows.go` — frameless, transparent, always-on-top windows, bounds persisted in `widget_instances.position_json`, close/remove behavior; `frontend/widget.html` (second Vite entry) + `src/widget-main.ts` + `features/widgets/widget/WidgetRoot.svelte`; one `<Kind>Widget.svelte` per chosen kind at S/M/L footprints; drag region, click-through to app route, live updates.
+- [ ] **Android home-screen widgets:** `WidgetDataStore.java`, `WidgetRefreshWorker.java`, `WidgetRefreshScheduler.java`, `<Kind>WidgetProvider.java` per chosen kind; `res/layout/widget_<kind>_<size>.xml` (small/medium/large), `res/xml/widget_info_<kind>.xml`, light/dark colors mirroring tokens; refresh via `AlarmManager`/`WorkManager` at `nextRefreshAt` while the app is closed; `platform.Widgets.RequestRefresh` when the app is alive; tap → `app:open-route`.
+- [ ] **Widgets manager:** `frontend/src/features/widgets/` (`screens/WidgetsScreen.svelte`, `components/WidgetPreviewCard.svelte`, `WidgetOptionsForm.svelte`, `WidgetInstanceRow.svelte`), route `widgets.manage` linked from More + Settings; desktop "ডেস্কটপে যোগ করুন", Android `requestPinAppWidget` + launcher-picker fallback; calm empty state.
+- [ ] **Verification:** snapshot/file unit tests; desktop widget QC (S/M/L, light/dark, multi-monitor, restart restores bounds); Android emulator QC (pin, refresh at `nextRefreshAt`, tap-through, behavior with app closed); parity matrix + finder map updated.
+- [ ] **Optional native integrations (only if needed later):** Windows 11 Widgets Board provider (packaged identity), KDE Plasma widget / GNOME extension reading snapshots.
+
+**Other later-wave items**
+
 - [ ] **More worship insights:** monthly/yearly namaz & qaza reports, habit trend charts, Ramadan mode (fasting tracker, tarawih, quran khatm plan), "sunnah missed" stats.
 - [ ] **More modules:** e.g. Zakat calculator, inheritance calculator, 99 Names of Allah (asmaul husna), Prophet stories / seerah timeline, Islamic Q&A library, kids mode — each via the module system.
 - [ ] **Offline audio:** Quran recitation + adhan audio packs (download-on-demand, background playback on Android, desktop player).
@@ -726,3 +753,5 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 | — | M0 | Emerald + gold + cream; light + dark system default; modern minimal + subtle Islamic geometry |
 | — | M0 | Mobile nav: হোম · কুরআন · নামাজ · AI · আরও; AI = desktop side drawer / mobile full screen |
 | — | M0 | App icon: flat 8-point star medallion, emerald field, cream lines, gold crescent-star, no text |
+| — | M0 | Widgets on every device: desktop (Windows + Linux) = shared frameless always-on-top Wails widget windows with live data; Android = native AppWidgets rendering Go-precomputed snapshot JSONs (`<dataDir>/widgets/`); optional native board/plasma integrations later; widget kinds chosen by owner later |
+| — | M0 | Modular structure rule: feature-first folders (`internal/features/<name>`, `frontend/src/features/<name>`), strict import matrix, hard **500-line cap** per code file enforced by `tools/checks/filelen` |

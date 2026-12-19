@@ -15,7 +15,7 @@ How **Islamic Guide** is built once and shipped on **Windows, Linux, and Android
 | App shell | Wails v3 (native desktop webview + native Android WebView host) | Same |
 | Backend | `internal/**` — plain Go modules, SQLite, AI, MCP, backup | Same pattern (see [BACKEND.md](BACKEND.md)) |
 | UI | One responsive Svelte 5 + TypeScript + Vite + Tailwind app | Same pattern (see [FRONTEND.md](FRONTEND.md)) |
-| Wails edge | Root `appservice_*.go` adapters + `main.go` | Same |
+| Wails edge | Thin Wails adapters + shell entry (`internal/shell/`) | Same pattern, own layout ([STRUCTURE.md](STRUCTURE.md)) |
 | Platform code | Build assets in `build/windows`, `build/linux`, `build/android` + a few build-tagged Go files | Same |
 | Secrets | OS keychain on desktop, Android Keystore-backed storage, `0600` fallback file | Same |
 | AI | OpenAI-compatible providers, streaming, tool loop, approvals, audit/undo, one tool registry for AI + MCP | Same, plus Islamic source-grounding rules |
@@ -50,11 +50,11 @@ All other stack decisions (SQLite pragmas, FTS5 tag, module system, AI loop, pac
 
 ## 3. Golden rules
 
-1. **One implementation per feature.** Shared logic in `internal/**`, shared UI in `frontend/src/**`, shared adapters in root `appservice_*.go`. Platform folders hold only build assets and host plumbing.
+1. **One implementation per feature.** Shared logic in `internal/**`, shared UI in `frontend/src/**`, shared adapters in `internal/shell/services/**`. Platform folders hold only build assets and host plumbing. Every feature lives in one backend folder and one frontend folder ([STRUCTURE.md](STRUCTURE.md)).
 2. **Modular monolith.** One binary (or one Android shared library), one process, one local database; each feature is a Go package owning its tables, migrations, service, tools, and UI folder.
 3. **A module owns its data.** Modules talk to each other through service interfaces, never by reading another module's tables.
 4. **One tool registry.** Each module registers its operations once; AI chat and the MCP server use the same tools and rules.
-5. **No Wails inside `internal/`.** Backend packages are plain Go; Wails lives only at the app edge (`main.go`, `appservice_*.go`, `platform_*.go`).
+5. **Wails stays at the edge.** Only `internal/shell/**`, the build-tagged Android files in `internal/platform/**`, and the root entry files touch Wails. Kernel packages, engines, and feature packages are plain Go.
 6. **Local-first.** Network only for user-configured AI providers, optional content downloads, user-added MCP servers, and optional later sync.
 7. **Events, not polling.** Backend emits `islamic-guide:changed` after mutations; screens reload only what changed.
 8. **Platform code is the exception, and it is complete.** Any OS-specific behavior is implemented for **every** platform in the matching file and recorded in the parity matrix (§9).
@@ -67,7 +67,7 @@ Backend internals are in [BACKEND.md](BACKEND.md); frontend internals in [FRONTE
 
 ```mermaid
 flowchart LR
-    UI["Svelte 5 UI<br/>(shared, responsive)"] <-->|"Wails bindings + events"| S["Wails services<br/>appservice_*.go"]
+    UI["Svelte 5 UI<br/>(shared, responsive)"] <-->|"Wails bindings + events"| S["Wails services<br/>internal/shell/services"]
     S --> R["Go runtime + module registry"]
     R --> B["Backend docs →<br/>modules · SQLite/FTS5 · content packs"]
     R --> AI["AI engine<br/>grounded tools + approvals + audit"]
@@ -92,21 +92,22 @@ flowchart LR
 |---|---|
 | `internal/**` | All business logic ([BACKEND.md](BACKEND.md)) |
 | `frontend/src/**` | One responsive Svelte 5 UI ([FRONTEND.md](FRONTEND.md)) |
-| Root `appservice_*.go` | Thin Wails service adapters, DTOs, event emitters |
-| Root `main.go`, `events.go` | Wails app shell, embedded `frontend/dist`, event names |
-| `main_android.go` | `//go:build android` — `application.RegisterAndroidMain(main)` |
+| `internal/shell/**` | Wails v3 edge: app creation, window, service registration, thin per-feature adapters, lifecycle hooks |
+| `internal/app/**` | Composition root: runtime, wiring, ports, version |
+| Root `main.go`, `main_android.go` | Tiny entry files: embed `frontend/dist` → `shell.Run(assets)`; Android entrypoint registration |
 
 ### 5.2 Platform-specific (only this)
 
 | Concern | File(s) | Windows / Linux desktop | Android |
 |---|---|---|---|
-| Default data dir | `internal/app/paths_desktop.go`, `paths_android.go` | `%APPDATA%\IslamicGuide` / `~/.local/share/islamic-guide` | App sandbox `filesDir/IslamicGuide` |
-| Secrets | `internal/secrets/platform_keyring.go`, `platform_android.go` | OS keychain via `go-keyring` (+ `0600` fallback file) | Keystore-backed `application.Mobile.Secure*` (+ fallback) |
-| Local server | `internal/app/local_server_other.go`, `local_server_android.go` | Enabled | Disabled (`LocalServerSupported() == false`) |
-| Lifecycle & notifications | `platform_android.go`, `platform_desktop.go` | No-op hooks; in-app reminders | Activity resume/pause tracking, background local notifications, optional foreground service |
+| Default data dir | `internal/platform/paths_desktop.go`, `paths_android.go` | `%APPDATA%\IslamicGuide` / `~/.local/share/islamic-guide` | App sandbox `filesDir/IslamicGuide` |
+| Secure storage primitives | `internal/platform/secure_desktop.go`, `secure_android.go` (store API + fallback in `internal/kernel/secrets`) | OS keychain via `go-keyring` (+ `0600` fallback file) | Keystore-backed `application.Mobile.Secure*` (+ fallback) |
+| Local server | `internal/platform/server_desktop.go`, `server_android.go` | Enabled | Disabled (`LocalServerSupported() == false`) |
+| Lifecycle & notifications | `internal/platform/lifecycle_*.go`, `notify_*.go`, `internal/shell/hooks_*.go` | No-op hooks; in-app reminders | Activity resume/pause tracking, background local notifications, optional foreground service |
 | File open / restore | Shared backup code + Wails dialogs | Native dialog | Wails SAF picker (cache copy path) |
 | Folder picker | Shared + platform branch | Native folder dialog | App sandbox `backups/` folder |
-| Compass sensor (qibla) | Platform hook interface | Manual city/coordinates + bearing graphic | Device compass if the host exposes it; manual fallback always works |
+| Compass sensor (qibla) | `internal/platform/sensor_*.go` (`Compass`) | Manual city/coordinates + bearing graphic | Device compass if the host exposes it; manual fallback always works |
+| Widget refresh hook | `internal/platform/widgets_desktop.go`, `widgets_android.go` (`Widgets`) | No-op — desktop widget windows are shared windows managed by `internal/shell/widget_windows.go` | `RequestRefresh(kind)` asks the host to refresh AppWidgets after snapshots change |
 | Build assets | `build/windows`, `build/linux`, `build/android` | Icons, NSIS, `.desktop`, nfpm, AppImage | Gradle host, Java Wails host, manifest, icons, `androidtool` |
 | Entry hook | `main_android.go` | — | c-shared entrypoint |
 
@@ -137,7 +138,7 @@ flowchart LR
 | External MCP client | Yes | Yes (same shared client) |
 | Compass / qibla | Manual location + bearing graphic | Device compass when available + manual fallback |
 | AI provider keys | Shared settings + secure storage | Same |
-| Home-screen widgets *(later wave)* | Windows widget via native host | Android AppWidget via native host; data served by shared Go services — no business logic in the widget |
+| Widgets — every device *(kinds TBD by owner)* | `internal/features/widgets` + `internal/shell/widget_windows.go` + `frontend/widget.html` | Desktop widget windows (shared) | Desktop widget windows (shared) | Native AppWidget (Java) reading Go snapshots from `<dataDir>/widgets/` | `build/android/.../widgets/*.java`, `internal/platform/widgets_android.go` |
 
 ---
 
@@ -172,7 +173,7 @@ flowchart LR
 - Release builds use `-tags production,sqlite_fts5` (plus `gtk3` on Linux, `android` on Android).
 - Android release builds use the debug keystore unless `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` are set.
 - Desktop packaging CI (Persona pattern): `.github/workflows/desktop-packages.yml` builds Windows + Linux packages on hosted runners on dispatch or `v*` tag, smoke-tests Linux `/health`, uploads artifacts with SHA-256 checksums.
-- **Version locations** kept in sync: `internal/app/app.go`, `build/config.yml`, `build/windows/info.json`, `build/linux/nfpm/nfpm.yaml`, `build/android/app/build.gradle` (`versionName`/`versionCode`), `frontend/package.json`.
+- **Version locations** kept in sync (checked by `task check:versions`): `internal/app/version.go`, `build/config.yml`, `build/windows/info.json`, `build/linux/nfpm/nfpm.yaml`, `build/android/app/build.gradle` (`versionName`/`versionCode`), `frontend/package.json`.
 - Android identity note (from Persona): the Java package/namespace stays `com.wails.app` because Wails JNI symbols are tied to `Java_com_wails_app_*`; only the application ID is `com.islamicguide.app`. Verify against the Wails v3 version in use during the Android bring-up milestone.
 
 ### Checks per milestone
@@ -191,7 +192,7 @@ wails3 task windows:build        # + linux:package / android:package for targets
 
 - Local-first: no accounts, no cloud backend, no telemetry. Network only for user-configured AI providers, user-added MCP servers, optional content downloads, and optional later sync.
 - Local server binds `127.0.0.1` only, never `0.0.0.0`; bearer token required on `/mcp`; token rotatable; disabled entirely on Android.
-- AI keys, MCP tokens, and future sync credentials live in the OS keychain / Android Keystore via `internal/secrets`; never in SQLite, settings, logs, backups, or exports (only `key_ref`).
+- AI keys, MCP tokens, and future sync credentials live in the OS keychain / Android Keystore via `internal/kernel/secrets` (backed by `internal/platform` secure storage); never in SQLite, settings, logs, backups, or exports (only `key_ref`).
 - Markdown rendered through DOMPurify. Embeds/iframes restricted to explicit `https://` sources with sandboxing. CSP in `frontend/index.html`: self scripts/styles, no remote scripts, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`.
 - No remote fonts, scripts, or analytics. Fonts (Baloo Da 2, Noto Naskh Arabic) are bundled in the app.
 - Android WebView: main-frame navigation allowlisted to the app origin (`https://wails.localhost`); external `https` links open in the system browser; other schemes blocked; origin-scoped `WebMessageListener` bridge with message size limits (no `addJavascriptInterface`); minimal manifest permissions (`INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, foreground-service permissions only if a foreground service is used); sanitized logs; `allowBackup="false"`.
@@ -205,18 +206,33 @@ wails3 task windows:build        # + linux:package / android:package for targets
 
 | Feature area | Shared source of truth | Windows | Linux | Android | Android-specific code |
 |---|---|---|---|---|---|
-| Modules / DB / migrations / FTS5 | `internal/modules/**`, `internal/store/**` | planned | planned | planned | Same CGO SQLite + `sqlite_fts5` via NDK |
-| Content packs (Quran/Hadith/Duas/…), large DB handling | `internal/content/**`, module importers | planned | planned | planned | Identical importer; shared HTTP client for optional downloads |
-| AI engine / tools / audit | `internal/ai/**`, `internal/ai/prompts/**` | planned | planned | planned | Same |
-| Local HTTP / MCP server | `internal/server/**`, `internal/mcp/**` | planned | planned | no (disabled; UI reports unavailable) | `internal/app/local_server_android.go` |
-| External MCP client | `internal/mcp/**` | planned | planned | planned | Same |
-| Backup / restore | `internal/backup/**` | planned (folder picker) | planned (folder picker) | planned (sandbox `backups/`, SAF restore) | `appservice_backup.go` branch + data-dir staging |
-| Prayer times / qibla / reminders | `internal/modules/prayer/**`, `internal/scheduler/**` | planned | planned | planned (background local notification) | `platform_android.go` notification hook; compass hook |
-| Worship tracker / daily / journal / tasbih / calendar | Module packages | planned | planned | planned | Same |
-| Secure secrets | `internal/secrets/**` | planned | planned | planned | `platform_android.go` |
-| Data directory | `internal/app/paths*.go` | planned | planned | planned | `paths_android.go` |
-| UI / reader / design system | `frontend/src/**` | planned (desktop) | planned (desktop) | planned (mobile drawer + bottom nav) | Shared media queries + back handler |
-| System back | `frontend/src/lib/back.svelte.ts` | n/a | n/a | Closes overlays/drawers/readers first | `MainActivity` back callback dispatches `islamic-guide:back` |
+| Features / DB / migrations / FTS5 | `internal/features/**`, `internal/kernel/store/**` | planned | planned | planned | Same CGO SQLite + `sqlite_fts5` via NDK |
+| Content packs (Quran/Hadith/Duas/…), large DB handling | `internal/content/**`, `features/*/import_*.go`, `packs/**` | planned | planned | planned | Identical importer; shared HTTP client for optional downloads |
+| AI engine / tools / audit | `internal/ai/**` (`providers/`, `chat/`, `guard/`, `prompts/`) | planned | planned | planned | Same |
+| Local HTTP / MCP server | `internal/server/**`, `internal/mcp/**` | planned | planned | no (disabled; UI reports unavailable) | `internal/platform/server_android.go` |
+| External MCP client | `internal/mcp/client/**` | planned | planned | planned | Same |
+| Backup / restore | `internal/features/backup/**` | planned (folder picker) | planned (folder picker) | planned (sandbox `backups/`, SAF restore) | Shell service branch + `internal/platform` dialogs + data-dir staging |
+| Prayer times / qibla / reminders | `internal/features/prayer/**` (`engine/`), `internal/kernel/scheduler/**` | planned | planned | planned (background local notification) | `internal/platform/notify_android.go`, `sensor_android.go` |
+| Worship tracker / daily / journal / tasbih / calendar | `internal/features/<name>/**` | planned | planned | planned | Same |
+| Secure secrets | `internal/kernel/secrets/**`, `internal/platform/secure_*.go` | planned | planned | planned | `secure_android.go` |
+| Data directory | `internal/platform/paths_*.go` | planned | planned | planned | `paths_android.go` |
+| UI / reader / design system | `frontend/src/**` (`lib/**`, `shell/**`, `features/**`) | planned (desktop) | planned (desktop) | planned (mobile drawer + bottom nav) | Shared media queries + back handler |
+| System back | `frontend/src/lib/platform/back.svelte.ts` | n/a | n/a | Closes overlays/drawers/readers first | `MainActivity` back callback dispatches `islamic-guide:back` |
+
+### 6.1 Widgets across platforms
+
+Widgets are planned for **every device** — Windows desktop, Linux desktop, and Android home screen. The final widget kinds will be chosen by the project owner; the architecture supports any kind that is a small read-mostly card plus optional settings (candidate list in [FRONTEND.md](FRONTEND.md) §11).
+
+| Layer | Windows | Linux | Android |
+|---|---|---|---|
+| Host / rendering | **Shared desktop widget windows** — small frameless, transparent, always-on-top Wails windows created by the main app | Same shared windows | **Native AppWidget** (`AppWidgetProvider` + `RemoteViews` XML) |
+| UI code | `frontend/widget.html` → `features/widgets/widget/WidgetRoot.svelte` (shared) | Same | Java providers + layouts in `build/android/app/src/main/java/com/wails/app/widgets/` and `res/layout/widget_*` |
+| Data source | Live: `WidgetsService.GetSnapshot()` via bindings + `widgets:snapshot` events | Same | Go-written snapshot JSON files `<dataDir>/widgets/<instanceId>.json` |
+| Refresh | Instant on any data change | Instant on any data change | Native `AlarmManager`/`WorkManager` at `nextRefreshAt` (works while the app is closed); when the app is alive, `platform.Widgets.RequestRefresh` |
+| Add / remove | In-app Widgets manager ↔ `shell/widget_windows.go` | Same | In-app manager → launcher `requestPinAppWidget` (Android 8+), or launcher picker |
+| Optional native integrations later | Windows 11 Widgets Board provider | KDE Plasma widget / GNOME extension reading snapshots | — |
+
+**Why two mechanisms:** on desktop a widget is simply another small window of the same app — zero platform code, instant live data, one shared Svelte implementation. On Android, home-screen widgets must be native AppWidgets hosted by the launcher, which may bind them while the app is closed; the shared Go `widgets` feature therefore precomputes time-bounded **snapshots** (upcoming prayer times, daily cards, Hijri dates, `nextRefreshAt`) so the native provider can render the right slot offline and reschedule itself. No business logic lives in a widget or a Java provider. Full pipeline: [BACKEND.md](BACKEND.md) §3.6. Files: [STRUCTURE.md](STRUCTURE.md).
 
 **Adding a feature safely:** implement in shared Go/Svelte code first → if OS behavior is touched, implement it for every platform and update this table → keep service names/payloads identical on every platform → run the checks in §7.
 
@@ -229,7 +245,7 @@ wails3 task windows:build        # + linux:package / android:package for targets
 | 1 | Identity | Islamic Guide · ইসলামিক সহায়িকা · `com.islamicguide.app` | this doc |
 | 2 | Data approach | Everything local in one SQLite DB, large-corpus strategy | [BACKEND.md](BACKEND.md) §5 |
 | 3 | v0.1 modules | Quran reader + search · Prayer times + Qibla · Duas & Adhkar · AI assistant · Hadith library · Tasbih · **Worship tracker (namaz/sunnah/qaza + habits)** · Journal · Calendar · **Daily ayah/hadith** · Backup | [BACKEND.md](BACKEND.md) §3, [FRONTEND.md](FRONTEND.md) §2 |
-| 4 | More features later | Home-screen widgets, more habit/qaza insights, additional modules — each added through the module system | §6, roadmap |
+| 4 | More features later | **Widgets on every device** (Windows + Linux desktop widget windows, Android home-screen AppWidgets; optional native board/plasma integrations later), more habit/qaza insights, additional modules — each added through the module system. Widget kinds are chosen by the project owner later. | §6, §6.1, [FRONTEND.md](FRONTEND.md) §11 |
 | 5 | Language | Bangla-only UI in v1; catalog ready for dual language later | [FRONTEND.md](FRONTEND.md) §7 |
 | 6 | Fonts | UI: Baloo Da 2 (Google Fonts `bhalo da 2`) · Arabic: Noto Naskh Arabic | [FRONTEND.md](FRONTEND.md) §6 |
 | 7 | Colors & style | Emerald + gold + cream · light + dark, system default · modern minimal + subtle Islamic geometry | [FRONTEND.md](FRONTEND.md) §8 |

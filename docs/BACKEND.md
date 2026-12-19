@@ -14,17 +14,18 @@ The shared Go backend for **Islamic Guide** (ইসলামিক সহায�
 | Language | Go 1.26+ | Module `islamic-guide` |
 | Database | SQLite via `github.com/mattn/go-sqlite3` (CGO) | WAL, foreign keys, `busy_timeout=5000`, `synchronous=NORMAL`, `SetMaxOpenConns(1)` |
 | Full-text search | FTS5 (build tag `sqlite_fts5` on desktop **and** Android) | `LIKE` fallback if tag missing; Bangla/Arabic normalization on index + query |
-| Secret storage API | `internal/secrets` | OS keychain on desktop, Keystore-backed on Android, `0600` fallback file; only `key_ref` in DB |
+| Secret storage API | `internal/kernel/secrets` | OS keychain on desktop, Keystore-backed on Android, `0600` fallback file; only `key_ref` in DB |
 | AI | OpenAI-compatible HTTP client (`internal/ai`) | Streaming, tool loop, approvals, audit/undo |
 | MCP | Internal `internal/mcp` | Streamable HTTP server (desktop only) + stdio/http client (all platforms) |
 | Local HTTP server | `net/http`, `internal/server` | `127.0.0.1:11437` on desktop; disabled on Android |
-| Scheduler | In-process job runner (`internal/scheduler`) | No external dependency |
+| Scheduler | In-process job runner (`internal/kernel/scheduler`) | No external dependency |
 | Task runner | Taskfile | `task dev`, `task build`, `task test` |
 
 **Boundary rules**
 
 - `internal/**` is plain Go (`context`, `database/sql`, standard types). It **never imports Wails** and never touches UI concerns.
-- Wails service adapters live at the repo root in `appservice_*.go`: they map DTOs, call module services, emit events, and return fresh records. No DB work in adapters.
+- Wails service adapters live in `internal/shell/services/<feature>_service.go`: they map DTOs, call feature services, emit events, and return fresh records. No DB work in adapters.
+- Features live in `internal/features/<name>/`; shared plumbing and contracts live in `internal/kernel/*`; engines live in `internal/content`, `internal/ai`, `internal/mcp`, `internal/server`. Features never import other features — they use `internal/kernel/ports` interfaces wired in `internal/app/ports.go`. See [STRUCTURE.md](STRUCTURE.md) for the import matrix and the 500-line file rule.
 - Adapter methods take plain DTOs and return `(result, error)` — no Go `context` parameters (Wails limitation; adapters use the runtime context).
 - Modules never read or write another module's tables; they call the other module's service through a small interface defined where it is used.
 
@@ -34,10 +35,10 @@ The shared Go backend for **Islamic Guide** (ইসলামিক সহায�
 
 ```mermaid
 flowchart TB
-    ADP["Wails adapters (root appservice_*.go)"] --> RT["Runtime (internal/app)"]
+    ADP["Wails adapters (internal/shell/services)"] --> RT["Runtime (internal/app)"]
     RT --> REG["Module registry"]
 
-    subgraph MOD["internal/modules"]
+    subgraph MOD["internal/features"]
         Q[quran] --- H[hadith] --- P[prayer] --- D[duas] --- T[tasbih]
         W[worship] --- J[journal] --- C[calendar] --- DY[daily] --- BK[backup]
     end
@@ -46,16 +47,16 @@ flowchart TB
     RT --> AI["internal/ai<br/>providers · engine · tools · audit · prompts"]
     RT --> MCP["internal/mcp<br/>server + client"]
     RT --> SRV["internal/server<br/>127.0.0.1:11437"]
-    RT --> SCH["internal/scheduler"]
+    RT --> SCH["internal/kernel/scheduler"]
     RT --> CON["internal/content<br/>packs · importer · normalize"]
 
-    MOD --> ST["internal/store<br/>SQLite + WAL + FTS5 helpers"]
+    MOD --> ST["internal/kernel/store<br/>SQLite + WAL + FTS5 helpers"]
     AI --> ST
     REG --> ST
     AI --> REG
     MCP --> REG
     CON --> MOD
-    RT --> SEC["internal/secrets"]
+    RT --> SEC["internal/kernel/secrets"]
 
     ST --> DB[("islamic-guide.db")]
     RT --> FS[("<data dir>/ content · attachments · backups · exports · logs")]
@@ -88,27 +89,30 @@ type Module interface {
 
 | Module | Package | Owns (tables) | Content & notes |
 |---|---|---|---|
-| **Quran** | `internal/modules/quran` | surahs, ayahs, translations, tafsir (optional packs), bookmarks, reading progress / last read | Bundled core: Arabic text + one Bangla translation; optional packs for more translations/tafsir; FTS5 search |
-| **Hadith** | `internal/modules/hadith` | collections, books/chapters, hadiths, bookmarks | Bundled or optional packs; FTS5 search; Bangla translation alongside Arabic |
-| **Prayer** | `internal/modules/prayer` | locations, calculation settings, qibla cache (derived), prayer-time source | Pure-Go prayer-time calculation + great-circle qibla bearing; no stored times needed except cache |
-| **Duas & Adhkar** | `internal/modules/duas` | categories, duas/adhkar, bookmarks, daily adhkar progress | Arabic + Bangla translation (transliteration where available); bundled core pack |
-| **Tasbih** | `internal/modules/tasbih` | dhikr presets, sessions, counts, history | Counts persisted on every tap (offline-safe) |
-| **Worship tracker** | `internal/modules/worship` | ibadah definitions, daily checklist (5 farz, sunnah, witr, tilawat, zikr, fasting…), qaza ledger (which prayer, count, reason), habit tracker + logs + streaks | Powers Home ibadah summary; user-defined extra habits; all history editable |
-| **Journal** | `internal/modules/journal` | entries, tags, attachments (optional), FTS5 | Reflection/journal with Bangla text search |
-| **Calendar** | `internal/modules/calendar` | Hijri date mapping data, Islamic observances, user events, reminder rules | Hijri↔Gregorian conversion in Go; events emit reminders |
-| **Daily** | `internal/modules/daily` | daily ayah/hadith selection per date, saved & read state | Deterministic daily pick (date-seeded from the corpus), shared card on Home, background notification hook |
-| **Backup** | `internal/modules/backup` | backup runs, backup settings | Zip backup/restore engine, retention, `Target` interface (see §9) |
+| **Quran** | `internal/features/quran` | surahs, ayahs, translations, tafsir (optional packs), bookmarks, reading progress / last read | Bundled core: Arabic text + one Bangla translation; optional packs for more translations/tafsir; FTS5 search |
+| **Hadith** | `internal/features/hadith` | collections, books/chapters, hadiths, bookmarks | Bundled or optional packs; FTS5 search; Bangla translation alongside Arabic |
+| **Prayer** | `internal/features/prayer` | locations, calculation settings, qibla cache (derived), prayer-time source | Pure-Go prayer-time calculation + great-circle qibla bearing; no stored times needed except cache |
+| **Duas & Adhkar** | `internal/features/duas` | categories, duas/adhkar, bookmarks, daily adhkar progress | Arabic + Bangla translation (transliteration where available); bundled core pack |
+| **Tasbih** | `internal/features/tasbih` | dhikr presets, sessions, counts, history | Counts persisted on every tap (offline-safe) |
+| **Worship tracker** | `internal/features/worship` | ibadah definitions, daily checklist (5 farz, sunnah, witr, tilawat, zikr, fasting…), qaza ledger (which prayer, count, reason), habit tracker + logs + streaks | Powers Home ibadah summary; user-defined extra habits; all history editable |
+| **Journal** | `internal/features/journal` | entries, tags, attachments (optional), FTS5 | Reflection/journal with Bangla text search |
+| **Calendar** | `internal/features/calendar` | Hijri date mapping data, Islamic observances, user events, reminder rules | Hijri↔Gregorian conversion in Go; events emit reminders |
+| **Daily** | `internal/features/daily` | daily ayah/hadith selection per date, saved & read state | Deterministic daily pick (date-seeded from the corpus), shared card on Home, background notification hook |
+| **Backup** | `internal/features/backup` | backup runs, backup settings | Zip backup/restore engine, retention, `Target` interface (see §9) |
+| **Widgets** | `internal/features/widgets` | `widget_instances` (kind, options, size, theme, desktop bounds, enabled); snapshot files under `<dataDir>/widgets/` (regenerated cache) | Builds widget payloads through ports (prayer, daily, quran, hadith, tasbih, worship, calendar); emits `widgets:updated`; Android precomputes upcoming days + `nextRefreshAt` (§3.6) |
 
-Core packages that are **not** modules: `internal/ai` (AI assistant, registers itself into the tool registry), `internal/mcp`, `internal/server`, `internal/scheduler`, `internal/content`, `internal/store`, `internal/app`, `internal/secrets`, `internal/notify`.
+Core packages that are **not** features: `internal/ai` (AI assistant, registers itself into the tool registry), `internal/mcp`, `internal/server`, `internal/kernel/{store,secrets,events,module,tools,ports,packs,scheduler,notify,textnorm}`, `internal/content`, `internal/platform`, `internal/app`, `internal/shell`.
 
-Home dashboard (`HomeService`) and global search (`SearchService`) are aggregates: they call module services, they own no tables.
+Home (`internal/features/home`) and global search (`internal/features/search`) are aggregate features: they own no tables and call other features through interfaces in `internal/kernel/ports`.
 
-### 3.3 Adding a new module
+### 3.3 Adding a new feature (module)
 
-1. Create `internal/modules/<name>/` with `module.go`, `migrations.go`, `service.go`, `tools.go`, `types.go` (+ `import.go` if it owns content packs).
-2. Implement `modules.Module`; register the module in `internal/app/app.go`.
-3. Add `appservice_<name>.go` and register the service in `main.go`.
-4. Add `frontend/src/lib/screens/<name>/` and its navigation entry.
+Exact file roles and templates are in [STRUCTURE.md](STRUCTURE.md) §3.4 and §11. In short:
+
+1. Create `internal/features/<name>/` with `module.go`, `migrations.go` (+ `migrations/NNNN_*.sql`), `service.go`, `types.go`, one `<domain>.go` per operation group, `tools.go`, `tools_read.go`, `tools_write.go`, tests, and `import_<kind>.go` for each content pack kind it owns.
+2. Implement `kernel/module.Module`; register it with one line in `internal/app/wire_features.go`.
+3. Add `internal/shell/services/<name>_service.go`, register it in `internal/shell/register.go`, and regenerate bindings.
+4. Add `frontend/src/features/<name>/` (`index.ts`, `routes.ts`, `api.ts`, `state/`, `screens/`, `components/`), `frontend/src/lib/api/<name>.ts`, `frontend/src/lib/i18n/bn/<name>.ts`, and one line in `frontend/src/features/registry.ts`.
 5. Done — AI, MCP server, audit log, global search, and backup pick it up from the registry.
 
 ### 3.4 Tool registration
@@ -154,8 +158,45 @@ Rules:
 | calendar | `calendar_hijri_today`, `calendar_convert_date`, `calendar_list_events`, `calendar_list_observances` | `calendar_create_event`, `calendar_update_event` | `calendar_delete_event` |
 | daily | `daily_get_today`, `daily_get_history` | `daily_mark_read` | — |
 | backup | `backup_list`, `backup_status` | `backup_now` | — |
+| widgets | `widgets_list_kinds`, `widgets_list_instances`, `widgets_get_snapshot` | `widgets_add`, `widgets_configure` | `widgets_remove` |
 
 Exact tool names and schemas are finalized in `docs/ARCHITECTURE.md` as each module is implemented.
+
+### 3.6 Widgets pipeline (every device)
+
+Widgets for Windows, Linux, and Android share **one backend feature** (`internal/features/widgets`) and **one data shape** (`WidgetSnapshot`). Platform hosts only render; no business logic lives in a widget or a Java provider. Platform comparison: [CROSS_PLATFORM.md](CROSS_PLATFORM.md) §6.1. Final widget kinds are chosen by the project owner later.
+
+- **Owns:** `widget_instances` table (`id`, `kind`, `options_json`, `size`, `theme`, `position_json`, `enabled`, `created_at`, `updated_at`, `last_refresh_at`) and regenerated snapshot files under `<dataDir>/widgets/<instanceId>.json` (cache — excluded from backups).
+- **Reads only through ports** (`internal/kernel/ports`): prayer times / next prayer, daily ayah/hadith, Quran last read, hadith card, tasbih preset, worship summary + qaza, Hijri date. It never queries another feature's tables.
+- **Builders:** one file per widget kind (`snapshot_prayer.go`, `snapshot_daily.go`, …) registered in `builders.go`. Adding a kind = one builder + one registration line + a frontend widget component (`features/widgets/widget/<Kind>Widget.svelte`) and, for Android, one native provider/layout set.
+- **Snapshot shape (example):**
+
+```json
+{
+  "instanceId": "w_7f3a9c",
+  "kind": "prayer_times",
+  "version": 1,
+  "generatedAt": "2026-12-20T02:00:00Z",
+  "timezone": "Asia/Dhaka",
+  "nextRefreshAt": "2026-12-20T11:58:00Z",
+  "options": { "showSunrise": false },
+  "data": {
+    "days": [
+      {
+        "date": "2026-12-20",
+        "hijri": "১০ জমাদিউস সানি ১৪৪৮",
+        "times": { "fajr": "০৫:১২", "sunrise": "০৬:৩৬", "dhuhr": "১১:৫৮", "asr": "৩:২৮", "maghrib": "৫:২০", "isha": "৬:৪২" },
+        "next": { "name": "যোহর", "at": "11:58" }
+      }
+    ]
+  }
+}
+```
+
+- **When snapshots rebuild:** app start; any relevant `islamic-guide:changed` mutation (prayer location/method, Quran progress, daily read, tasbih, worship, calendar); date/timezone rollover; manual "রিফ্রেশ". After rebuilding, emit `widgets:updated`. Desktop additionally pushes `widgets:snapshot {instanceId, snapshot}` for live widget windows. Android calls `platform.Widgets.RequestRefresh(kind)` so the native provider re-reads its snapshot.
+- **Android precompute:** snapshots include upcoming days (prayer times for the next 7–14 days, daily ayah/hadith per date, Hijri dates, the next `nextRefreshAt`) so the native `AppWidgetProvider` can reschedule itself with `AlarmManager`/`WorkManager` and select the current slot **while the app is closed**. If a snapshot is older than its window, the provider shows the last-known values with a quiet "tap to refresh" hint; tapping opens the app, which regenerates snapshots.
+- **Desktop windows:** `internal/shell/widget_windows.go` (Wails edge) opens one small frameless, transparent, always-on-top window per desktop instance, loads `widget.html?widget=<id>`, persists bounds into `widget_instances.position_json`, and closes windows for removed instances. This is shared by Windows and Linux — no per-OS Go code.
+- **Events:** `widgets:updated` `{instanceId, kind}`, `widgets:snapshot` `{instanceId, snapshot}`, `app:open-route` `{route, params}` (widget or core → main window navigation).
 
 ---
 
@@ -268,7 +309,7 @@ A pack is a versioned archive (zip) or embedded folder with a manifest:
 ### 6.1 Provider client
 
 - OpenAI-compatible: `GET {base_url}/models`, `POST {base_url}/chat/completions` (stream + non-stream, `tools`, `tool_choice: auto`).
-- API key read from `internal/secrets` by `key_ref`; sent only in the `Authorization` header.
+- API key read from `internal/kernel/secrets` by `key_ref`; sent only in the `Authorization` header.
 - One shared HTTP client with timeout; context cancellation stops streaming when the user presses Stop.
 - Model fetch stores models in `ai_models`; tool-capable flag from metadata, name heuristic, or manual override.
 - KeyRoute preset row: `base_url = http://127.0.0.1:11435/v1`, default model `auto`, `is_keyroute_preset = 1`. No key is bundled; AI stays off until the user configures a provider.
@@ -320,7 +361,7 @@ Prompts live in `internal/ai/prompts/` and are covered by tests (grounding, cita
 ### 7.1 Islamic Guide as MCP server (desktop only)
 
 - `internal/server` listens on `127.0.0.1:11437` (`mcp_port` setting, 1024–65535). Routes: `GET /health` (no auth, `{status, version, name}`), `/mcp` (MCP Streamable HTTP, bearer auth), `GET /api/v1/...` reserved for future clients.
-- Auth: `Authorization: Bearer <token>`. Token: 32 random bytes, base64url, stored in `internal/secrets` via `local_tokens`; shown/copied/rotated in Settings → MCP. Missing/wrong token → 401; light per-token rate limit.
+- Auth: `Authorization: Bearer <token>`. Token: 32 random bytes, base64url, stored in `internal/kernel/secrets` via `local_tokens`; shown/copied/rotated in Settings → MCP. Missing/wrong token → 401; light per-token rate limit.
 - `tools/list` returns registry tools (read-only mode → only read tools). `tools/call` runs the same handlers as AI with `actor=mcp`, snapshots for undo, no approval prompt (the outside client owns confirmation), and an `mcp_call_log` row.
 - Android: `server.Options.Disabled` makes `Start()` refuse to bind, `/mcp` is not mounted, `ServerStatus.Available=false`, and URL/token stay hidden in the UI.
 
@@ -332,7 +373,7 @@ Prompts live in `internal/ai/prompts/` and are covered by tests (grounding, cita
 
 ---
 
-## 8. Scheduler & reminders (`internal/scheduler`)
+## 8. Scheduler & reminders (`internal/kernel/scheduler`)
 
 In-process job runner (ticker + job list), no external dependency. Jobs register themselves from module `Start(ctx)`.
 
@@ -343,16 +384,17 @@ In-process job runner (ticker + job list), no external dependency. Jobs register
 | User reminders (duas, adhkar, events, daily card) | every 30 s scan | daily, calendar, duas |
 | Auto backup | daily at set time (default 02:00) + on start if stale | backup |
 | Content pack update check (if user enabled it) | daily | content |
+| Widget snapshot rebuild | on app start, relevant data change, date/timezone rollover + manual refresh | widgets |
 | Cloud sync (if enabled later) | every 60 s while open | backupsync |
 
-- Reminders emit `reminder:fired` for the in-app toast. `internal/notify` exposes a small hook; `platform_android.go` posts a local notification while the app is backgrounded (Android 13+ notification permission). Desktop hook is a no-op unless native notifications are enabled in settings.
+- Reminders emit `reminder:fired` for the in-app toast. `internal/kernel/notify` exposes a small hook; `internal/platform/notify_android.go` posts a local notification while the app is backgrounded (Android 13+ notification permission). Desktop hook is a no-op unless native notifications are enabled in settings.
 - Missed reminders while the app was closed are not replayed in v1; they appear as overdue/missed in the relevant screen (e.g. qaza prompt).
 - Job failures are logged and surfaced in Settings; they never crash the app.
 - Prayer times and qibla are pure Go: astronomical calculation + great-circle bearing. Device compass is an optional platform hook; manual city/coordinates and a bearing graphic always work.
 
 ---
 
-## 9. Backup & restore (`internal/modules/backup`)
+## 9. Backup & restore (`internal/features/backup`)
 
 ```
 1. Open a read transaction. VACUUM INTO '<staging>/islamic-guide.db' (consistent snapshot).
@@ -384,13 +426,16 @@ In-process job runner (ticker + job list), no external dependency. Jobs register
 | `reminder:fired` | `{module, entityId, title, body}` | Prayer / adhan / daily / event reminder due |
 | `backup:progress` | `{runId, stage, percent}` | Backup/restore progress |
 | `content:progress` | `{packId, stage, percent}` | Pack download/import progress |
+| `widgets:updated` | `{instanceId, kind}` | A widget snapshot was rebuilt (also refreshes Android AppWidgets) |
+| `widgets:snapshot` | `{instanceId, snapshot}` | Desktop live push of the new snapshot payload to widget windows |
+| `app:open-route` | `{route, params}` | A widget (or core action) asks the main window to open a route |
 | `server:status` | `{running, port, error}` | Local server state changed |
 
 ---
 
 ## 11. Backend security rules
 
-- Secrets (AI keys, MCP tokens, future sync credentials) only through `internal/secrets`; DB stores only `key_ref`. Never in logs, backups, exports, or settings files.
+- Secrets (AI keys, MCP tokens, future sync credentials) only through `internal/kernel/secrets`; DB stores only `key_ref`. Never in logs, backups, exports, or settings files.
 - Local server binds `127.0.0.1` only; disabled on Android; bearer token on `/mcp`; token rotation invalidates the old token immediately.
 - No AI tool can run shell commands or read arbitrary files. MCP stdio servers are user-chosen local processes (stated in UI).
 - Validate all tool inputs against the strict JSON schema before hitting services; write/delete always pass through approval (AI) or audit (MCP).
@@ -401,7 +446,7 @@ In-process job runner (ticker + job list), no external dependency. Jobs register
 
 ## 12. Backend testing
 
-- Go unit tests next to packages, using temp SQLite DBs: migrations per module, service validation, tool schemas/handlers, approval rules (auto-approve never bypasses delete), audit/undo round-trips, backup create → restore, archive-limit rejection, content pack import/remove/idempotency, Quran/hadith search normalization, prayer-time accuracy against reference tables, qibla bearing, Hijri conversion, scheduler firing, MCP server auth + `tools/list`/`tools/call`.
+- Go unit tests next to packages, using temp SQLite DBs: migrations per module, service validation, tool schemas/handlers, approval rules (auto-approve never bypasses delete), audit/undo round-trips, backup create → restore, archive-limit rejection, content pack import/remove/idempotency, Quran/hadith search normalization, prayer-time accuracy against reference tables, qibla bearing, Hijri conversion, scheduler firing, MCP server auth + `tools/list`/`tools/call`, widget snapshot builders (slot selection by time, `nextRefreshAt`, stale-snapshot handling, snapshot file atomic writes).
 - Corpus-size tests: seed a full-size DB and assert search latency and cold-start budget (§5.3).
 - Required checks: `go test -count=1 ./internal/...`, `go test -tags sqlite_fts5 -count=1 ./internal/...`, `go vet ./internal/... .`.
 

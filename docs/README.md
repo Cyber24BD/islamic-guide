@@ -22,3 +22,5 @@
 - **Local-first:** everything in one local SQLite database; network only for user-configured AI providers, optional content downloads, and optional later sync
 - **Language:** Bangla-only UI in v1 (dual language later) · **UI font:** Baloo Da 2 · **Arabic font:** Noto Naskh Arabic
 - **Design:** Emerald + gold + cream · light + dark themes (system default) · modern minimal with subtle Islamic geometry
+- **Widgets (every device, later wave):** Windows + Linux desktop widget windows (shared) and Android home-screen AppWidgets reading Go-precomputed snapshots; final widget kinds chosen later — architecture in `CROSS_PLATFORM.md` §6.1, `BACKEND.md` §3.6, `FRONTEND.md` §11
+- **Code rule:** feature-first isolated folders, strict layer/import matrix, hard **500-line cap per code file** (`STRUCTURE.md` §1 R1, enforced by `tools/checks/filelen`)
