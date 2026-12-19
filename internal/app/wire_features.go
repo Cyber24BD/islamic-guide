@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 
+	"islamic-guide/internal/features/calendar"
 	"islamic-guide/internal/features/daily"
 	"islamic-guide/internal/features/duas"
 	"islamic-guide/internal/features/hadith"
@@ -66,6 +67,12 @@ func (rt *Runtime) wireFeatures(ctx context.Context) error {
 	jm := journal.NewModule(rt.Store, rt.Bus)
 	rt.Journal = jm.Service()
 	if err := rt.Modules.Register(jm); err != nil {
+		return err
+	}
+	cm := calendar.NewModule(rt.Store, rt.Bus)
+	cm.SetScheduler(rt.Scheduler)
+	rt.Calendar = cm.Service()
+	if err := rt.Modules.Register(cm); err != nil {
 		return err
 	}
 	return nil

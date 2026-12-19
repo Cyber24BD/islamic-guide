@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 
+	"islamic-guide/internal/features/calendar"
 	"islamic-guide/internal/features/hadith"
 	"islamic-guide/internal/features/quran"
 	"islamic-guide/internal/kernel/ports"
@@ -51,5 +52,19 @@ func (p hadithPort) Hadith(collectionID, number string) (ports.Hadith, error) {
 	return ports.Hadith{
 		CollectionID: h.CollectionID, Collection: h.CollectionName, Number: h.HadithNumber,
 		Reference: h.Reference, TextAr: h.TextAr, TextBn: h.TextBn, Grade: h.Grade,
+	}, nil
+}
+
+type calendarPort struct{ svc *calendar.Service }
+
+func (p calendarPort) HijriFor(gregorianDate string) (ports.HijriDate, error) {
+	res, err := p.svc.ConvertDate(gregorianDate, "gregorian")
+	if err != nil {
+		return ports.HijriDate{}, err
+	}
+	return ports.HijriDate{
+		Year: res.Hijri.Year, Month: res.Hijri.Month, Day: res.Hijri.Day,
+		MonthBn: res.Hijri.MonthBn, WeekdayBn: res.Hijri.WeekdayBn,
+		Formatted: res.Hijri.Formatted, Gregorian: res.Gregorian, BanglaDate: res.Bangla.Formatted,
 	}, nil
 }
