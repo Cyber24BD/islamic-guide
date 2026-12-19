@@ -1,0 +1,86 @@
+# Islamic Guide — Content Sources & Licensing
+
+All bulk religious content ships as checksummed offline content packs under `packs/` and is built into
+`internal/content/bundled/` or `internal/content/optional/` by `tools/packs`. No bulk scripture lives in
+Go, TypeScript, or SQL source. Every source below is pinned to an immutable revision and its archive
+checksum is verified by the importer.
+
+> Verified: 2026-12-20. Licence texts are kept next to the pack recipes and in the Settings → About notices.
+
+## Pack catalogue
+
+| Pack ID | Kind | Lang | Source | Licence | Bundled? | Est. size | Rows |
+|---|---|---|---|---|---|---|---|
+| `quran-text` | `quran_text` | ar | Quran Uthmani Hafs v13 via `fawazahmed0/quran-api@93e6f64` (`ara-quranuthmanihaf`), text attributed to King Fahd Complex / Tanzil; surah metadata from `quran-json@3.1.2` (Risan, MIT) | Data repo: Unlicense; Quran text: Tanzil / King Fahd Complex terms (verbatim, no modification) | **Yes** | ~1.3 MB zip | 6,236 ayahs + 114 surahs |
+| `quran-translation-bn-default` | `quran_translation` | bn | Muhiuddin Khan Bangla translation via `fawazahmed0/quran-api@93e6f64` (`ben-muhiuddinkhan`, source tanzil.net) | Data repo: Unlicense; translation redistributed unmodified with attribution | **Yes** | ~0.9 MB zip | 6,236 |
+| `quran-translation-bn-zohurul` | `quran_translation` | bn | Zohurul Hoque Bangla translation via `fawazahmed0/quran-api@93e6f64` (`ben-zohurulhoque`, source tanzil.net) | Data repo: Unlicense; translation redistributed unmodified with attribution | Optional (embedded) | ~0.9 MB zip | 6,236 |
+| `hadith-bukhari` | `hadith_collection` | ar+bn | Sahih al-Bukhari Arabic and Bangla via `fawazahmed0/hadith-api@df57907` (`ara-bukhari`, `ben-bukhari`) | Data repo: Unlicense; translations redistributed unmodified with attribution | **Yes** | ~8 MB zip | 7,589 hadiths, 97 books |
+| `hadith-muslim` | `hadith_collection` | ar+bn | Sahih Muslim Arabic and Bangla via `fawazahmed0/hadith-api@df57907` (`ara-muslim`, `ben-muslim`) | Data repo: Unlicense; translations redistributed unmodified with attribution | Optional (embedded) | ~7 MB zip | ~7,500 hadiths |
+| `hadith-nawawi` | `hadith_collection` | ar+bn | Forty Hadith of an-Nawawi via `fawazahmed0/hadith-api@df57907` (`ara-nawawi`, `ben-nawawi`) | Data repo: Unlicense | Optional (embedded) | <0.1 MB zip | 42 hadiths |
+| `duas-core` | `duas` | ar+bn | Arabic & English from *Hisn al-Muslim* dataset `YousefAsalya/Islamic-Pro-azkar-API@d793023` (MIT); Bangla meaning/transliteration curated for this project in `packs/duas-core/duas-bn.json` | MIT (dataset) + project-original Bangla translation; Quranic excerpts are verbatim Quran text | **Yes** | <0.2 MB zip | 40+ duas in 9 categories |
+
+### Deliberately not bundled in v0.1
+
+- **Bangla tafsir** — no source with verified redistribution permission was confirmed. The schema
+  (`quran_tafsir`) and pack kind (`quran_tafsir`) are ready; none is shipped until written permission is
+  recorded here.
+- **Audio (Quran recitation / adhan)** — deferred to the later wave (download-on-demand).
+- **Other hadith collections** — optional packs list is wired through the content registry; only the
+  three verified collections above are listed in v0.1.
+
+### Source commit pins
+
+- `fawazahmed0/quran-api` — `93e6f64925ae76273520d636fcaaf061129f2316`
+- `fawazahmed0/hadith-api` — `df57907be35291c91ad6a6691180e22ca9920784`
+- `risan/quran-json@3.1.2` — surah metadata (MIT)
+- `YousefAsalya/Islamic-Pro-azkar-API` — `d793023e3b69c91674023f692425950c8ebbb64d`
+
+`tools/packs` validates the SHA-256 of every downloaded source before building; hashes live in each
+`packs/<id>/recipe.json`. Built archives are reproducible (`-trim`, fixed zip timestamps).
+
+## Fonts
+
+| Font | Use | Source | Licence | Files |
+|---|---|---|---|---|
+| Baloo Da 2 (400–800) | Bangla + Latin UI | Google Fonts | SIL Open Font License 1.1 | `frontend/src/assets/fonts/baloo-da-2-*.woff2`, `OFL-BalooDa2.txt` |
+| Noto Naskh Arabic (400–700) | Quran, hadith, duas | Google Fonts | SIL Open Font License 1.1 | `frontend/src/assets/fonts/noto-naskh-arabic-*.woff2`, `OFL-NotoNaskhArabic.txt` |
+
+No font CDN is contacted at runtime.
+
+## Prayer times & Qibla
+
+- Calculation is pure Go (`internal/features/prayer/engine`): solar declination + equation of time
+  (NOAA-style low-precision ephemeris), hour-angle solution, Dhuhr solar noon, Asr shadow factor.
+- Default method: **Islamic Foundation Bangladesh (IFB)** — Fajr 18.5°, Isha 18.5°, Hanafi Asr.
+  Other methods: Muslim World League (18°/17°), Umm al-Qura (18.5°, Isha 90 min after Maghrib),
+  Karachi (18°/18°), ISNA (15°/15°), Egyptian (19.5°/17.5°), Custom.
+- High-latitude rules: none, middle of night, one-seventh of night, angle-based.
+- Verification: tests compare Dhaka, Makkah, London, New York and Jakarta against recorded
+  AlAdhan reference tables (Karachi/MWL/Umm al-Qura/ISNA/Egyptian methods) within ±2 minutes.
+- Qibla: great-circle initial bearing to Kaaba (21.4225°N, 39.8262°E) with haversine distance.
+
+## Hijri calendar
+
+- Default conversion: **tabular civil (Kuwaiti) Hijri algorithm**, adjustable by ±1 day in Settings →
+  Profile (`hijri_adjustment`). Month names and observances are Bangla constants in
+  `internal/features/calendar/hijri/`. The UI clearly labels the adjustment control.
+
+## Cities
+
+- Seeded in Go: 64 Bangladesh district headquarters (Bangla + English names, latitude, longitude,
+  `Asia/Dhaka`) plus 28 major world cities with IANA time zones. Users can also enter manual coordinates.
+- Coordinates are approximate city-centre points; prayer-time accuracy is therefore city-level, not
+  building-level.
+
+## Daily ayah / hadith
+
+- Curated pool of 24 Quran ayat and 16 Sahih al-Bukhari hadith references (all inside bundled packs).
+- Selection is deterministic: `index = floor(days since 2024-01-01) mod poolSize`; one ayah and one hadith
+  per day, cycling through the whole pool before repeating.
+
+## Tasbih & worship defaults
+
+- Tasbih presets: সুবহানাল্লাহ (৩৩), আলহামদুলিল্লাহ (৩৩), আল্লাহু আকবার (৩৪), লা ইলাহা ইল্লাল্লাহ (১০০),
+  আস্তাগফিরুল্লাহ (১০০), দরুদ শরিফ (১০০), সুবহানাল্লাহি ওয়া বিহামদিহি (১০০).
+- Worship checklist: 5 farz, 4 sunnah muakkadah blocks, witr (3), Quran tilawat, morning-evening zikr,
+  and fasting.
