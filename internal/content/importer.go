@@ -79,7 +79,23 @@ func (im *Importer) Import(ctx context.Context, m packs.Manifest, open packs.Sou
 		for _, b := range batches {
 			sp := b.spec
 			if sp.Mode == "replace" {
-				if _, err := tx.Exec(`DELETE FROM ` + sp.Table); err != nil {
+				// Replace only the rows owned by this pack when a data scope is
+				// declared and the table carries the scope column; unscoped tables
+				// are wholly owned by the single pack kind that writes them.
+				scoped := false
+				if m.DataScope != nil {
+					for _, c := range sp.Columns {
+						if c == m.DataScope.Column && identRe(c) {
+							scoped = true
+							break
+						}
+					}
+				}
+				if scoped {
+					if _, err := tx.Exec(`DELETE FROM `+sp.Table+` WHERE `+m.DataScope.Column+`=?`, m.DataScope.Value); err != nil {
+						return fmt.Errorf("clear %s: %w", sp.Table, err)
+					}
+				} else if _, err := tx.Exec(`DELETE FROM ` + sp.Table); err != nil {
 					return fmt.Errorf("clear %s: %w", sp.Table, err)
 				}
 			}

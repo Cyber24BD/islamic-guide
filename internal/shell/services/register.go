@@ -1,0 +1,23 @@
+package services
+
+import (
+	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"islamic-guide/internal/app"
+)
+
+// wailsApp is captured for event emission and window actions.
+var wailsApp *application.App
+
+// SetApp records the Wails application instance (called once from shell.Run).
+func SetApp(a *application.App) { wailsApp = a }
+
+// All returns the Wails service registrations. Extended per feature milestone.
+func All(rt *app.Runtime) []application.Service {
+	return []application.Service{
+		application.NewService(NewAppService(rt)),
+		application.NewService(NewQuranService(rt)),
+		application.NewService(NewHadithService(rt)),
+		application.NewService(NewDuasService(rt)),
+	}
+}

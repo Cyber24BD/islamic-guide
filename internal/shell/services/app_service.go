@@ -4,7 +4,6 @@ package services
 
 import (
 	"islamic-guide/internal/app"
-	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 // AppService exposes runtime status and app-level settings.
@@ -32,17 +31,4 @@ func (s *AppService) SetSetting(key, value string) error {
 	}
 	s.rt.Bus.Changed("settings", "updated")
 	return nil
-}
-
-// wailsApp is captured for event emission and window actions.
-var wailsApp *application.App
-
-// SetApp records the Wails application instance (called once from shell.Run).
-func SetApp(a *application.App) { wailsApp = a }
-
-// All returns the Wails service registrations. Extended per feature milestone.
-func All(rt *app.Runtime) []application.Service {
-	return []application.Service{
-		application.NewService(NewAppService(rt)),
-	}
 }

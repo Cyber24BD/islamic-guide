@@ -12,6 +12,9 @@ import (
 	"time"
 
 	"islamic-guide/internal/content"
+	"islamic-guide/internal/features/duas"
+	"islamic-guide/internal/features/hadith"
+	"islamic-guide/internal/features/quran"
 	"islamic-guide/internal/kernel/events"
 	"islamic-guide/internal/kernel/module"
 	"islamic-guide/internal/kernel/scheduler"
@@ -41,6 +44,11 @@ type Runtime struct {
 	Scheduler *scheduler.Scheduler
 	Server    *server.Server
 	Platform  Platform
+
+	// Feature services (set during wireFeatures).
+	Quran  *quran.Service
+	Hadith *hadith.Service
+	Duas   *duas.Service
 
 	closeOnce sync.Once
 	closeErr  error

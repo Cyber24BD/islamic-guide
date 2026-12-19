@@ -81,7 +81,7 @@ type IndexDef struct {
 var kindDefs = map[string]KindDef{
 	KindQuranText: {Kind: KindQuranText, Bundle: true, Description: "Quran Arabic text and surah metadata", Tables: []TableSpec{
 		{Table: "surahs", Columns: []string{"id", "name_ar", "name_bn", "meaning_bn", "revelation", "ayah_count"}, Mode: "upsert", Conflict: []string{"id"}},
-		{Table: "ayahs", Columns: []string{"surah_id", "ayah", "text_ar", "text_ar_norm", "juz", "juz_norm"}, Mode: "replace"},
+		{Table: "ayahs", Columns: []string{"surah_id", "ayah", "text_ar", "text_ar_norm"}, Mode: "replace"},
 	}},
 	KindQuranTranslation: {Kind: KindQuranTranslation, Bundle: true, Description: "Quran translation", Tables: []TableSpec{
 		{Table: "quran_translations", Columns: []string{"translation_id", "surah_id", "ayah", "text_bn", "text_norm"}, Mode: "replace"},

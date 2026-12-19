@@ -10,8 +10,9 @@ import (
 var ErrNotFound = errors.New("not found")
 
 // BuildFTSQuery converts plain user text into a safe FTS5 MATCH expression.
-// Each token becomes a quoted prefix term, e.g. `রহমত` -> `"রহমত"*`.
-// The input must already be normalized by the caller (textnorm).
+// The trigram tokenizer matches substrings, so each token becomes a quoted term
+// and tokens are ANDed, e.g. `রহমত` -> `"রহমত"`. The input must already be
+// normalized by the caller (textnorm).
 func BuildFTSQuery(input string) string {
 	tokens := strings.Fields(input)
 	if len(tokens) == 0 {
@@ -25,17 +26,21 @@ func BuildFTSQuery(input string) string {
 			}
 			return -1
 		}, tok)
-		if clean == "" {
+		if clean == "" || len([]rune(clean)) < 3 {
 			continue
 		}
 		clean = strings.ReplaceAll(clean, `"`, `""`)
-		parts = append(parts, `"`+clean+`"*`)
+		parts = append(parts, `"`+clean+`"`)
 	}
 	if len(parts) > 12 {
 		parts = parts[:12]
 	}
-	return strings.Join(parts, " ")
+	return strings.Join(parts, " AND ")
 }
+
+// FTSMinRunes is the minimum normalized query length the trigram FTS index can
+// answer; shorter queries must use LIKE fallback.
+const FTSMinRunes = 3
 
 // LikePattern escapes %, _ and \ for use with `LIKE ? ESCAPE '\'`.
 func LikePattern(input string) string {

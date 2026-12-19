@@ -120,6 +120,7 @@ func (r *Registry) InstallArchive(ctx context.Context, raw []byte, bundled bool)
 		r.bus.Changed("content", "installed")
 		r.bus.Emit(events.ContentProgress, events.ProgressPayload{Operation: "install", Current: 1, Total: 1, Percent: 100, Message: m.ID, Done: true})
 	}
+	_ = r.store.RebuildAllFTS()
 	return r.infoFromManifest(m, int64(len(raw)), bundled, true, now), nil
 }
 
@@ -178,6 +179,7 @@ func (r *Registry) Remove(ctx context.Context, packID string) error {
 	if r.bus != nil {
 		r.bus.Changed("content", "removed")
 	}
+	_ = r.store.RebuildAllFTS()
 	return nil
 }
 
