@@ -3,10 +3,13 @@ package app
 import (
 	"context"
 
+	"islamic-guide/internal/features/daily"
 	"islamic-guide/internal/features/duas"
 	"islamic-guide/internal/features/hadith"
 	"islamic-guide/internal/features/prayer"
 	"islamic-guide/internal/features/quran"
+	"islamic-guide/internal/features/tasbih"
+	"islamic-guide/internal/features/worship"
 )
 
 // wire registers every feature module. Feature wiring is added milestone by
@@ -41,6 +44,22 @@ func (rt *Runtime) wireFeatures(ctx context.Context) error {
 	pm.SetScheduler(rt.Scheduler)
 	rt.Prayer = pm.Service()
 	if err := rt.Modules.Register(pm); err != nil {
+		return err
+	}
+	tm := tasbih.NewModule(rt.Store, rt.Bus)
+	rt.Tasbih = tm.Service()
+	if err := rt.Modules.Register(tm); err != nil {
+		return err
+	}
+	wm := worship.NewModule(rt.Store, rt.Bus)
+	rt.Worship = wm.Service()
+	if err := rt.Modules.Register(wm); err != nil {
+		return err
+	}
+	dm2 := daily.NewModule(rt.Store, rt.Bus, quranPort{svc: rt.Quran}, hadithPort{svc: rt.Hadith})
+	dm2.SetScheduler(rt.Scheduler)
+	rt.Daily = dm2.Service()
+	if err := rt.Modules.Register(dm2); err != nil {
 		return err
 	}
 	return nil

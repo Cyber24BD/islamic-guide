@@ -20,25 +20,25 @@ type Reminder struct {
 
 // Settings is the persisted prayer calculation configuration.
 type Settings struct {
-	LocationID     string               `json:"locationId"`
-	Manual         bool                 `json:"manual"`
-	NameBn         string               `json:"nameBn"`
-	NameEn         string               `json:"nameEn"`
-	Lat            float64              `json:"lat"`
-	Lon            float64              `json:"lon"`
-	Timezone       string               `json:"timezone"`
-	Method         string               `json:"method"`
-	FajrAngle      float64              `json:"fajrAngle"`
-	IshaAngle      float64              `json:"ishaAngle"`
-	IshaMinutes    int                  `json:"ishaMinutes"`
-	ImsakOffset    int                  `json:"imsakOffset"`
-	MaghribDelay   int                  `json:"maghribDelay"`
-	Madhab         string               `json:"madhab"`
-	HighLat        string               `json:"highLat"`
-	Adjustments    Adjustments          `json:"adjustments"`
-	Reminders      map[string]Reminder  `json:"reminders"`
-	MethodNameBn   string               `json:"methodNameBn"`
-	UpdatedAt      string               `json:"updatedAt"`
+	LocationID   string              `json:"locationId"`
+	Manual       bool                `json:"manual"`
+	NameBn       string              `json:"nameBn"`
+	NameEn       string              `json:"nameEn"`
+	Lat          float64             `json:"lat"`
+	Lon          float64             `json:"lon"`
+	Timezone     string              `json:"timezone"`
+	Method       string              `json:"method"`
+	FajrAngle    float64             `json:"fajrAngle"`
+	IshaAngle    float64             `json:"ishaAngle"`
+	IshaMinutes  int                 `json:"ishaMinutes"`
+	ImsakOffset  int                 `json:"imsakOffset"`
+	MaghribDelay int                 `json:"maghribDelay"`
+	Madhab       string              `json:"madhab"`
+	HighLat      string              `json:"highLat"`
+	Adjustments  Adjustments         `json:"adjustments"`
+	Reminders    map[string]Reminder `json:"reminders"`
+	MethodNameBn string              `json:"methodNameBn"`
+	UpdatedAt    string              `json:"updatedAt"`
 }
 
 // DayTimes holds formatted prayer times for one date (24h HH:MM).

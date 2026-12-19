@@ -125,7 +125,7 @@ func solarAt(jd float64) solar {
 	meanObliq := 23 + (26+(21.448-t*(46.815+t*(0.00059-t*0.001813)))/60)/60
 	obliq := meanObliq + 0.00256*math.Cos(rad(omega))
 	decl := math.Asin(math.Sin(rad(obliq)) * math.Sin(rad(lambda)))
-	y := math.Tan(rad(obliq/2))
+	y := math.Tan(rad(obliq / 2))
 	y *= y
 	eq := y*math.Sin(2*rad(l0)) - 2*e*math.Sin(mr) + 4*e*y*math.Sin(mr)*math.Cos(2*rad(l0)) -
 		0.5*y*y*math.Sin(4*rad(l0)) - 1.25*e*e*math.Sin(2*mr)

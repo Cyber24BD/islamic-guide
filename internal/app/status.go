@@ -8,24 +8,24 @@ import (
 
 // Status is the runtime status payload shown in the UI and returned by AppService.
 type Status struct {
-	Version          string   `json:"version"`
-	AppName          string   `json:"appName"`
-	AppNameBn        string   `json:"appNameBn"`
-	AppID            string   `json:"appId"`
-	DataDir          string   `json:"dataDir"`
-	OS               string   `json:"os"`
-	SchemaVersion    int      `json:"schemaVersion"`
-	FTSSearch        bool     `json:"ftsSearch"`
-	Features         []string `json:"features"`
-	Packs            []string `json:"packs"`
-	ServerSupported  bool     `json:"serverSupported"`
-	ServerRunning    bool     `json:"serverRunning"`
-	ServerURL        string   `json:"serverUrl"`
-	ServerPort       int      `json:"serverPort"`
-	StartedAt        string   `json:"startedAt"`
-	DataDirBytes     int64    `json:"dataDirBytes"`
-	TasbihEnabled    bool     `json:"tasbihEnabled"`
-	Notifications    bool     `json:"notifications"`
+	Version         string   `json:"version"`
+	AppName         string   `json:"appName"`
+	AppNameBn       string   `json:"appNameBn"`
+	AppID           string   `json:"appId"`
+	DataDir         string   `json:"dataDir"`
+	OS              string   `json:"os"`
+	SchemaVersion   int      `json:"schemaVersion"`
+	FTSSearch       bool     `json:"ftsSearch"`
+	Features        []string `json:"features"`
+	Packs           []string `json:"packs"`
+	ServerSupported bool     `json:"serverSupported"`
+	ServerRunning   bool     `json:"serverRunning"`
+	ServerURL       string   `json:"serverUrl"`
+	ServerPort      int      `json:"serverPort"`
+	StartedAt       string   `json:"startedAt"`
+	DataDirBytes    int64    `json:"dataDirBytes"`
+	TasbihEnabled   bool     `json:"tasbihEnabled"`
+	Notifications   bool     `json:"notifications"`
 }
 
 // Status builds the current runtime status snapshot.

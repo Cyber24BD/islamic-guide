@@ -12,10 +12,13 @@ import (
 	"time"
 
 	"islamic-guide/internal/content"
+	"islamic-guide/internal/features/daily"
 	"islamic-guide/internal/features/duas"
 	"islamic-guide/internal/features/hadith"
 	"islamic-guide/internal/features/prayer"
 	"islamic-guide/internal/features/quran"
+	"islamic-guide/internal/features/tasbih"
+	"islamic-guide/internal/features/worship"
 	"islamic-guide/internal/kernel/events"
 	"islamic-guide/internal/kernel/module"
 	"islamic-guide/internal/kernel/scheduler"
@@ -47,10 +50,13 @@ type Runtime struct {
 	Platform  Platform
 
 	// Feature services (set during wireFeatures).
-	Quran  *quran.Service
-	Hadith *hadith.Service
-	Duas   *duas.Service
-	Prayer *prayer.Service
+	Quran   *quran.Service
+	Hadith  *hadith.Service
+	Duas    *duas.Service
+	Prayer  *prayer.Service
+	Tasbih  *tasbih.Service
+	Worship *worship.Service
+	Daily   *daily.Service
 
 	closeOnce sync.Once
 	closeErr  error
