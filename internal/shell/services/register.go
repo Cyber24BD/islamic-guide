@@ -23,6 +23,7 @@ func All(rt *app.Runtime) []application.Service {
 		application.NewService(NewTasbihService(rt)),
 		application.NewService(NewWorshipService(rt)),
 		application.NewService(NewDailyService(rt)),
+		application.NewService(NewJournalService(rt)),
 		application.NewService(NewContentService(rt)),
 	}
 }

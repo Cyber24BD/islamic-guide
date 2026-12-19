@@ -6,6 +6,7 @@ import (
 	"islamic-guide/internal/features/daily"
 	"islamic-guide/internal/features/duas"
 	"islamic-guide/internal/features/hadith"
+	"islamic-guide/internal/features/journal"
 	"islamic-guide/internal/features/prayer"
 	"islamic-guide/internal/features/quran"
 	"islamic-guide/internal/features/tasbih"
@@ -60,6 +61,11 @@ func (rt *Runtime) wireFeatures(ctx context.Context) error {
 	dm2.SetScheduler(rt.Scheduler)
 	rt.Daily = dm2.Service()
 	if err := rt.Modules.Register(dm2); err != nil {
+		return err
+	}
+	jm := journal.NewModule(rt.Store, rt.Bus)
+	rt.Journal = jm.Service()
+	if err := rt.Modules.Register(jm); err != nil {
 		return err
 	}
 	return nil

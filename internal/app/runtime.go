@@ -15,6 +15,7 @@ import (
 	"islamic-guide/internal/features/daily"
 	"islamic-guide/internal/features/duas"
 	"islamic-guide/internal/features/hadith"
+	"islamic-guide/internal/features/journal"
 	"islamic-guide/internal/features/prayer"
 	"islamic-guide/internal/features/quran"
 	"islamic-guide/internal/features/tasbih"
@@ -57,6 +58,7 @@ type Runtime struct {
 	Tasbih  *tasbih.Service
 	Worship *worship.Service
 	Daily   *daily.Service
+	Journal *journal.Service
 
 	closeOnce sync.Once
 	closeErr  error
