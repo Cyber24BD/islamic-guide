@@ -16,6 +16,16 @@ func registerTools(r *tools.Registry, s *Service) {
 		},
 	})
 	r.MustRegister(tools.Tool{
+		Name: "tasbih_get_preset", Module: "tasbih", Kind: tools.KindRead,
+		Description: "Get one tasbih preset by id.",
+		Schema: tools.Obj(map[string]any{
+			"id": tools.PInt("Preset id", tools.Num(1), nil),
+		}, "id"),
+		Handler: func(ctx context.Context, args map[string]any) (any, error) {
+			return s.getPreset(tools.IntArg(args, "id", 0))
+		},
+	})
+	r.MustRegister(tools.Tool{
 		Name: "tasbih_get_session", Module: "tasbih", Kind: tools.KindRead,
 		Description: "Get a tasbih session by id, or the active session when id is omitted or 0.",
 		Schema: tools.Obj(map[string]any{

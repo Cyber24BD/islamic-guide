@@ -23,6 +23,9 @@ func (rt *Runtime) wire(ctx context.Context) error {
 	if err := rt.wireFeatures(ctx); err != nil {
 		return err
 	}
+	if err := rt.wireAI(); err != nil {
+		return err
+	}
 	return nil
 }
 

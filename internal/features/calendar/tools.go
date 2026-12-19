@@ -143,6 +143,16 @@ func registerTools(r *tools.Registry, s *Service) {
 		},
 	})
 	r.MustRegister(tools.Tool{
+		Name: "calendar_get_event", Module: "calendar", Kind: tools.KindRead,
+		Description: "Get one calendar event by id.",
+		Schema: tools.Obj(map[string]any{
+			"id": tools.PInt("Event id", tools.Num(1), nil),
+		}, "id"),
+		Handler: func(ctx context.Context, args map[string]any) (any, error) {
+			return s.GetEvent(tools.IntArg(args, "id", 0))
+		},
+	})
+	r.MustRegister(tools.Tool{
 		Name: "calendar_list_observances", Module: "calendar", Kind: tools.KindRead,
 		Description: "List Islamic observance dates (Ramadan, Eid, Ashura, etc.) for a Hijri year with Gregorian dates.",
 		Schema: tools.Obj(map[string]any{

@@ -61,6 +61,26 @@ func registerTools(r *tools.Registry, s *Service) {
 		},
 	})
 	r.MustRegister(tools.Tool{
+		Name: "worship_get_habit", Module: "worship", Kind: tools.KindRead,
+		Description: "Get one habit definition by id.",
+		Schema: tools.Obj(map[string]any{
+			"id": tools.PInt("Habit id", tools.Num(1), nil),
+		}, "id"),
+		Handler: func(ctx context.Context, args map[string]any) (any, error) {
+			return s.GetHabit(tools.IntArg(args, "id", 0))
+		},
+	})
+	r.MustRegister(tools.Tool{
+		Name: "worship_get_qaza", Module: "worship", Kind: tools.KindRead,
+		Description: "Get one qaza ledger entry by id.",
+		Schema: tools.Obj(map[string]any{
+			"id": tools.PInt("Qaza entry id", tools.Num(1), nil),
+		}, "id"),
+		Handler: func(ctx context.Context, args map[string]any) (any, error) {
+			return s.getQaza(tools.IntArg(args, "id", 0))
+		},
+	})
+	r.MustRegister(tools.Tool{
 		Name: "worship_habit_history", Module: "worship", Kind: tools.KindRead,
 		Description: "Get a habit's log history, current streak and best streak for a date range.",
 		Schema: tools.Obj(map[string]any{

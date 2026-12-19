@@ -18,8 +18,8 @@ const (
 
 // ChangedPayload is the payload of islamic-guide:changed.
 type ChangedPayload struct {
-	Module string `json:"module"`
-	Action string `json:"action"`
+	Module string  `json:"module"`
+	Action string  `json:"action"`
 	IDs    []int64 `json:"ids,omitempty"`
 }
 

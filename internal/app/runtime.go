@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"islamic-guide/internal/ai"
 	"islamic-guide/internal/content"
 	"islamic-guide/internal/features/calendar"
 	"islamic-guide/internal/features/daily"
@@ -65,6 +66,7 @@ type Runtime struct {
 	Calendar *calendar.Service
 	Home     *home.Service
 	Search   *search.Service
+	AI       *ai.Service
 
 	closeOnce sync.Once
 	closeErr  error
