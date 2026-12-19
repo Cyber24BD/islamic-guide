@@ -16,9 +16,11 @@ import (
 	"islamic-guide/internal/features/daily"
 	"islamic-guide/internal/features/duas"
 	"islamic-guide/internal/features/hadith"
+	"islamic-guide/internal/features/home"
 	"islamic-guide/internal/features/journal"
 	"islamic-guide/internal/features/prayer"
 	"islamic-guide/internal/features/quran"
+	"islamic-guide/internal/features/search"
 	"islamic-guide/internal/features/tasbih"
 	"islamic-guide/internal/features/worship"
 	"islamic-guide/internal/kernel/events"
@@ -61,6 +63,8 @@ type Runtime struct {
 	Daily    *daily.Service
 	Journal  *journal.Service
 	Calendar *calendar.Service
+	Home     *home.Service
+	Search   *search.Service
 
 	closeOnce sync.Once
 	closeErr  error

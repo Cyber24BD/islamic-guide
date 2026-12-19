@@ -7,9 +7,11 @@ import (
 	"islamic-guide/internal/features/daily"
 	"islamic-guide/internal/features/duas"
 	"islamic-guide/internal/features/hadith"
+	"islamic-guide/internal/features/home"
 	"islamic-guide/internal/features/journal"
 	"islamic-guide/internal/features/prayer"
 	"islamic-guide/internal/features/quran"
+	"islamic-guide/internal/features/search"
 	"islamic-guide/internal/features/tasbih"
 	"islamic-guide/internal/features/worship"
 )
@@ -73,6 +75,27 @@ func (rt *Runtime) wireFeatures(ctx context.Context) error {
 	cm.SetScheduler(rt.Scheduler)
 	rt.Calendar = cm.Service()
 	if err := rt.Modules.Register(cm); err != nil {
+		return err
+	}
+	hmm := home.NewModule(rt.Store, rt.Bus, home.Deps{
+		Quran:    quranPort{svc: rt.Quran},
+		Prayer:   prayerPort{svc: rt.Prayer, now: rt.Now},
+		Worship:  worshipPort{svc: rt.Worship},
+		Calendar: calendarPort{svc: rt.Calendar},
+		Daily:    dailyPort{svc: rt.Daily},
+	})
+	rt.Home = hmm.Service()
+	if err := rt.Modules.Register(hmm); err != nil {
+		return err
+	}
+	sm := search.NewModule(rt.Bus,
+		quranSearchPort{svc: rt.Quran},
+		hadithSearchPort{svc: rt.Hadith},
+		duasSearchPort{svc: rt.Duas},
+		journalSearchPort{svc: rt.Journal},
+	)
+	rt.Search = sm.Service()
+	if err := rt.Modules.Register(sm); err != nil {
 		return err
 	}
 	return nil
