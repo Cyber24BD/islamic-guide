@@ -23,22 +23,22 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 | Milestone | Scope | Status |
 |---|---|---|
 | **M0** | Documentation & architecture | ✅ Done |
-| **M1** | Research, content sources & final spec | ⬜ Not started |
-| **M2** | Toolchain & repository skeleton | ⬜ Not started |
-| **M3** | Backend foundation (runtime, store, secrets, registry, tools) | ⬜ Not started |
-| **M4** | Frontend foundation & design system | ⬜ Not started |
-| **M5** | Content pipeline & packs | ⬜ Not started |
-| **M6** | Quran module (reader + search) | ⬜ Not started |
-| **M7** | Prayer times & Qibla module | ⬜ Not started |
-| **M8** | Hadith module | ⬜ Not started |
-| **M9** | Duas & Adhkar module | ⬜ Not started |
-| **M10** | Tasbih module | ⬜ Not started |
-| **M11** | Worship tracker module (namaz, sunnah, qaza, habits) | ⬜ Not started |
-| **M12** | Daily ayah / hadith module | ⬜ Not started |
-| **M13** | Journal module | ⬜ Not started |
-| **M14** | Calendar (Hijri) module | ⬜ Not started |
-| **M15** | Home dashboard & global search | ⬜ Not started |
-| **M16** | AI assistant (grounded chat, tools, approvals, audit) | ⬜ Not started |
+| **M1** | Research, content sources & final spec | ✅ Done |
+| **M2** | Toolchain & repository skeleton | ✅ Done |
+| **M3** | Backend foundation (runtime, store, secrets, registry, tools) | ✅ Done |
+| **M4** | Frontend foundation & design system | ⬜ Pending (frontend foundation not started) |
+| **M5** | Content pipeline & packs | 🚧 Backend done, UI pending |
+| **M6** | Quran module (reader + search) | 🚧 Backend done, UI pending |
+| **M7** | Prayer times & Qibla module | 🚧 Backend done, UI pending |
+| **M8** | Hadith module | 🚧 Backend done, UI pending |
+| **M9** | Duas & Adhkar module | 🚧 Backend done, UI pending |
+| **M10** | Tasbih module | 🚧 Backend done, UI pending |
+| **M11** | Worship tracker module (namaz, sunnah, qaza, habits) | 🚧 Backend done, UI pending |
+| **M12** | Daily ayah / hadith module | 🚧 Backend done, UI pending |
+| **M13** | Journal module | 🚧 Backend done, UI pending |
+| **M14** | Calendar (Hijri) module | 🚧 Backend done, UI pending |
+| **M15** | Home dashboard & global search | 🚧 Backend done, UI pending |
+| **M16** | AI assistant (grounded chat, tools, approvals, audit) | 🚧 Backend done, UI pending |
 | **M17** | MCP & local server | ⬜ Not started |
 | **M18** | Backup & restore | ⬜ Not started |
 | **M19** | Settings & content management | ⬜ Not started |
