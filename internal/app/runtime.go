@@ -14,6 +14,7 @@ import (
 	"islamic-guide/internal/content"
 	"islamic-guide/internal/features/duas"
 	"islamic-guide/internal/features/hadith"
+	"islamic-guide/internal/features/prayer"
 	"islamic-guide/internal/features/quran"
 	"islamic-guide/internal/kernel/events"
 	"islamic-guide/internal/kernel/module"
@@ -49,6 +50,7 @@ type Runtime struct {
 	Quran  *quran.Service
 	Hadith *hadith.Service
 	Duas   *duas.Service
+	Prayer *prayer.Service
 
 	closeOnce sync.Once
 	closeErr  error
@@ -56,6 +58,7 @@ type Runtime struct {
 	mu        sync.RWMutex
 	stopHooks []func(ctx context.Context) error
 	startedAt time.Time
+	nowFn     func() time.Time
 }
 
 // Platform bundles the OS capability implementations.
@@ -170,6 +173,24 @@ func (rt *Runtime) Closed() bool {
 
 // DataDir returns the data directory in use.
 func (rt *Runtime) DataDir() string { return rt.Paths.DataDir }
+
+// Now returns the current local time (overridable in tests through nowFn).
+func (rt *Runtime) Now() time.Time {
+	rt.mu.RLock()
+	fn := rt.nowFn
+	rt.mu.RUnlock()
+	if fn != nil {
+		return fn()
+	}
+	return time.Now()
+}
+
+// SetNow overrides the runtime clock for tests.
+func (rt *Runtime) SetNow(fn func() time.Time) {
+	rt.mu.Lock()
+	rt.nowFn = fn
+	rt.mu.Unlock()
+}
 
 // ensureDataDirExists is used by tests and smoke runs.
 func (rt *Runtime) ensureDataDirExists() error {

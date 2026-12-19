@@ -19,5 +19,7 @@ func All(rt *app.Runtime) []application.Service {
 		application.NewService(NewQuranService(rt)),
 		application.NewService(NewHadithService(rt)),
 		application.NewService(NewDuasService(rt)),
+		application.NewService(NewPrayerService(rt)),
+		application.NewService(NewContentService(rt)),
 	}
 }

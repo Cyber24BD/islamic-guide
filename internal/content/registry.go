@@ -170,17 +170,44 @@ func (r *Registry) Remove(ctx context.Context, packID string) error {
 	if !ok || m.DataScope == nil {
 		return errors.New("pack cannot be removed (no data scope)")
 	}
-	if _, err := r.importer.RemoveScoped(ctx, m.Kind, m.DataScope); err != nil {
+	if _, err := r.RemoveWithCompact(ctx, packID); err != nil {
 		return err
 	}
+	return nil
+}
+
+// RemoveWithCompact uninstalls an optional pack and vacuums the database.
+func (r *Registry) RemoveWithCompact(ctx context.Context, packID string) (int64, error) {
+	var bundled int
+	err := r.store.DB().QueryRow(`SELECT bundled FROM content_packs WHERE pack_id=?`, packID).Scan(&bundled)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	if bundled == 1 {
+		return 0, errors.New("bundled packs cannot be removed")
+	}
+	m, ok := r.findEmbeddedManifest(packID)
+	if !ok || m.DataScope == nil {
+		return 0, errors.New("pack cannot be removed (no data scope)")
+	}
+	n, err := r.importer.RemoveScoped(ctx, m.Kind, m.DataScope)
+	if err != nil {
+		return 0, err
+	}
 	if _, err := r.store.DB().Exec(`DELETE FROM content_packs WHERE pack_id=?`, packID); err != nil {
-		return err
+		return 0, err
 	}
 	if r.bus != nil {
 		r.bus.Changed("content", "removed")
 	}
 	_ = r.store.RebuildAllFTS()
-	return nil
+	if _, _, err := r.Compact(ctx); err != nil {
+		return n, err
+	}
+	return n, nil
 }
 
 // List returns installed and available packs, bundled first then optional.

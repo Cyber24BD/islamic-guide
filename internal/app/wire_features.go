@@ -5,6 +5,7 @@ import (
 
 	"islamic-guide/internal/features/duas"
 	"islamic-guide/internal/features/hadith"
+	"islamic-guide/internal/features/prayer"
 	"islamic-guide/internal/features/quran"
 )
 
@@ -34,6 +35,12 @@ func (rt *Runtime) wireFeatures(ctx context.Context) error {
 	dm := duas.NewModule(rt.Store, rt.Bus)
 	rt.Duas = dm.Service()
 	if err := rt.Modules.Register(dm); err != nil {
+		return err
+	}
+	pm := prayer.NewModule(rt.Store, rt.Bus)
+	pm.SetScheduler(rt.Scheduler)
+	rt.Prayer = pm.Service()
+	if err := rt.Modules.Register(pm); err != nil {
 		return err
 	}
 	return nil

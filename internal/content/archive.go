@@ -23,6 +23,7 @@ const (
 	MaxFileBytes     = 128 << 20 // 128 MB per entry
 	MaxTotalBytes    = 256 << 20 // 256 MB uncompressed total
 	MaxManifestBytes = 64 << 10
+	MaxArchiveBytes  = 96 << 20 // compressed archive cap for local installs
 )
 
 // ErrUnsafeArchive marks archives that fail structural/safety validation.
