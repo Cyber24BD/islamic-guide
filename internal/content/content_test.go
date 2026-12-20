@@ -19,6 +19,7 @@ import (
 	"islamic-guide/internal/features/duas"
 	"islamic-guide/internal/features/hadith"
 	"islamic-guide/internal/features/quran"
+	"islamic-guide/internal/kernel/events"
 	"islamic-guide/internal/kernel/packs"
 	"islamic-guide/internal/kernel/store"
 )
@@ -212,6 +213,46 @@ func TestEmbeddedHadithCollectionsAndBanglaBooks(t *testing.T) {
 	_ = st.DB().QueryRow(`SELECT COUNT(*) FROM hadith_collections`).Scan(&collections)
 	if collections != 5 {
 		t.Fatalf("installed collections = %d, want 5", collections)
+	}
+}
+
+func TestOptionalPackInstallEmitsStagedProgress(t *testing.T) {
+	st, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	migrations := append([]store.Migration{}, quran.NewModule(st, nil).Migrations()...)
+	migrations = append(migrations, hadith.NewModule(st, nil).Migrations()...)
+	migrations = append(migrations, duas.NewModule(st, nil).Migrations()...)
+	if _, err := st.Migrate(migrations); err != nil {
+		t.Fatal(err)
+	}
+	bus := events.NewBus()
+	reg := content.NewRegistry(st, "0.1.0", bus)
+	var got []events.ProgressPayload
+	bus.Subscribe(events.ContentProgress, func(_ string, p any) {
+		if pp, ok := p.(events.ProgressPayload); ok {
+			got = append(got, pp)
+		}
+	})
+	if _, err := reg.InstallEmbedded(context.Background(), "hadith-nawawi"); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) < 3 {
+		t.Fatalf("progress events = %d, want staged events", len(got))
+	}
+	first, last := got[0], got[len(got)-1]
+	if first.Operation != "install" || first.Message != "hadith-nawawi" || first.Percent >= 100 || first.Done {
+		t.Fatalf("first progress = %+v", first)
+	}
+	if !last.Done || last.Percent != 100 || last.Error != "" || last.Message != "hadith-nawawi" {
+		t.Fatalf("final progress = %+v", last)
+	}
+	for i := 1; i < len(got); i++ {
+		if got[i].Percent < got[i-1].Percent {
+			t.Fatalf("progress regressed: %+v -> %+v", got[i-1], got[i])
+		}
 	}
 }
 

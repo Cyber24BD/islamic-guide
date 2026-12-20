@@ -100,9 +100,18 @@ func (r *Registry) InstallArchive(ctx context.Context, raw []byte, bundled bool)
 		_ = r.store.DB().QueryRow(`SELECT kind FROM content_packs WHERE pack_id=?`, m.ID).Scan(&oldKind)
 		_ = r.removeOldScoped(ctx, m.ID, oldKind)
 	}
+	if !bundled {
+		r.emitInstallProgress(m.ID, 10, false, "")
+	}
 	res, err := r.importer.Import(ctx, m, func(name string) ([]byte, error) { return arch.Open(m, name) })
 	if err != nil {
+		if !bundled {
+			r.emitInstallProgress(m.ID, 100, true, err.Error())
+		}
 		return PackInfo{}, err
+	}
+	if !bundled {
+		r.emitInstallProgress(m.ID, 70, false, "")
 	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	b := 0
@@ -114,14 +123,34 @@ func (r *Registry) InstallArchive(ctx context.Context, raw []byte, bundled bool)
 		ON CONFLICT(pack_id) DO UPDATE SET version=excluded.version, kind=excluded.kind, language=excluded.language, title=excluded.title,
 			source=excluded.source, license=excluded.license, checksum=excluded.checksum, installed_at=excluded.installed_at, size_bytes=excluded.size_bytes, row_count=excluded.row_count, bundled=excluded.bundled`,
 		m.ID, m.Version, m.Kind, m.Language, m.Title, m.Source, m.License, sum, now, len(raw), res.Rows, b); err != nil {
+		if !bundled {
+			r.emitInstallProgress(m.ID, 100, true, err.Error())
+		}
 		return PackInfo{}, err
+	}
+	if !bundled {
+		r.emitInstallProgress(m.ID, 88, false, "")
+	}
+	_ = r.store.RebuildAllFTS()
+	if !bundled {
+		r.emitInstallProgress(m.ID, 100, true, "")
 	}
 	if r.bus != nil {
 		r.bus.Changed("content", "installed")
-		r.bus.Emit(events.ContentProgress, events.ProgressPayload{Operation: "install", Current: 1, Total: 1, Percent: 100, Message: m.ID, Done: true})
 	}
-	_ = r.store.RebuildAllFTS()
 	return r.infoFromManifest(m, int64(len(raw)), bundled, true, now), nil
+}
+
+// emitInstallProgress reports optional pack import stages so the UI can show
+// progress on the pack card and in the progress banner. Message is the pack id.
+func (r *Registry) emitInstallProgress(packID string, percent float64, done bool, errText string) {
+	if r.bus == nil {
+		return
+	}
+	r.bus.Emit(events.ContentProgress, events.ProgressPayload{
+		Operation: "install", Current: int(percent), Total: 100, Percent: percent,
+		Message: packID, Done: done, Error: errText,
+	})
 }
 
 func (r *Registry) removeOldScoped(ctx context.Context, packID, oldKind string) error {

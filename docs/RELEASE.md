@@ -47,11 +47,12 @@ Security evidence details are in `docs/QA_REVIEW.md`.
 - [x] Host toolchain verified locally: JDK 21 + SDK 35 + build-tools 35.0.0 + NDK 26.3.11579264; `androidtool check-deps` clean.
 - [x] Debug APK built, installed, and launched on an Android 15 x86_64 emulator; Home/Qibla rendered via real Go
       runtime, hardware back contract verified, warm relaunch reuses the runtime, logcat clean.
-- [x] Fat release APK (arm64 + x86_64) and AAB built locally (`bin/islamic-guide.apk` 85,256,758 bytes, SHA-256
-      `ce79fa20…fb05`; `bin/islamic-guide.aab` 61,829,508 bytes, SHA-256 `3201e009…8a0c`); `apksigner verify` passes
+- [x] Fat release APK (arm64 + x86_64) and AAB built locally (`bin/islamic-guide.apk` 85,259,830 bytes, SHA-256
+      `08b2f24a…a5c8`; `bin/islamic-guide.aab` 61,830,078 bytes, SHA-256 `5552d638…959a`); `apksigner verify` passes
       (v2, debug-keystore fallback), `aapt2 dump badging` matches `com.islamicguide.app` / 0.1.0 / target 35 / both ABIs.
-      Rebuilt 2026-12-20 23:06 from current code (Quran listening + khatm tracker, redesigned Hadith reader,
-      five new optional embedded hadith packs). Full digests in `docs/ANDROID.md`.
+      Rebuilt 2026-12-20 23:24 from current code (Quran listening + khatm tracker, redesigned Hadith reader,
+      five new optional embedded hadith packs, Content & Storage per-pack install progress fix). Full digests in
+      `docs/ANDROID.md`.
 - [ ] Release signed with the real keystore (`ANDROID_KEYSTORE_FILE` or CI secrets) and re-verified before publishing.
 - [ ] Emulator/device QC remaining: navigation of all screens, notifications, backup/restore (SAF), Keystore secrets,
       compass, haptics, MCP unavailable state, phone-width sweep at 360/390/412.

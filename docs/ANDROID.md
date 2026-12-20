@@ -47,10 +47,10 @@ dispatch.
   Production tags: `production,android,sqlite_fts5` with `-trimpath -ldflags=-w -s`; release logger discards logs.
 - Rebuilt 2026-12-20 16:51 from current code (custom duas + rebuilt dua pack with Bangla transliteration, prayer home
   enrichment, journal markdown editor, installed-pack tiles, `time/tzdata` embedded via `internal/app/tzdata.go`).
-- `androidtool assemble -variant release -type apk` → `bin/islamic-guide.apk` (85,256,758 bytes,
-  SHA-256 `ce79fa20b0a9653c2354282dff1ef56cd398434768b7a33620d5fde82327fb05`).
-- `androidtool assemble -variant release -type aab` → `bin/islamic-guide.aab` (61,829,508 bytes,
-  SHA-256 `3201e0098d2022ce311a1fea8999c7a904610c0d7b27bce3fc85ff0bc6ad8a0c`).
+- `androidtool assemble -variant release -type apk` → `bin/islamic-guide.apk` (85,259,830 bytes,
+  SHA-256 `08b2f24acd31fe5656afdf43685f455a7d51ad9f7fe818968be5a3c975c6a5c8`).
+- `androidtool assemble -variant release -type aab` → `bin/islamic-guide.aab` (61,830,078 bytes,
+  SHA-256 `5552d63832a6ae3e6fe4870a52027f22e62d901cd94fd3dbe106fc4839f5959a`).
 - Both archives contain `arm64-v8a` + `x86_64` `libwails.so` (APK paths `lib/…`, AAB paths `base/lib/…`).
 - `aapt2 dump badging`: `package: name='com.islamicguide.app' versionCode='1' versionName='0.1.0'`,
   `targetSdkVersion:'35'`, `application-label:'ইসলামিক সহায়িকা'`,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import {
     Archive, Check, CircleAlert, Database, Download, FolderOpen, HardDrive, Minimize2, Package, TriangleAlert,
   } from "lucide-svelte";
@@ -35,7 +35,24 @@
 
   const installed = $derived(packs.filter((p) => p.installed));
   const available = $derived(packs.filter((p) => !p.installed));
+  const busyPack = $derived(packs.find((p) => p.id === busyId) ?? null);
   const anyBusy = $derived(busyId !== "" || archiveBusy || Boolean(progress && !progress.done));
+  const installProgress = $derived(
+    busyId !== "" && progress && progress.operation === "install" && !progress.done
+      ? Math.max(0, Math.min(100, Math.round(progress.percent)))
+      : busyId !== "" && progress && progress.operation === "install"
+        ? 100
+        : -1,
+  );
+  const progressLabel = $derived.by(() => {
+    if (!progress) return t("content.progress");
+    const pack =
+      progress.operation === "install"
+        ? busyPack ?? packs.find((p) => p.id === progress?.message) ?? null
+        : null;
+    if (pack) return `${pack.title} — ${t("content.installing")}`;
+    return progress.message || t("content.progress");
+  });
 
   async function load(silent = false): Promise<void> {
     if (!silent) loading = true;
@@ -61,17 +78,21 @@
 
   function clearProgressSoon(): void {
     setTimeout(() => {
-      if (progress?.done) progress = null;
+      if (progress?.done || progress?.error) progress = null;
     }, 900);
   }
 
   async function doInstall(pack: ContentPack): Promise<void> {
+    if (busyId || archiveBusy || (progress && !progress.done)) return;
     busyId = pack.id;
+    progress = null;
+    await tick();
     try {
       await installPack(pack.id);
       notify.toast(t("content.installDone"), "success");
       await load(true);
     } catch (e) {
+      progress = null;
       notify.toast(errorText(e), "danger");
     } finally {
       busyId = "";
@@ -167,10 +188,10 @@
       {#if progress}
         <div class="card progress-card" role="status" aria-live="polite">
           <div class="row-between">
-            <span class="row-title">{progress.message || t("content.progress")}</span>
-            <span class="hint tabular">{toBn(progress.percent)}%</span>
+            <span class="row-title">{progressLabel}</span>
+            <span class="hint tabular">{toBn(Math.round(progress.percent))}%</span>
           </div>
-          <div class="progress"><span style="width:{progress.percent}%"></span></div>
+          <div class="progress"><span style="width:{Math.max(2, Math.round(progress.percent))}%"></span></div>
         </div>
       {/if}
 
@@ -258,7 +279,12 @@
         {:else}
           <div class="pack-grid">
             {#each installed as pack (pack.id)}
-              <InstalledPackTile {pack} busy={busyId === pack.id || anyBusy} onremove={(p) => (pendingRemove = p)} />
+              <InstalledPackTile
+                {pack}
+                busy={busyId === pack.id}
+                disabled={anyBusy}
+                onremove={(p) => (pendingRemove = p)}
+              />
             {/each}
           </div>
         {/if}
@@ -279,7 +305,14 @@
         {:else}
           <div class="stack">
             {#each available as pack (pack.id)}
-              <PackCard {pack} busy={busyId === pack.id || anyBusy} oninstall={(p) => void doInstall(p)} onremove={(p) => (pendingRemove = p)} />
+              <PackCard
+                {pack}
+                busy={busyId === pack.id}
+                disabled={anyBusy}
+                progress={busyId === pack.id ? installProgress : -1}
+                oninstall={(p) => void doInstall(p)}
+                onremove={(p) => (pendingRemove = p)}
+              />
             {/each}
           </div>
         {/if}

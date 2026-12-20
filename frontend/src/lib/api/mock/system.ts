@@ -51,7 +51,7 @@ const contentHandlers: Record<string, Handler> = {
       p.installedAt = nowISO();
       settings[`pack_${p.id}`] = "1";
       emitChanged("content", "installed", []);
-    }, `${p.title} ইনস্টল হচ্ছে…`);
+    }, p.id);
     emitChanged("content", "installed");
     return clone(p);
   },

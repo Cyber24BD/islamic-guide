@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BookOpen, CalendarDays, Check, HeartHandshake, Library, Package, Trash2 } from "lucide-svelte";
+  import { BookOpen, CalendarDays, Check, HeartHandshake, Library, LoaderCircle, Package, Trash2 } from "lucide-svelte";
   import { t } from "../../../lib/i18n";
   import { bnInt, formatBytes, formatDateBn, toBn } from "../../../lib/i18n/format";
   import Button from "../../../lib/ui/forms/Button.svelte";
@@ -7,11 +7,12 @@
 
   interface Props {
     pack: ContentPack;
-    busy: boolean;
+    busy?: boolean;
+    disabled?: boolean;
     onremove: (pack: ContentPack) => void;
   }
 
-  let { pack, busy, onremove }: Props = $props();
+  let { pack, busy = false, disabled = false, onremove }: Props = $props();
 
   const KIND_META: Record<string, { key: string; icon: typeof BookOpen }> = {
     quran: { key: "content.kindQuran", icon: BookOpen },
@@ -69,8 +70,9 @@
 
   {#if !pack.bundled}
     <div class="tile-actions">
-      <Button variant="danger-soft" size="sm" disabled={busy} onclick={() => onremove(pack)}>
-        <Trash2 size={14} strokeWidth={1.75} />{t("content.remove")}
+      <Button variant="danger-soft" size="sm" disabled={disabled || busy} onclick={() => onremove(pack)}>
+        {#if busy}<LoaderCircle size={14} strokeWidth={2} class="spin" />{:else}<Trash2 size={14} strokeWidth={1.75} />{/if}
+        {busy ? t("content.removing") : t("content.remove")}
       </Button>
     </div>
   {/if}
@@ -179,5 +181,13 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+  }
+  :global(.spin) {
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 </style>

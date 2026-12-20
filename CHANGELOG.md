@@ -6,6 +6,14 @@ All notable changes to Islamic Guide (**ইসলামিক সহায়ি
 
 ## [Unreleased]
 
+### Fixed
+
+- **Content & Storage install state** — clicking a pack's Install button now shows the downloading state
+  (spinner, percent, progress bar) only on that pack card; other available pack buttons stay labelled
+  “ইনস্টল” and are merely disabled while an operation runs. The progress banner shows the pack title and
+  stage updates (10% → 70% → 88% → 100%), optional-pack imports emit staged `content:progress` events, and
+  failed installs clear their busy/progress state cleanly.
+
 ### Added
 
 - **Hadith reader redesign** — paragraph-aware Arabic and Bangla text (`splitParagraphs`) with comfortable

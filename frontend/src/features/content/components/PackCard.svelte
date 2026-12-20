@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Check, Download, Package, Trash2 } from "lucide-svelte";
+  import { Check, Download, LoaderCircle, Package, Trash2 } from "lucide-svelte";
   import { t } from "../../../lib/i18n";
   import { bnInt, formatBytes, toBn } from "../../../lib/i18n/format";
   import Button from "../../../lib/ui/forms/Button.svelte";
@@ -7,12 +7,18 @@
 
   interface Props {
     pack: ContentPack;
-    busy: boolean;
+    busy?: boolean;
+    disabled?: boolean;
+    progress?: number;
     oninstall: (pack: ContentPack) => void;
     onremove: (pack: ContentPack) => void;
   }
 
-  let { pack, busy, oninstall, onremove }: Props = $props();
+  let { pack, busy = false, disabled = false, progress = -1, oninstall, onremove }: Props = $props();
+
+  const blocked = $derived(disabled || busy);
+  const hasPercent = $derived(busy && progress >= 0);
+  const pct = $derived(Math.max(0, Math.min(100, Math.round(progress))));
 
   const kindKey: Record<string, string> = {
     quran: "content.kindQuran",
@@ -47,16 +53,29 @@
       {#if pack.bundled}
         <span class="badge badge-primary"><Check size={12} strokeWidth={2} />{t("content.builtIn")}</span>
       {:else}
-        <Button variant="danger-soft" size="sm" disabled={busy} onclick={() => onremove(pack)}>
+        <Button variant="danger-soft" size="sm" disabled={blocked} onclick={() => onremove(pack)}>
           <Trash2 size={14} strokeWidth={1.75} />{t("content.remove")}
         </Button>
       {/if}
     {:else}
-      <Button variant="primary" size="sm" disabled={busy} onclick={() => oninstall(pack)}>
-        <Download size={14} strokeWidth={1.75} />{busy ? t("content.installing") : t("content.install")}
+      <Button variant="primary" size="sm" disabled={blocked} onclick={() => oninstall(pack)}>
+        {#if busy}<LoaderCircle size={14} strokeWidth={2} class="spin" />{:else}<Download size={14} strokeWidth={1.75} />{/if}
+        {busy ? (hasPercent ? `${t("content.installing")} ${toBn(pct)}%` : t("content.installing")) : t("content.install")}
       </Button>
     {/if}
   </footer>
+  {#if busy && progress >= 0}
+    <div
+      class="pack-progress"
+      role="progressbar"
+      aria-label="{pack.title} {t('content.installing')}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow={pct}
+    >
+      <span style="width:{Math.max(2, pct)}%"></span>
+    </div>
+  {/if}
 </article>
 
 <style>
@@ -112,5 +131,26 @@
     gap: 8px;
     padding-top: 9px;
     border-top: 1px solid var(--border);
+  }
+  .pack-progress {
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-muted);
+    overflow: hidden;
+  }
+  .pack-progress span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    transition: width var(--transition-med);
+  }
+  :global(.spin) {
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 </style>
