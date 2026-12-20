@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"islamic-guide/internal/content"
@@ -265,5 +266,27 @@ func TestDownloaderHTTPSAndChecksum(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "content", sha+".zip")); err != nil {
 		t.Fatalf("staged file missing: %v", err)
+	}
+}
+
+func TestDownloaderInterruptedStreamStagesNothing(t *testing.T) {
+	payload := []byte("pack-archive-bytes")
+	sum := sha256.Sum256(payload)
+	sha := hex.EncodeToString(sum[:])
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", strconv.Itoa(len(payload)*100))
+		_, _ = w.Write(payload)
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	d := content.NewDownloader(dir, nil)
+	d.Client = srv.Client()
+	if _, err := d.Fetch(context.Background(), srv.URL+"/pack.zip", sha); err == nil {
+		t.Fatal("expected an interrupted download to fail")
+	}
+	for _, name := range []string{sha + ".zip", sha + ".zip.part"} {
+		if _, err := os.Stat(filepath.Join(dir, "content", name)); err == nil {
+			t.Fatalf("interrupted download left %s behind", name)
+		}
 	}
 }

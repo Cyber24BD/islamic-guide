@@ -70,7 +70,7 @@ Dark theme text pairs already passed AA and were not changed.
 | Restore rollback | `TestRestoreRollsBackWhenReopenFails`, `TestSchemaNewerAndUnknownFormatRefused` | Covered |
 | Hijri ±1 / adjustment | `TestHijriTodayConvertAdjustmentAndObservances`, `TestHijriConversionAnchorsAndRoundTrips` | Covered |
 | Timezone / DST | Prayer engine tests cover Dhaka, Makkah, London, New York, Jakarta with reference tables (`TestDhakaDecemberMatchesAladhanReference`, `TestHighLatitudeRulesAndAsrMadhab`) | Reference times covered; an explicit DST-transition clock-change test is not present |
-| Interrupted download | Checksum verification rejects bad payloads; a mid-stream disconnect is not simulated | Gap (documented) |
+| Interrupted download | `TestDownloaderInterruptedStreamStagesNothing`: server advertises a larger `Content-Length` and closes mid-body → fetch fails and leaves no `.zip` or `.zip.part`; `TestDownloaderHTTPSAndChecksum` covers bad checksum/size/status | Covered |
 | Low disk space | Not simulated; write errors bubble up as generic errors | Gap (documented) |
 | Android IME resize | Manifest `adjustResize`/`configChanges` set; not exercised on device | Gap (documented) |
 
@@ -111,5 +111,5 @@ high-severity issue was identified in this review; limitations above are tracked
    a runner yet; no git remote/tag is configured.
 2. Android on-device checks listed in `docs/ANDROID.md` (Keystore, SAF, notifications, compass, haptics,
    phone-width sweep) and real-keystore release signing.
-3. Edge-case gaps: interrupted download, low disk space, explicit DST-transition test, Android IME resize.
+3. Edge-case gaps: low disk space, explicit DST-transition test, Android IME resize.
 4. Accessibility verification on real assistive technology (screen reader, OS font scaling).
