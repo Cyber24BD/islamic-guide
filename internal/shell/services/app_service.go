@@ -4,6 +4,7 @@ package services
 
 import (
 	"islamic-guide/internal/app"
+	"islamic-guide/internal/platform"
 )
 
 // AppService exposes runtime status and app-level settings.
@@ -31,4 +32,18 @@ func (s *AppService) SetSetting(key, value string) error {
 	}
 	s.rt.Bus.Changed("settings", "updated")
 	return nil
+}
+
+// OpenDataFolder opens the runtime data directory in the OS file manager.
+func (s *AppService) OpenDataFolder() error {
+	return platform.OpenFolder(s.rt.DataDir())
+}
+
+// PlatformInfo reports capabilities the UI needs for platform-specific layout.
+func (s *AppService) PlatformInfo() (map[string]any, error) {
+	return map[string]any{
+		"os":              s.rt.Status().OS,
+		"serverSupported": s.rt.Status().ServerSupported,
+		"openFolder":      platform.OpenFolderSupported(),
+	}, nil
 }

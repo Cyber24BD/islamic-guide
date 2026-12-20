@@ -41,7 +41,7 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 | **M16** | AI assistant (grounded chat, tools, approvals, audit) | 🚧 Backend done, UI pending |
 | **M17** | MCP & local server | 🚧 Backend done, UI pending |
 | **M18** | Backup & restore | 🚧 Backend done, UI pending |
-| **M19** | Settings & content management | ⬜ Not started |
+| **M19** | Settings & content management | 🚧 Backend done, UI pending |
 | **M20** | Windows build & packaging | ⬜ Not started |
 | **M21** | Linux build & packaging | ⬜ Not started |
 | **M22** | Android host, mobile parity & APK/AAB | ⬜ Not started |
@@ -622,7 +622,7 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 - [ ] Appearance: theme selector, preview; persisted instantly.
 - [ ] Profile: name, timezone (default Asia/Dhaka), Hijri adjustment ±1.
 - [ ] About: version, data dir path, platform, license/OFL notices for bundled fonts and content.
-- [ ] `AppService` methods for status/settings/open data folder; `ContentService` wiring.
+- [x] `AppService` methods for status/settings/open data folder; `ContentService` wiring.
 - [ ] Mobile layout for Settings with back handling.
 - [ ] Light/dark + viewport verification.
 
