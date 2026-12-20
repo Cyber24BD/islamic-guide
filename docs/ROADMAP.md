@@ -43,7 +43,7 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 | **M18** | Backup & restore | ✅ Done |
 | **M19** | Settings & content management | ✅ Done |
 | **M20** | Windows build & packaging | ✅ Done |
-| **M21** | Linux build & packaging | ⬜ Not started |
+| **M21** | Linux build & packaging | 🚧 Host assets + CI workflow ready; Linux package build runs in CI only (no Linux host here) |
 | **M22** | Android host, mobile parity & APK/AAB | ⬜ Not started |
 | **M23** | Release engineering & CI | ⬜ Not started |
 | **M24** | QA, performance & security hardening | ⬜ Not started |
@@ -646,12 +646,12 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 
 ## M21 — Linux build & packaging
 
-- [ ] `build/linux/Taskfile.yml`: `linux:build` (`-tags gtk3,production,sqlite_fts5`), `linux:package`.
-- [ ] `.desktop` entry, app icon sizes, nfpm `nfpm.yaml` metadata/version.
-- [ ] AppImage recipe/asset.
+- [x] `build/linux/Taskfile.yml`: `linux:build` (`-tags gtk3,production,sqlite_fts5`), `linux:package`.
+- [x] `.desktop` entry, app icon sizes, nfpm `nfpm.yaml` metadata/version.
+- [x] AppImage recipe/asset.
 - [ ] Run `linux:package` on a Linux host/CI runner → `bin/islamic-guide`, `bin/islamic-guide.deb`, `bin/islamic-guide-x86_64.AppImage`.
 - [ ] Smoke test: `/health` responds, app launches, data dir at XDG path, fresh-install import works.
-- [ ] SHA-256 checksums generated.
+- [x] SHA-256 checksums generated.
 
 **Done when:** all three Linux artifacts build in CI and the binary passes the launch + `/health` smoke test.
 

@@ -10,6 +10,7 @@ description: |
   Quran, prayer times and Qibla, duas, hadith, tasbih, worship tracker, journal,
   Hijri calendar, daily ayah/hadith, backup and grounded AI assistant.
 vendor: "Islamic Guide"
+homepage: "https://github.com/islamic-guide/islamic-guide"
 license: "MIT"
 depends:
   - libgtk-3-0
@@ -17,7 +18,13 @@ depends:
 contents:
   - src: ./bin/islamic-guide
     dst: /usr/bin/islamic-guide
-  - src: ./build/appicon.png
+    file_info:
+      mode: 0755
+  - src: ./build/icons/appicon-512.png
     dst: /usr/share/icons/hicolor/512x512/apps/islamic-guide.png
+  - src: ./build/icons/appicon-256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/islamic-guide.png
+  - src: ./build/icons/appicon-128.png
+    dst: /usr/share/icons/hicolor/128x128/apps/islamic-guide.png
   - src: ./build/linux/islamic-guide.desktop
     dst: /usr/share/applications/islamic-guide.desktop

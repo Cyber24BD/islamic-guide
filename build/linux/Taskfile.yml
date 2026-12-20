@@ -29,12 +29,19 @@ tasks:
       - '{{.BIN_DIR}}/{{.APP_NAME}}'
 
   package:
-    summary: Packages the application for Linux (.deb + AppImage)
+    summary: Packages the application for Linux (.deb + AppImage + checksums)
     deps:
       - task: build
     cmds:
       - task: create:deb
       - task: create:appimage
+      - task: checksums
+
+  checksums:
+    summary: Writes SHA-256 checksums for Linux artifacts to bin/SHA256SUMS.txt
+    dir: bin
+    cmds:
+      - go run ../tools/checksums -dir . -out SHA256SUMS.txt -filter "islamic-guide,islamic-guide.deb,islamic-guide-*.AppImage"
 
   create:deb:
     summary: Creates a .deb package

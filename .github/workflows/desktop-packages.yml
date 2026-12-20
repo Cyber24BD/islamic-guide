@@ -1,0 +1,171 @@
+name: Desktop Packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows portable + NSIS installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Wails CLI
+        shell: pwsh
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+          "$(go env GOPATH)\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install NSIS and MinGW
+        shell: pwsh
+        run: |
+          choco install nsis mingw -y --no-progress
+          $nsis = Get-ChildItem 'C:\Program Files (x86)\NSIS\makensis.exe', 'C:\Program Files\NSIS\makensis.exe', 'C:\ProgramData\chocolatey\bin\makensis.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $nsis) {
+            $nsis = Get-ChildItem 'C:\ProgramData\chocolatey' -Filter makensis.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (-not $nsis) { throw 'makensis not found after installing NSIS' }
+          Split-Path $nsis.FullName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $nsis.FullName /VERSION
+
+      - name: Build frontend and Windows packages
+        shell: pwsh
+        run: |
+          $gcc = Get-ChildItem 'C:\ProgramData\mingw64\bin\gcc.exe', 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64\bin\gcc.exe', 'C:\msys64\mingw64\bin\gcc.exe', 'C:\mingw64\bin\gcc.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $gcc) { throw 'MinGW gcc not found' }
+          $nsis = Get-ChildItem 'C:\Program Files (x86)\NSIS\makensis.exe', 'C:\Program Files\NSIS\makensis.exe', 'C:\ProgramData\chocolatey\bin\makensis.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $nsis) {
+            $nsis = Get-ChildItem 'C:\ProgramData\chocolatey' -Filter makensis.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (-not $nsis) { throw 'makensis not found' }
+          $env:PATH = "$(Split-Path $gcc);$(Split-Path $nsis.FullName);$(go env GOPATH)\bin;$env:PATH"
+          $env:CC = $gcc.FullName
+          $env:CGO_ENABLED = '1'
+          gcc --version
+          & $nsis.FullName /VERSION
+          cd frontend
+          npm ci
+          cd ..
+          wails3 task windows:package
+          $files = @('bin\islamic-guide.exe', 'bin\islamic-guide-amd64-installer.exe', 'bin\SHA256SUMS.txt')
+          foreach ($f in $files) {
+            if (-not (Test-Path $f)) { throw "Missing build output: $f" }
+          }
+          Get-Content bin\SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: islamic-guide-windows-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            bin/islamic-guide.exe
+            bin/islamic-guide-amd64-installer.exe
+            bin/SHA256SUMS.txt
+
+  linux:
+    name: Linux binary + deb + AppImage
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Wails CLI and Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config \
+            libgtk-3-dev libwebkit2gtk-4.1-dev \
+            xvfb file binutils
+          go install -tags gtk3 github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Build frontend and Linux packages
+        run: |
+          cd frontend
+          npm ci
+          cd ..
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          wails3 task linux:package
+          ls -lh bin/
+          test -x bin/islamic-guide
+          test -f build/linux/islamic-guide.desktop
+          deb="bin/islamic-guide.deb"
+          test -f "$deb"
+          appimage="$(ls bin/islamic-guide-*.AppImage | head -n1)"
+          test -f "$appimage"
+          file bin/islamic-guide "$appimage" "$deb"
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb" | grep -q 'usr/share/applications/islamic-guide.desktop'
+          dpkg-deb --contents "$deb" | grep -q 'usr/share/icons/hicolor/512x512/apps/islamic-guide.png'
+          (cd bin && "./$(basename "$appimage")" --appimage-extract >/dev/null)
+          test -x bin/squashfs-root/AppRun
+          test -x bin/squashfs-root/usr/bin/islamic-guide
+          rm -rf bin/squashfs-root
+          test -f bin/SHA256SUMS.txt
+          cat bin/SHA256SUMS.txt
+
+      - name: Smoke test Linux binary local server
+        run: |
+          export ISLAMIC_GUIDE_DATA_DIR="$RUNNER_TEMP/islamic-guide-data"
+          mkdir -p "$ISLAMIC_GUIDE_DATA_DIR"
+          WEBKIT_DISABLE_COMPOSITING_MODE=1 xvfb-run -a ./bin/islamic-guide > "$RUNNER_TEMP/islamic-guide-linux.log" 2>&1 &
+          app_pid=$!
+          ok=0
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:11437/health > "$RUNNER_TEMP/health.json"; then
+              ok=1
+              break
+            fi
+            if ! kill -0 "$app_pid" 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/health.json" 2>/dev/null || true
+          if [ "$ok" -ne 1 ]; then
+            echo "Linux app health check failed"
+            cat "$RUNNER_TEMP/islamic-guide-linux.log" || true
+            kill "$app_pid" 2>/dev/null || true
+            exit 1
+          fi
+          grep -q '"status":"ok"' "$RUNNER_TEMP/health.json"
+          grep -q '"version":"0.1.0"' "$RUNNER_TEMP/health.json"
+          test -f "$ISLAMIC_GUIDE_DATA_DIR/islamic-guide.db"
+          kill "$app_pid" 2>/dev/null || true
+          wait "$app_pid" 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: islamic-guide-linux-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            bin/islamic-guide
+            bin/islamic-guide.deb
+            bin/islamic-guide-*.AppImage
+            bin/SHA256SUMS.txt
