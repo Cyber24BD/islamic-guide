@@ -102,8 +102,8 @@ light/dark) live in [`docs/screenshots/`](docs/screenshots/).*
 `build-essential` on Linux), and GTK3 + WebKit2GTK 4.1 dev packages on Linux.
 
 ```bash
-git clone <your-repo-url>
-cd Islamic-Guide
+git clone https://github.com/Cyber24BD/islamic-guide.git
+cd islamic-guide
 cd frontend && npm ci && cd ..
 
 # quality checks

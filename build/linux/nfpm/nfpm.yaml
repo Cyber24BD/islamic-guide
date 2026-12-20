@@ -10,7 +10,7 @@ description: |
   Quran, prayer times and Qibla, duas, hadith, tasbih, worship tracker, journal,
   Hijri calendar, daily ayah/hadith, backup and grounded AI assistant.
 vendor: "Abid Shahriar Sakib"
-homepage: "https://github.com/islamic-guide/islamic-guide"
+homepage: "https://github.com/Cyber24BD/islamic-guide"
 license: "PolyForm-Noncommercial-1.0.0"
 depends:
   - libgtk-3-0
