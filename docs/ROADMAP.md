@@ -42,7 +42,7 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 | **M17** | MCP & local server | ✅ Done |
 | **M18** | Backup & restore | ✅ Done |
 | **M19** | Settings & content management | ✅ Done |
-| **M20** | Windows build & packaging | ⬜ Not started |
+| **M20** | Windows build & packaging | ✅ Done |
 | **M21** | Linux build & packaging | ⬜ Not started |
 | **M22** | Android host, mobile parity & APK/AAB | ⬜ Not started |
 | **M23** | Release engineering & CI | ⬜ Not started |
@@ -632,13 +632,13 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 
 ## M20 — Windows build & packaging
 
-- [ ] `build/windows/Taskfile.yml`: `windows:build` (production tags, `-H windowsgui`, `-ldflags "-w -s"`), `windows:package`.
-- [ ] Icon `.ico` + version resource (`info.json`, `wails3 generate syso`).
-- [ ] NSIS installer script (per-user install, start menu shortcut, uninstaller) → `bin/islamic-guide-amd64-installer.exe`.
-- [ ] Portable `bin/islamic-guide.exe` runs on a clean Windows profile (fresh `%APPDATA%\IslamicGuide`).
-- [ ] First-run flow works: packs import, DB created, window shows Home.
-- [ ] Smoke checks: launch, navigate main screens, backup, restart persistence.
-- [ ] SHA-256 checksums generated.
+- [x] `build/windows/Taskfile.yml`: `windows:build` (production tags, `-H windowsgui`, `-ldflags "-w -s"`), `windows:package`.
+- [x] Icon `.ico` + version resource (`info.json`, `wails3 generate syso`).
+- [x] NSIS installer script (per-user install, start menu shortcut, uninstaller) → `bin/islamic-guide-amd64-installer.exe`.
+- [x] Portable `bin/islamic-guide.exe` runs on a clean Windows profile (fresh `%APPDATA%\IslamicGuide`).
+- [x] First-run flow works: packs import, DB created, window shows Home.
+- [x] Smoke checks: launch, navigate main screens, backup, restart persistence.
+- [x] SHA-256 checksums generated.
 
 **Done when:** both portable `.exe` and NSIS installer are produced from `wails3 task windows:*` and pass smoke checks.
 

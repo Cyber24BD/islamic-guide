@@ -38,9 +38,10 @@ tasks:
       ARCH: '{{.ARCH | default ARCH}}'
 
   package:
-    summary: Creates the NSIS installer
+    summary: Creates the NSIS installer and checksums
     cmds:
       - task: create:nsis:installer
+      - task: checksums
 
   create:nsis:installer:
     summary: Creates an NSIS installer
@@ -51,13 +52,20 @@ tasks:
       - wails3 generate webview2bootstrapper -dir "{{.ROOT_DIR}}/build/windows/nsis"
       - |
         {{if eq OS "windows"}}
-        makensis -DARG_WAILS_{{.ARG_FLAG}}_BINARY="{{.ROOT_DIR}}\{{.BIN_DIR}}\{{.APP_NAME}}.exe" project.nsi
+        "{{.MAKENSIS}}" -DARG_WAILS_{{.ARG_FLAG}}_BINARY="{{.ROOT_DIR}}\bin\{{.APP_NAME}}.exe" project.nsi
         {{else}}
-        makensis -DARG_WAILS_{{.ARG_FLAG}}_BINARY="{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}.exe" project.nsi
+        {{.MAKENSIS}} -DARG_WAILS_{{.ARG_FLAG}}_BINARY="{{.ROOT_DIR}}/bin/{{.APP_NAME}}.exe" project.nsi
         {{end}}
     vars:
       ARCH: '{{.ARCH | default ARCH}}'
       ARG_FLAG: '{{if eq .ARCH "amd64"}}AMD64{{else}}ARM64{{end}}'
+      MAKENSIS: '{{.MAKENSIS | default "makensis"}}'
+
+  checksums:
+    summary: Writes SHA-256 checksums for Windows artifacts to bin/SHA256SUMS.txt
+    dir: bin
+    cmds:
+      - go run ../tools/checksums -dir . -out SHA256SUMS.txt -filter "islamic-guide*.exe"
 
   run:
     summary: Runs the built application

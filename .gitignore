@@ -20,6 +20,13 @@ Thumbs.db
 coverage.*
 /islamic-guide
 /islamic-guide.exe
+*.syso
+build/darwin/
+build/linux/appimage/build/
+build/linux/appimage/islamic-guide
+build/linux/appimage/islamic-guide.png
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+bin/SHA256SUMS.txt
 
 # ── Frontend (Svelte / Vite) ──
 frontend/node_modules/
