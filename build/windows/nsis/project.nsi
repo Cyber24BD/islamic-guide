@@ -9,7 +9,7 @@ Unicode true
 !define INFO_COMPANYNAME    "Islamic Guide"
 !define INFO_PRODUCTNAME    "Islamic Guide"
 !define INFO_PRODUCTVERSION "0.1.0"
-!define INFO_COPYRIGHT      "(c) 2026, Islamic Guide"
+!define INFO_COPYRIGHT      "(c) 2026, Abid Shahriar Sakib"
 !define PRODUCT_EXECUTABLE  "islamic-guide.exe"
 !define UNINST_KEY_NAME     "IslamicGuide"
 !define WAILS_INSTALL_SCOPE "user"

@@ -116,7 +116,7 @@ func (b *builder) buildQuranSurahInfo() (packs.Manifest, map[string][]byte, bool
 		Title: "কুরআন সূরার পরিচিতি ও প্রেক্ষাপট", Description: "প্রতিটি সূরার নুযুলের প্রেক্ষাপট, শানে নুযুল, কাদের প্রতি অবতীর্ণ, মূল বিষয়, গুরুত্বপূর্ণ অংশ ও শিক্ষণীয়—বিস্তারিত বাংলা পরিচিতি।",
 		MinAppVersion: appVersion, RowCount: len(rows),
 		Source:  "Project-curated Bangla summaries; classical tafsir/asbab references; revelation metadata from Quran.com chapter metadata",
-		License: "Project-original Bangla content (MIT); factual metadata referenced with attribution",
+		License: "PolyForm Noncommercial 1.0.0 (see LICENSE); project-original Bangla content, factual metadata referenced with attribution",
 		Files:   []packs.FileSpec{fs},
 	}
 	return man, map[string][]byte{"surah-info.json": data}, true, nil

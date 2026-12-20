@@ -4,14 +4,14 @@ platform: "linux"
 version: "v0.1.0"
 section: "utils"
 priority: "optional"
-maintainer: "Islamic Guide"
+maintainer: "Abid Shahriar Sakib"
 description: |
   ইসলামিক সহায়িকা — local-first Islamic guidance app.
   Quran, prayer times and Qibla, duas, hadith, tasbih, worship tracker, journal,
   Hijri calendar, daily ayah/hadith, backup and grounded AI assistant.
-vendor: "Islamic Guide"
+vendor: "Abid Shahriar Sakib"
 homepage: "https://github.com/islamic-guide/islamic-guide"
-license: "MIT"
+license: "PolyForm-Noncommercial-1.0.0"
 depends:
   - libgtk-3-0
   - libwebkit2gtk-4.1-0
