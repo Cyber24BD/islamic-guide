@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { SearchX, TriangleAlert } from "lucide-svelte";
   import { listCollections, searchHadith } from "../../../lib/api/hadith";
   import { errorText } from "../../../lib/api/errors";
@@ -17,7 +17,7 @@
 
   let { params = {} }: { params?: RouteParams } = $props();
 
-  let query = $state(typeof params.q === "string" ? params.q : "");
+  let query = $state(untrack(() => (typeof params.q === "string" ? params.q : "")));
   let hits = $state<SearchHit[]>([]);
   let total = $state(0);
   let loading = $state(false);
@@ -26,7 +26,7 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const scope = $derived(typeof params.collectionId === "string" ? params.collectionId : "");
-  let collectionFilter = $state(scope);
+  let collectionFilter = $state(untrack(() => scope));
   let collections = $state<{ id: string; nameBn: string }[]>([]);
 
   async function run(q: string, append = false): Promise<void> {

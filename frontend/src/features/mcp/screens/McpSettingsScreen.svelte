@@ -455,10 +455,4 @@
     overflow-x: auto;
     text-align: left;
   }
-  .log-side {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
 </style>

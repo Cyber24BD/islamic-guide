@@ -62,8 +62,7 @@
     {#each prayers as p (p.key)}
       <button
         type="button"
-        class="time-pill"
-        class:active={p.key === prayer.next.prayer}
+        class="time-pill {p.key === prayer.next.prayer ? 'active' : ''}"
         onclick={() => app.navigate("prayer.home")}
       >
         <span class="time-pill-name">{t(p.labelKey)}</span>

@@ -30,7 +30,7 @@
     <div class="ibadah-stats">
       <button type="button" class="stat-row" onclick={() => app.navigate("worship.qaza")}>
         <span class="stat-label">{t("home.qazaRemaining")}</span>
-        <span class="stat-value" class:none={(summary?.qazaRemaining ?? 0) === 0}>{toBn(summary?.qazaRemaining ?? 0)}</span>
+        <span class="stat-value {(summary?.qazaRemaining ?? 0) === 0 ? 'none' : ''}">{toBn(summary?.qazaRemaining ?? 0)}</span>
       </button>
       <button type="button" class="stat-row" onclick={() => app.navigate("worship.habits")}>
         <span class="stat-label">{t("home.habits")}</span>

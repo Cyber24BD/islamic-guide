@@ -235,7 +235,7 @@
     font-size: 11px;
     color: var(--text-muted);
   }
-  .habit-arrow {
+  :global(.habit-arrow) {
     color: var(--text-muted);
     flex-shrink: 0;
   }

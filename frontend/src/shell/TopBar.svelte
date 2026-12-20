@@ -63,8 +63,7 @@
 
   <button
     type="button"
-    class="icon-btn ai-toggle"
-    class:active={assistant.open}
+    class="icon-btn ai-toggle {assistant.open ? 'active' : ''}"
     aria-label={t("nav.ai")}
     title={t("nav.ai")}
     onclick={toggleAssistant}

@@ -203,11 +203,11 @@
     font-size: 11px;
     color: var(--text-muted);
   }
-  .book-arrow {
+  :global(.book-arrow) {
     color: var(--text-muted);
     flex-shrink: 0;
   }
-  .book-row.active .book-arrow {
+  .book-row.active :global(.book-arrow) {
     color: var(--primary);
   }
   .list-count {

@@ -161,7 +161,7 @@
         {#if q.length < 2}
           <div class="cmdk-hint">{t("search.recentHint")}</div>
           {#each entries as item, i (item.id)}
-            <button type="button" class="cmdk-item" class:sel={i === index} onmouseenter={() => (index = i)} onclick={() => activate(item)}>
+            <button type="button" class="cmdk-item {i === index ? 'sel' : ''}" onmouseenter={() => (index = i)} onclick={() => activate(item)}>
               <span class="cmdk-item-main">
                 <span class="cmdk-item-title">{item.title}</span>
                 <span class="cmdk-item-sub">{item.subtitle}</span>
@@ -188,9 +188,7 @@
             {/if}
             <button
               type="button"
-              class="cmdk-item"
-              class:sel={i === index}
-              class:all={item.kind === "all"}
+              class="cmdk-item {i === index ? 'sel' : ''} {item.kind === 'all' ? 'all' : ''}"
               onmouseenter={() => (index = i)}
               onclick={() => activate(item)}
             >
@@ -247,7 +245,7 @@
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
-  .cmdk-icon {
+  :global(.cmdk-icon) {
     color: var(--primary);
     flex-shrink: 0;
   }
@@ -328,6 +326,7 @@
     line-height: 1.6;
     display: -webkit-box;
     -webkit-line-clamp: 1;
+    line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }

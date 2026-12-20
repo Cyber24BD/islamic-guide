@@ -122,7 +122,8 @@
   }
   .set-row + .set-row {
     border-top: 1px solid var(--border);
-    border-top-inline-start-radius: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
   }
   .set-main {
     display: flex;
@@ -141,7 +142,7 @@
     color: var(--text-muted);
     line-height: 1.6;
   }
-  .set-arrow {
+  :global(.set-arrow) {
     color: var(--text-muted);
     flex-shrink: 0;
   }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { ArrowUpRight, SearchX, TriangleAlert } from "lucide-svelte";
   import { getLastRead, listTranslations, searchQuran } from "../../../lib/api/quran";
   import { errorText } from "../../../lib/api/errors";
@@ -17,7 +17,7 @@
 
   let { params = {} }: { params?: RouteParams } = $props();
 
-  let query = $state(typeof params.q === "string" ? params.q : "");
+  let query = $state(untrack(() => (typeof params.q === "string" ? params.q : "")));
   let hits = $state<SearchHit[]>([]);
   let total = $state(0);
   let loading = $state(false);

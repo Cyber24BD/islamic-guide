@@ -17,8 +17,7 @@
 
 <button
   type="button"
-  class="switch"
-  class:on={checked}
+  class="switch {checked ? 'on' : ''}"
   role="switch"
   aria-checked={checked}
   aria-label={label}

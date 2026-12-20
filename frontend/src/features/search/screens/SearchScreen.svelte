@@ -1,31 +1,19 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { ArrowUpRight, BookOpenText, NotebookPen, ScrollText, SearchX } from "lucide-svelte";
+  import { onMount, untrack } from "svelte";
+  import { BookOpenText, NotebookPen, ScrollText, SearchX } from "lucide-svelte";
   import { searchGlobal } from "../../../lib/api/home";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
   import { toBn } from "../../../lib/i18n/format";
   import { app } from "../../../lib/stores/app.svelte";
   import SearchInput from "../../../lib/ui/forms/SearchInput.svelte";
+  import SearchGroup from "../components/SearchGroup.svelte";
+  import type { Group, Hit } from "../components/SearchGroup.svelte";
   import EmptyState from "../../../lib/ui/layout/EmptyState.svelte";
   import Skeleton from "../../../lib/ui/layout/Skeleton.svelte";
   import PageHeader from "../../../lib/ui/layout/PageHeader.svelte";
   import type { RouteParams } from "../../../lib/routing/types";
 
-  interface Hit {
-    kind: string;
-    title: string;
-    snippet: string;
-    ref: string;
-    route: string;
-    params?: Record<string, unknown> | null;
-  }
-  interface Group {
-    kind: string;
-    label: string;
-    hits: Hit[];
-    total: number;
-  }
   interface Result {
     query: string;
     limit: number;
@@ -36,7 +24,7 @@
 
   let { params = {} }: { params?: RouteParams } = $props();
 
-  let query = $state(typeof params.q === "string" ? params.q : "");
+  let query = $state(untrack(() => (typeof params.q === "string" ? params.q : "")));
   let result = $state<Result | null>(null);
   let loading = $state(false);
   let error = $state("");
@@ -101,12 +89,6 @@
     app.navigate(hit.route, p);
   }
 
-  function iconFor(kind: string) {
-    if (kind === "journal") return NotebookPen;
-    if (kind === "hadith") return ScrollText;
-    return BookOpenText;
-  }
-
   const showHint = $derived(query.trim().length < 2);
 </script>
 
@@ -146,26 +128,7 @@
       {/if}
       <div class="stack-lg">
         {#each result.groups as group (group.kind)}
-          {@const Icon = iconFor(group.kind)}
-          <section>
-            <h2 class="group-head">
-              <Icon size={17} strokeWidth={1.75} />
-              <span>{t(GROUP_KEYS[group.kind] ?? "")}</span>
-              <span class="badge">{toBn(group.total)}</span>
-            </h2>
-            <div class="row-list">
-              {#each group.hits as hit, i (`${group.kind}-${i}-${hit.ref}`)}
-                <button type="button" class="list-row result-row" onclick={() => open(hit)}>
-                  <span class="result-main">
-                    <span class="result-title">{hit.title}</span>
-                    {#if hit.snippet}<span class="result-snippet clamp-2">{hit.snippet}</span>{/if}
-                    {#if hit.ref}<span class="result-ref">{hit.ref}</span>{/if}
-                  </span>
-                  <ArrowUpRight size={17} strokeWidth={1.75} class="result-arrow" />
-                </button>
-              {/each}
-            </div>
-          </section>
+          <SearchGroup {group} labelKey={GROUP_KEYS[group.kind] ?? ""} onopen={open} />
         {/each}
       </div>
     {/if}
@@ -195,48 +158,5 @@
     background: var(--accent-soft);
     color: var(--accent-foreground);
     font-size: var(--type-caption);
-  }
-  .group-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 10px;
-    font-size: var(--type-h3);
-    font-weight: 600;
-    color: var(--text);
-  }
-  .group-head :global(svg) {
-    color: var(--primary);
-  }
-  .result-row {
-    align-items: flex-start;
-    padding: 13px 14px;
-  }
-  .result-main {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    flex: 1;
-    min-width: 0;
-  }
-  .result-title {
-    font-weight: 600;
-    font-size: var(--type-sm);
-    color: var(--text);
-  }
-  .result-snippet {
-    font-size: var(--type-caption);
-    color: var(--text-muted);
-    line-height: 1.75;
-  }
-  .result-ref {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--primary);
-  }
-  .result-arrow {
-    flex-shrink: 0;
-    color: var(--text-muted);
-    margin-top: 3px;
   }
 </style>

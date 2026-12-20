@@ -52,6 +52,7 @@ export default {
   increase: "বেশি",
   notifications: "বিজ্ঞপ্তি",
   noNotifications: "কোনো নতুন রিমাইন্ডার নেই",
+  clear: "মুছুন",
   clearAll: "সব মুছুন",
   loadingPack: "লোড হচ্ছে…",
   menu: "মেনু",

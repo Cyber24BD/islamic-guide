@@ -153,7 +153,7 @@
     {#if chat.approvals.length > 0}
       <div class="approval-stack">
         {#each chat.approvals as a (a.id)}
-          <article class="approval-card" role="alertdialog" aria-label={t("ai.approvalTitle")}>
+          <div class="approval-card" role="alertdialog" aria-label={t("ai.approvalTitle")}>
             <div class="row" style="gap:8px;align-items:flex-start">
               <span class="approval-icon {a.kind === 'delete' ? 'danger' : ''}">
                 <ShieldAlert size={17} strokeWidth={1.75} />
@@ -170,7 +170,7 @@
               <Button variant="secondary" size="sm" onclick={() => void reject(a.id)}>{t("ai.reject")}</Button>
               <Button variant={a.kind === "delete" ? "danger" : "primary"} size="sm" onclick={() => void approve(a.id)}>{t("ai.approve")}</Button>
             </div>
-          </article>
+          </div>
         {/each}
       </div>
     {/if}

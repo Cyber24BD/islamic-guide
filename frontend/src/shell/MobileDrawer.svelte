@@ -31,7 +31,7 @@
 
 {#if app.drawerOpen}
   <div class="mobile-drawer-backdrop animate-fade" role="presentation" onclick={() => app.openDrawer(false)}></div>
-  <aside class="mobile-drawer" role="dialog" aria-modal="true" aria-label={t("common.menu")}>
+  <div class="mobile-drawer" role="dialog" aria-modal="true" aria-label={t("common.menu")}>
     <div class="drawer-head">
       <div class="row grow">
         <AppIconMark size={34} />
@@ -66,7 +66,7 @@
     <div class="drawer-foot">
       {t("common.appName")} · {t("common.version")} {app.status?.version ?? "0.1.0"}
     </div>
-  </aside>
+  </div>
 {/if}
 
 <style>

@@ -1,6 +1,7 @@
 // API client: calls Wails-bound Go services by fully-qualified method name when
 // running inside the desktop/mobile shell, and falls back to the in-browser mock
 // backend for isolated UI testing at http://127.0.0.1:9247.
+import { t } from "../i18n";
 
 export interface Status {
   version: string;
@@ -54,7 +55,7 @@ function normalizeError(e: unknown): Error {
   if (e instanceof Error) return e;
   if (typeof e === "string") return new Error(e);
   if (e && typeof e === "object" && "message" in e) return new Error(String((e as { message?: unknown }).message));
-  return new Error("অজানা ত্রুটি");
+  return new Error(t("errors.generic"));
 }
 
 /** Calls a bound service method, e.g. call("AppService.GetStatus", []). */

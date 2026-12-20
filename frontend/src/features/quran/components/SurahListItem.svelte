@@ -59,7 +59,7 @@
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .surah-arrow {
+  :global(.surah-arrow) {
     color: var(--text-muted);
     flex-shrink: 0;
   }

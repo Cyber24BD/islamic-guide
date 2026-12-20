@@ -86,7 +86,7 @@
     flex-direction: column;
     gap: 14px;
     overflow-y: auto;
-    padding: 4px 0;
+    padding: 4px 0 12px;
   }
   .side-group {
     display: flex;

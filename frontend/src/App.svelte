@@ -7,6 +7,8 @@
   import { assistant } from "./lib/stores/assistant.svelte";
   import { runTopBackHandler } from "./lib/platform/back.svelte";
   import { onEvent, type ChangedPayload, type ReminderPayload, type ServerStatusPayload } from "./lib/api/events";
+  import { inWails } from "./lib/api/client";
+  import type { RouteParams } from "./lib/routing/types";
   import { routes } from "./features/registry";
   import { t } from "./lib/i18n";
   import { errorText } from "./lib/api/errors";
@@ -67,9 +69,29 @@
     }
   }
 
+  /** Web preview only: `#/route.name?key=value` deep links for isolated browser QA. */
+  function applyHash(): boolean {
+    const raw = window.location.hash.replace(/^#\/?/, "");
+    if (!raw) return false;
+    const [name, qs] = raw.split("?");
+    if (!name) return false;
+    const params: RouteParams = {};
+    for (const [k, v] of new URLSearchParams(qs ?? "")) params[k] = v;
+    app.replace(decodeURIComponent(name), params);
+    return true;
+  }
+
   onMount(() => {
     viewport.init();
+    if (!inWails()) {
+      applyHash();
+    }
     void app.boot();
+
+    const onHash = () => {
+      if (!inWails() && !applyHash()) app.replace("home");
+    };
+    window.addEventListener("hashchange", onHash);
 
     const offs = [
       onEvent<ChangedPayload>("islamic-guide:changed", (p) => {
@@ -98,6 +120,7 @@
     return () => {
       for (const off of offs) off();
       window.removeEventListener("islamic-guide:back", onPlatformBack);
+      window.removeEventListener("hashchange", onHash);
     };
   });
 </script>

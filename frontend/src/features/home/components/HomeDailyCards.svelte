@@ -61,7 +61,7 @@
     font-weight: 600;
     color: var(--primary);
   }
-  .daily-ar {
+  :global(.daily-ar) {
     color: var(--text);
   }
   .daily-bn {

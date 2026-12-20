@@ -18,7 +18,7 @@
   <div class="quick-grid">
     {#each actions as a (a.key)}
       <button type="button" class="quick-tile card card-hover" onclick={() => app.navigate(a.route)}>
-        <span class="icon-box" class:accent={a.key === "qibla"}>
+        <span class="icon-box {a.key === 'qibla' ? 'accent' : ''}">
           {#if a.kind === "glyph"}
             <GlyphTasbih size={20} />
           {:else if a.kind === "qibla"}

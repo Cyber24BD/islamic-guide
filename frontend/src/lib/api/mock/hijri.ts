@@ -158,7 +158,7 @@ export function banglaParts(date: string): BanglaParts {
   const year = startYear - 593;
   return {
     year, month: month + 1, day, monthBn, weekdayBn: weekdayBn(date),
-    formatted: `${day} ${monthBn}, ${year} বঙ্গাব্দ`,
+    formatted: `${toBn(day)} ${monthBn}, ${toBn(year)} বঙ্গাব্দ`,
   };
 }
 

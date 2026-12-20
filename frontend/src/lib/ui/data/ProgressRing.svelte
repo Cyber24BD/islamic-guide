@@ -20,7 +20,7 @@
   );
 </script>
 
-<div class="ring" style="width:{size}px;height:{size}px">
+<div class="pr-ring" style="width:{size}px;height:{size}px">
   <svg width={size} height={size} viewBox="0 0 {size} {size}" aria-hidden="true">
     <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="var(--surface-muted)" stroke-width={stroke} />
     <circle
@@ -37,30 +37,33 @@
       style="transition: stroke-dashoffset var(--transition-med)"
     />
   </svg>
-  <div class="ring-center">
+  <div class="pr-ring-center">
     {@render children?.()}
   </div>
 </div>
 
 <style>
-  .ring {
+  .pr-ring {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  .ring svg {
+  .pr-ring svg {
     position: absolute;
     inset: 0;
   }
-  .ring-center {
+  .pr-ring-center {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.25;
+    width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
   }
 </style>

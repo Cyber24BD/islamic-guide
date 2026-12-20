@@ -208,7 +208,7 @@
     font-weight: 700;
     line-height: 1.6;
   }
-  .j-arrow {
+  :global(.j-arrow) {
     color: var(--text-muted);
     flex-shrink: 0;
   }

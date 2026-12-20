@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Search, X } from "lucide-svelte";
+  import { t } from "../../i18n";
 
   interface Props {
     value?: string;
@@ -14,6 +15,12 @@
   function onKey(e: KeyboardEvent) {
     if (e.key === "Enter") onsubmit?.(value.trim());
   }
+
+  function focusOnMount(enabled: boolean) {
+    return (node: HTMLInputElement) => {
+      if (enabled) queueMicrotask(() => node.focus());
+    };
+  }
 </script>
 
 <div class="search-box">
@@ -24,13 +31,13 @@
     bind:value
     {placeholder}
     aria-label={ariaLabel || placeholder}
-    {autofocus}
+    {@attach focusOnMount(autofocus)}
     onkeydown={onKey}
     autocomplete="off"
     spellcheck="false"
   />
   {#if value}
-    <button type="button" class="search-clear" aria-label="clear" onclick={() => (value = "")}>
+    <button type="button" class="search-clear" aria-label={t("common.clear")} onclick={() => (value = "")}>
       <X size={16} strokeWidth={2} />
     </button>
   {/if}

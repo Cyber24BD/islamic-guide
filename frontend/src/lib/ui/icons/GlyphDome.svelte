@@ -1,7 +1,6 @@
 <script lang="ts">
   import AppGlyph from "./AppGlyph.svelte";
-  let { size = 20, strokeWidth = 1.75 }: { size?: number; strokeWidth?: number } = $props();
-  void strokeWidth;
+  let { size = 20 }: { size?: number } = $props();
 </script>
 
 <AppGlyph name="dome" {size} class="glyph-icon" />
