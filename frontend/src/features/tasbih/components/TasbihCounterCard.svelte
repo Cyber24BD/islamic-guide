@@ -166,7 +166,7 @@
     font-weight: 600;
   }
   .tap-remain {
-    font-size: 11px;
+    font-size: var(--type-caption);
     color: var(--primary);
     font-weight: 600;
   }

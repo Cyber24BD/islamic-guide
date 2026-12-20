@@ -210,8 +210,11 @@
         />
       {:else}
         <section class="card start-empty">
-          <span class="icon-box"><GlyphTasbih size={22} /></span>
-          <p class="hint" style="margin:0">{t("tasbih.noActive")}</p>
+          <span class="start-art" aria-hidden="true"><GlyphTasbih size={42} /></span>
+          <div class="start-copy">
+            <strong class="start-title">{t("tasbih.newSession")}</strong>
+            <p class="hint" style="margin:2px 0 0">{t("tasbih.noActive")}</p>
+          </div>
         </section>
       {/if}
 
@@ -305,7 +308,29 @@
   .start-empty {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
+    padding: 18px 20px;
+  }
+  .start-art {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--surface) 0 55%, var(--primary-soft) 56% 100%);
+    color: var(--primary);
+  }
+  .start-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .start-title {
+    font-size: var(--type-h3);
+    font-weight: 700;
+    color: var(--text);
   }
   .custom-form {
     display: flex;
