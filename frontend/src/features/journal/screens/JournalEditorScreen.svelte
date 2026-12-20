@@ -1,9 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import {
-    ArrowLeft, Bold, Code, Eye, Heading2, Italic, List, ListChecks, ListOrdered, Minus, NotebookPen, Pencil,
-    Quote, Save, Trash2, TriangleAlert,
-  } from "lucide-svelte";
+  import { ArrowLeft, Eye, NotebookPen, Pencil, Save, Trash2, TriangleAlert } from "lucide-svelte";
   import {
     createJournalEntry, deleteJournalEntry, getJournalEntry, updateJournalEntry,
   } from "../../../lib/api/journal";
@@ -21,6 +18,7 @@
   import ConfirmDialog from "../../../lib/ui/overlay/ConfirmDialog.svelte";
   import type { RouteParams } from "../../../lib/routing/types";
   import type { JournalEntry } from "../types";
+  import { MARKDOWN_TOOLS, applyMarkdownTool, type EditResult, type MarkdownToolKind } from "../markdownEdit";
 
   let { params = {} }: { params?: RouteParams } = $props();
   const entryId = $derived(Number(params.id) || 0);
@@ -42,12 +40,10 @@
   const isNew = $derived(!entryId);
   const wordCount = $derived(body.trim() ? body.trim().split(/\s+/).length : 0);
 
-  interface EditResult { text: string; start: number; end: number }
-
-  function applyEdit(fn: (value: string, start: number, end: number) => EditResult): void {
+  function runTool(kind: MarkdownToolKind): void {
     const start = bodyEl?.selectionStart ?? body.length;
     const end = bodyEl?.selectionEnd ?? body.length;
-    const res = fn(body, start, end);
+    const res: EditResult = applyMarkdownTool(kind, body, start, end, (key) => t(key));
     body = res.text;
     dirty = true;
     void tick().then(() => {
@@ -57,61 +53,15 @@
     });
   }
 
-  function wrap(before: string, after: string, placeholder: string): void {
-    applyEdit((v, s, e) => {
-      const sel = v.slice(s, e) || placeholder;
-      return {
-        text: v.slice(0, s) + before + sel + after + v.slice(e),
-        start: s + before.length,
-        end: s + before.length + sel.length,
-      };
-    });
-  }
-
-  function prefixLines(prefix: string, placeholder: string): void {
-    applyEdit((v, s, e) => {
-      const lineStart = v.lastIndexOf("\n", s - 1) + 1;
-      let lineEnd = v.indexOf("\n", e);
-      if (lineEnd < 0) lineEnd = v.length;
-      const block = v.slice(lineStart, lineEnd) || placeholder;
-      const out = block.split("\n").map((ln) => prefix + (ln || "")).join("\n");
-      return { text: v.slice(0, lineStart) + out + v.slice(lineEnd), start: lineStart + out.length, end: lineStart + out.length };
-    });
-  }
-
-  function insertBlock(snippet: string): void {
-    applyEdit((v, s, e) => {
-      const before = v.slice(0, s);
-      const pad = before && !before.endsWith("\n") ? "\n" : "";
-      const after = v.slice(e);
-      const tail = after && !after.startsWith("\n") ? "\n" : "";
-      const text = before + pad + snippet + tail + after;
-      const caret = before.length + pad.length + snippet.length;
-      return { text, start: caret, end: caret };
-    });
-  }
-
-  const TOOLS: { labelKey: string; icon: typeof Bold; run: () => void }[] = [
-    { labelKey: "journal.toolBold", icon: Bold, run: () => wrap("**", "**", t("journal.toolBoldText")) },
-    { labelKey: "journal.toolItalic", icon: Italic, run: () => wrap("*", "*", t("journal.toolItalicText")) },
-    { labelKey: "journal.toolHeading", icon: Heading2, run: () => prefixLines("## ", t("journal.toolHeadingText")) },
-    { labelKey: "journal.toolList", icon: List, run: () => prefixLines("- ", t("journal.toolListText")) },
-    { labelKey: "journal.toolOrdered", icon: ListOrdered, run: () => prefixLines("1. ", t("journal.toolListText")) },
-    { labelKey: "journal.toolCheck", icon: ListChecks, run: () => prefixLines("- [ ] ", t("journal.toolListText")) },
-    { labelKey: "journal.toolQuote", icon: Quote, run: () => prefixLines("> ", t("journal.toolQuoteText")) },
-    { labelKey: "journal.toolCode", icon: Code, run: () => insertBlock("```\n" + t("journal.toolCodeText") + "\n```") },
-    { labelKey: "journal.toolDivider", icon: Minus, run: () => insertBlock("\n---\n") },
-  ];
-
   function onBodyKeydown(ev: KeyboardEvent): void {
     if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
     const k = ev.key.toLowerCase();
     if (k === "b") {
       ev.preventDefault();
-      wrap("**", "**", t("journal.toolBoldText"));
+      runTool("bold");
     } else if (k === "i") {
       ev.preventDefault();
-      wrap("*", "*", t("journal.toolItalicText"));
+      runTool("italic");
     }
   }
 
@@ -266,8 +216,8 @@
             </div>
             <div class="editor-shell">
               <div class="md-toolbar" role="toolbar" aria-label={t("journal.formatting")}>
-                {#each TOOLS as tool (tool.labelKey)}
-                  <button type="button" class="md-tool" title={t(tool.labelKey)} aria-label={t(tool.labelKey)} onclick={tool.run}>
+                {#each MARKDOWN_TOOLS as tool (tool.kind)}
+                  <button type="button" class="md-tool" title={t(tool.labelKey)} aria-label={t(tool.labelKey)} onclick={() => runTool(tool.kind)}>
                     <tool.icon size={17} strokeWidth={1.9} />
                   </button>
                 {/each}

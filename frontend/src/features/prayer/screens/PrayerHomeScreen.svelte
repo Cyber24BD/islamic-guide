@@ -1,8 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import {
-    CalendarDays, ChevronRight, Compass, HandHeart, ListChecks, MapPin, Moon, Navigation, Settings2,
-    Sunrise, Sunset, TriangleAlert,
+    CalendarDays, ChevronRight, Compass, HandHeart, ListChecks, MapPin, Navigation, Settings2, TriangleAlert,
   } from "lucide-svelte";
   import { getNextPrayer, getPrayerSettings, getQibla, getTimes } from "../../../lib/api/prayer";
   import { errorText } from "../../../lib/api/errors";
@@ -13,24 +12,9 @@
   import Button from "../../../lib/ui/forms/Button.svelte";
   import PageHeader from "../../../lib/ui/layout/PageHeader.svelte";
   import Skeleton from "../../../lib/ui/layout/Skeleton.svelte";
+  import PrayerWaqtCard from "../components/PrayerWaqtCard.svelte";
+  import { MAIN, type MainKey, type PrayerStatus } from "../waqt";
   import type { DayTimes, NextPrayer, PrayerSettings, Qibla } from "../types";
-
-  type MainKey = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
-  type OtherKey = "imsak" | "sunrise" | "sunset" | "midnight";
-
-  const MAIN: { key: MainKey; labelKey: string; rakatKey: string }[] = [
-    { key: "fajr", labelKey: "prayer.fajr", rakatKey: "prayer.rakatFajr" },
-    { key: "dhuhr", labelKey: "prayer.dhuhr", rakatKey: "prayer.rakatDhuhr" },
-    { key: "asr", labelKey: "prayer.asr", rakatKey: "prayer.rakatAsr" },
-    { key: "maghrib", labelKey: "prayer.maghrib", rakatKey: "prayer.rakatMaghrib" },
-    { key: "isha", labelKey: "prayer.isha", rakatKey: "prayer.rakatIsha" },
-  ];
-  const OTHER: { key: OtherKey; labelKey: string; icon: typeof Moon }[] = [
-    { key: "imsak", labelKey: "prayer.imsak", icon: Moon },
-    { key: "sunrise", labelKey: "prayer.sunrise", icon: Sunrise },
-    { key: "sunset", labelKey: "prayer.sunset", icon: Sunset },
-    { key: "midnight", labelKey: "prayer.midnight", icon: Moon },
-  ];
 
   let times = $state<DayTimes | null>(null);
   let next = $state<NextPrayer | null>(null);
@@ -74,7 +58,7 @@
 
   onMount(() => { void load(); });
 
-  function prayerStatus(key: MainKey): "next" | "done" | "upcoming" {
+  function prayerStatus(key: MainKey): PrayerStatus {
     if (!next) return "upcoming";
     if (next.prayer === key) return next.tomorrow ? "done" : "next";
     if (next.tomorrow) return "done";
@@ -83,14 +67,8 @@
     return idx < ni ? "done" : "upcoming";
   }
 
-  function statusLabel(st: "next" | "done" | "upcoming"): string {
-    if (st === "next") return t("prayer.statusNext");
-    if (st === "done") return t("prayer.statusDone");
-    return t("prayer.statusUpcoming");
-  }
-
   const statuses = $derived.by(() => {
-    const map = {} as Record<MainKey, "next" | "done" | "upcoming">;
+    const map = {} as Record<MainKey, PrayerStatus>;
     for (const row of MAIN) map[row.key] = prayerStatus(row.key);
     return map;
   });
@@ -173,32 +151,7 @@
           <p class="hint next-date">{formatLongDateBn(times.date)}</p>
         </section>
 
-        <section class="card today-card">
-          <div class="row-between card-head">
-            <h2 class="section-title" style="margin:0">{t("prayer.todayPrayers")}</h2>
-            {#if settings}<span class="chip">{settings.methodNameBn}</span>{/if}
-          </div>
-          <div class="waqt-grid">
-            {#each MAIN as row (row.key)}
-              <div class="waqt-item {statuses[row.key]}">
-                <div class="waqt-top">
-                  <span class="waqt-name">{t(row.labelKey)}</span>
-                  <span class="waqt-badge">{statusLabel(statuses[row.key])}</span>
-                </div>
-                <div class="waqt-time tabular">{formatClock(String(times[row.key] ?? ""))}</div>
-                <div class="waqt-rakat">{t(row.rakatKey)}</div>
-              </div>
-            {/each}
-          </div>
-          <div class="sub-times">
-            {#each OTHER as o (o.key)}
-              <div class="sub-time">
-                <span class="sub-label"><o.icon size={14} strokeWidth={1.75} />{t(o.labelKey)}</span>
-                <span class="tabular">{formatClock(String(times[o.key] ?? ""))}</span>
-              </div>
-            {/each}
-          </div>
-        </section>
+        <PrayerWaqtCard {times} {statuses} methodNameBn={settings?.methodNameBn} />
       </div>
 
       <div class="glance-grid">
@@ -211,7 +164,7 @@
             <strong class="glance-value tabular">{qibla ? `${toBn(Math.round(qibla.bearing))}°` : "—"}</strong>
             <span class="hint">{qibla ? `${toBn(qibla.distanceKm)} ${t("prayer.km")} · ${qibla.locationName}` : t("prayer.qiblaCardHint")}</span>
           </span>
-          <ChevronRight size={18} strokeWidth={1.75} class="glance-arrow" />
+          <span class="glance-arrow"><ChevronRight size={18} strokeWidth={1.75} /></span>
         </button>
 
         <div class="card glance-card">
@@ -322,95 +275,6 @@
     margin: 0;
     padding-top: 10px;
     border-top: 1px solid var(--border);
-  }
-  .today-card {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .card-head {
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .waqt-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 8px;
-  }
-  .waqt-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 11px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background: var(--surface-muted);
-    min-width: 0;
-  }
-  .waqt-item.next {
-    border-color: var(--primary);
-    background: var(--primary-soft);
-  }
-  .waqt-item.done {
-    opacity: 0.78;
-  }
-  .waqt-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .waqt-name {
-    font-size: var(--type-sm);
-    font-weight: 700;
-    color: var(--text);
-  }
-  .waqt-item.next .waqt-name,
-  .waqt-item.next .waqt-time {
-    color: var(--primary);
-  }
-  .waqt-badge {
-    font-size: var(--type-caption);
-    color: var(--text-muted);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .waqt-item.next .waqt-badge {
-    color: var(--primary);
-  }
-  .waqt-time {
-    font-size: var(--type-body);
-    font-weight: 700;
-    color: var(--text);
-  }
-  .waqt-rakat {
-    font-size: var(--type-caption);
-    color: var(--text-muted);
-    line-height: 1.6;
-  }
-  .sub-times {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 6px 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-  }
-  .sub-time {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: var(--type-sm);
-    color: var(--text);
-  }
-  .sub-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--text-muted);
-    font-size: var(--type-caption);
-    font-weight: 500;
   }
   .glance-grid {
     display: grid;
