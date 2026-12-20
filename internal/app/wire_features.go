@@ -13,6 +13,7 @@ import (
 	"islamic-guide/internal/features/quran"
 	"islamic-guide/internal/features/search"
 	"islamic-guide/internal/features/tasbih"
+	"islamic-guide/internal/features/widgets"
 	"islamic-guide/internal/features/worship"
 )
 
@@ -105,6 +106,21 @@ func (rt *Runtime) wireFeatures(ctx context.Context) error {
 	)
 	rt.Search = sm.Service()
 	if err := rt.Modules.Register(sm); err != nil {
+		return err
+	}
+	wgm := widgets.NewModule(rt.Store, rt.Bus, widgets.Deps{
+		Dir:      rt.Paths.Widgets,
+		Refresh:  rt.Platform.Widgets.RequestRefresh,
+		Quran:    quranPort{svc: rt.Quran},
+		Prayer:   prayerPort{svc: rt.Prayer, now: rt.Now},
+		Daily:    dailyPort{svc: rt.Daily},
+		Calendar: calendarPort{svc: rt.Calendar},
+		Worship:  worshipPort{svc: rt.Worship},
+		Tasbih:   tasbihPort{svc: rt.Tasbih},
+	})
+	wgm.SetScheduler(rt.Scheduler)
+	rt.Widgets = wgm.Service()
+	if err := rt.Modules.Register(wgm); err != nil {
 		return err
 	}
 	return nil

@@ -24,6 +24,7 @@ import (
 	"islamic-guide/internal/features/quran"
 	"islamic-guide/internal/features/search"
 	"islamic-guide/internal/features/tasbih"
+	"islamic-guide/internal/features/widgets"
 	"islamic-guide/internal/features/worship"
 	"islamic-guide/internal/kernel/events"
 	"islamic-guide/internal/kernel/module"
@@ -68,6 +69,7 @@ type Runtime struct {
 	Calendar *calendar.Service
 	Home     *home.Service
 	Search   *search.Service
+	Widgets  *widgets.Service
 	AI       *ai.Service
 	MCP      *mcp.Service
 	Backup   *backup.Service
@@ -87,6 +89,7 @@ type Platform struct {
 	Lifecycle platform.Lifecycle
 	Compass   platform.Compass
 	Haptics   platform.Haptics
+	Widgets   platform.Widgets
 }
 
 // Start opens the data directory and database, applies migrations and boots the runtime.
@@ -116,6 +119,7 @@ func Start(cfg Config) (*Runtime, error) {
 			Lifecycle: platform.NewLifecycle(),
 			Compass:   platform.NewCompass(),
 			Haptics:   platform.NewHaptics(),
+			Widgets:   platform.NewWidgets(),
 		},
 		startedAt: time.Now(),
 	}

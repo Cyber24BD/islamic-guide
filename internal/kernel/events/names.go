@@ -11,6 +11,7 @@ const (
 	ReminderFired   = "reminder:fired"
 	BackupProgress  = "backup:progress"
 	ContentProgress = "content:progress"
+	WidgetsUpdated  = "widgets:updated"
 	WidgetsSnapshot = "widgets:snapshot"
 	ServerStatus    = "server:status"
 	Back            = "islamic-guide:back"

@@ -25,8 +25,8 @@ func NewLifecycle() Lifecycle { return desktopLifecycle{} }
 
 type noCompass struct{}
 
-func (noCompass) Available() bool                           { return false }
-func (noCompass) Subscribe(func(float64)) (cancel func())   { return func() {} }
+func (noCompass) Available() bool                         { return false }
+func (noCompass) Subscribe(func(float64)) (cancel func()) { return func() {} }
 
 // NewCompass returns a compass without hardware (UI shows the manual bearing graphic).
 func NewCompass() Compass { return noCompass{} }
@@ -38,3 +38,10 @@ func (noHaptics) Success() {}
 
 // NewHaptics returns the desktop no-op haptics implementation.
 func NewHaptics() Haptics { return noHaptics{} }
+
+type noWidgets struct{}
+
+func (noWidgets) RequestRefresh(string) {}
+
+// NewWidgets returns the desktop widget hook (snapshots are read from disk).
+func NewWidgets() Widgets { return noWidgets{} }

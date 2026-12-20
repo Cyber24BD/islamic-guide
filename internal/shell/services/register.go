@@ -27,6 +27,7 @@ func All(rt *app.Runtime) []application.Service {
 		application.NewService(NewCalendarService(rt)),
 		application.NewService(NewHomeService(rt)),
 		application.NewService(NewSearchService(rt)),
+		application.NewService(NewWidgetsService(rt)),
 		application.NewService(NewAIService(rt)),
 		application.NewService(NewMCPService(rt)),
 		application.NewService(NewBackupService(rt)),

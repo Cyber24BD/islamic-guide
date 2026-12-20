@@ -42,13 +42,15 @@ dispatch.
 
 ### Release packaging (local, 2026-12-20)
 
-- `androidtool compile -arch arm64 -production=true` → `jniLibs/arm64-v8a/libwails.so` (27,944,704 bytes);
-  `compile -arch amd64 -production=true -clean=false` → `jniLibs/x86_64/libwails.so` (29,090,096 bytes).
+- `androidtool compile -arch arm64 -production=true` → `jniLibs/arm64-v8a/libwails.so` (28,645,824 bytes);
+  `compile -arch amd64 -production=true -clean=false` → `jniLibs/x86_64/libwails.so` (29,810,704 bytes).
   Production tags: `production,android,sqlite_fts5` with `-trimpath -ldflags=-w -s`; release logger discards logs.
-- `androidtool assemble -variant release -type apk` → `bin/islamic-guide.apk` (62,373,238 bytes,
-  SHA-256 `184d2e8c9b2013fa93db528666902f40df6230ad3bf6723fcb9a0ed6ef3c46bc`).
-- `androidtool assemble -variant release -type aab` → `bin/islamic-guide.aab` (40,299,569 bytes,
-  SHA-256 `a39c09f6ec86d5ee54ed74fcb5615bfe1ab631b4167710a46e955218891c365a`).
+- Rebuilt 2026-12-20 16:13 with `time/tzdata` embedded (`internal/app/tzdata.go`) so `time.LoadLocation` works on
+  Android builds whose system tzdata is not readable through Go's Android paths (fixes prayer screen generic error).
+- `androidtool assemble -variant release -type apk` → `bin/islamic-guide.apk` (63,798,358 bytes,
+  SHA-256 `51c8720577b1e96fef7282e2d52e18cfb620714161e4b6b7a6769743f76de752`).
+- `androidtool assemble -variant release -type aab` → `bin/islamic-guide.aab` (40,670,889 bytes,
+  SHA-256 `eab70dd7c3527f98c8d99d9208484dc67ffb1baf4f572f15dc6c9c5967381778`).
 - Both archives contain `arm64-v8a` + `x86_64` `libwails.so` (APK paths `lib/…`, AAB paths `base/lib/…`).
 - `aapt2 dump badging`: `package: name='com.islamicguide.app' versionCode='1' versionName='0.1.0'`,
   `targetSdkVersion:'35'`, `application-label:'ইসলামিক সহায়িকা'`,

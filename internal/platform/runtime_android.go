@@ -12,6 +12,9 @@ var (
 	AndroidCompassSub   func(fn func(heading float64)) (cancel func())
 	AndroidHapticTick   func()
 	AndroidHapticOk     func()
+	// AndroidWidgetsRefresh is installed by the Android host to nudge native
+	// AppWidgetProviders after a snapshot rebuild.
+	AndroidWidgetsRefresh func(kind string)
 )
 
 type androidNotifier struct{}
@@ -74,3 +77,14 @@ func (androidHaptics) Success() {
 
 // NewHaptics returns the Android haptics bridge.
 func NewHaptics() Haptics { return androidHaptics{} }
+
+type androidWidgets struct{}
+
+func (androidWidgets) RequestRefresh(kind string) {
+	if AndroidWidgetsRefresh != nil {
+		AndroidWidgetsRefresh(kind)
+	}
+}
+
+// NewWidgets returns the Android home-screen widget refresh bridge.
+func NewWidgets() Widgets { return androidWidgets{} }

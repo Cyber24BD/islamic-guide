@@ -38,6 +38,12 @@ type Haptics interface {
 	Success()
 }
 
+// Widgets asks the host to refresh native home-screen widgets for a kind.
+// Desktop is a no-op because desktop widget windows read snapshots directly.
+type Widgets interface {
+	RequestRefresh(kind string)
+}
+
 // SecureStore is the OS keychain abstraction. Implementations may return
 // ErrUnavailable, in which case kernel/secrets falls back to a 0600 file.
 type SecureStore interface {

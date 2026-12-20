@@ -12,6 +12,7 @@ import (
 	"islamic-guide/internal/features/journal"
 	"islamic-guide/internal/features/prayer"
 	"islamic-guide/internal/features/quran"
+	"islamic-guide/internal/features/tasbih"
 	"islamic-guide/internal/features/worship"
 	"islamic-guide/internal/kernel/ports"
 	"islamic-guide/internal/kernel/textnorm"
@@ -82,18 +83,36 @@ type prayerPort struct {
 	now func() time.Time
 }
 
+func prayerPortTimes(dt prayer.DayTimes) map[string]string {
+	return map[string]string{
+		"imsak": dt.Imsak, "fajr": dt.Fajr, "sunrise": dt.Sunrise, "dhuhr": dt.Dhuhr,
+		"asr": dt.Asr, "sunset": dt.Sunset, "maghrib": dt.Maghrib, "isha": dt.Isha,
+		"midnight": dt.Midnight, "firstThird": dt.FirstThird, "lastThird": dt.LastThird,
+	}
+}
+
+func (p prayerPort) Day(date string) (ports.PrayerTimes, error) {
+	dt, err := p.svc.GetTimes(date)
+	if err != nil {
+		return ports.PrayerTimes{}, err
+	}
+	out := ports.PrayerTimes{Date: dt.Date, Times: prayerPortTimes(dt)}
+	if x, err := p.svc.GetSettings(); err == nil {
+		out.Timezone = x.Timezone
+		out.CityBn = x.NameBn
+	}
+	return out, nil
+}
+
 func (p prayerPort) Today() (ports.PrayerTimes, error) {
 	dt, err := p.svc.GetTimes("")
 	if err != nil {
 		return ports.PrayerTimes{}, err
 	}
-	out := ports.PrayerTimes{
-		Date: dt.Date,
-		Times: map[string]string{
-			"imsak": dt.Imsak, "fajr": dt.Fajr, "sunrise": dt.Sunrise, "dhuhr": dt.Dhuhr,
-			"asr": dt.Asr, "sunset": dt.Sunset, "maghrib": dt.Maghrib, "isha": dt.Isha,
-			"midnight": dt.Midnight, "firstThird": dt.FirstThird, "lastThird": dt.LastThird,
-		},
+	out := ports.PrayerTimes{Date: dt.Date, Times: prayerPortTimes(dt)}
+	if x, err := p.svc.GetSettings(); err == nil {
+		out.Timezone = x.Timezone
+		out.CityBn = x.NameBn
 	}
 	now := time.Now()
 	if p.now != nil {
@@ -105,6 +124,23 @@ func (p prayerPort) Today() (ports.PrayerTimes, error) {
 	if q, err := p.svc.GetQibla(); err == nil {
 		out.Qibla = q.Bearing
 		out.CityBn = q.LocationName
+	}
+	return out, nil
+}
+
+type tasbihPort struct{ svc *tasbih.Service }
+
+func (p tasbihPort) Overview() (ports.TasbihOverview, error) {
+	sm, err := p.svc.Summary()
+	if err != nil {
+		return ports.TasbihOverview{}, err
+	}
+	out := ports.TasbihOverview{TodayCount: sm.TodayCount, TotalCount: sm.TotalCount}
+	if sm.Active != nil {
+		out.Active = &ports.TasbihSession{
+			PresetID: sm.Active.PresetID, DhikrName: sm.Active.DhikrName,
+			Count: sm.Active.Count, Target: sm.Active.Target,
+		}
 	}
 	return out, nil
 }
