@@ -47,4 +47,7 @@ export default {
   installedEmpty: "এখনও কোনো প্যাক ইনস্টল করা নেই",
   totalUsed: "মোট ব্যবহৃত",
   ofDataDir: "ডাটা ফোল্ডারের মোট আকার",
+  installedOn: "ইনস্টল: {date}",
+  readyToUse: "ব্যবহারের জন্য প্রস্তুত",
+  records: "রেকর্ড",
 };

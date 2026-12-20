@@ -18,6 +18,7 @@
   import Skeleton from "../../../lib/ui/layout/Skeleton.svelte";
   import EmptyState from "../../../lib/ui/layout/EmptyState.svelte";
   import ConfirmDialog from "../../../lib/ui/overlay/ConfirmDialog.svelte";
+  import InstalledPackTile from "../components/InstalledPackTile.svelte";
   import PackCard from "../components/PackCard.svelte";
   import type { ContentPack, StorageStats } from "../types";
 
@@ -248,20 +249,26 @@
       </div>
 
       <section>
-        <h2 class="section-title">{t("content.installed")}</h2>
+        <div class="section-head">
+          <h2 class="section-title">{t("content.installed")}</h2>
+          <span class="chip">{t("content.installedCount", { count: toBn(installed.length) })}</span>
+        </div>
         {#if installed.length === 0}
           <div class="card"><EmptyState title={t("content.installedEmpty")} /></div>
         {:else}
-          <div class="stack">
+          <div class="pack-grid">
             {#each installed as pack (pack.id)}
-              <PackCard {pack} busy={busyId === pack.id || anyBusy} oninstall={(p) => void doInstall(p)} onremove={(p) => (pendingRemove = p)} />
+              <InstalledPackTile {pack} busy={busyId === pack.id || anyBusy} onremove={(p) => (pendingRemove = p)} />
             {/each}
           </div>
         {/if}
       </section>
 
       <section>
-        <h2 class="section-title">{t("content.available")}</h2>
+        <div class="section-head">
+          <h2 class="section-title">{t("content.available")}</h2>
+          <span class="chip">{t("content.availableCount", { count: toBn(available.length) })}</span>
+        </div>
         {#if available.length === 0}
           <div class="card">
             <div class="all-installed">
@@ -329,6 +336,23 @@
   .mono {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12.5px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-bottom: 10px;
+  }
+  .section-head .section-title {
+    margin: 0;
+  }
+  .pack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+    align-items: stretch;
   }
   .all-installed {
     display: flex;
