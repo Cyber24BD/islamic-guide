@@ -1,0 +1,96 @@
+/* Design tokens — the single source of raw colors, radii, shadows and spacing. */
+:root {
+  --bg: #f8f4ea;
+  --surface: #ffffff;
+  --surface-muted: #f1ebdd;
+  --border: #e4dccb;
+  --text: #1c2a24;
+  --text-muted: #5f6f67;
+  --primary: #0f5b45;
+  --primary-hover: #0b4a38;
+  --primary-soft: #e3f0ea;
+  --primary-foreground: #ffffff;
+  --accent: #b8892f;
+  --accent-soft: #f4e8cb;
+  --accent-foreground: #3a2c0e;
+  --success: #1d7a52;
+  --warning: #a96a12;
+  --danger: #b23f36;
+  --danger-soft: #f8e3df;
+  --info: #2c6a85;
+  --overlay: rgba(12, 20, 17, 0.45);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(12, 20, 17, 0.06);
+  --shadow-floating: 0 8px 24px rgba(12, 20, 17, 0.1);
+  --shadow-drawer: 0 0 32px rgba(12, 20, 17, 0.14);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --sidebar-w: 248px;
+  --topbar-h: 60px;
+  --bottomnav-h: 64px;
+  --ai-drawer-w: 400px;
+
+  --font-ui: "Baloo Da 2", "Noto Naskh Arabic", system-ui, sans-serif;
+  --font-arabic: "Noto Naskh Arabic", "Baloo Da 2", serif;
+
+  --type-display: 28px;
+  --type-h1: 22px;
+  --type-h2: 18px;
+  --type-h3: 16px;
+  --type-body: 15px;
+  --type-sm: 13.5px;
+  --type-caption: 12px;
+
+  --transition-fast: 140ms ease-out;
+  --transition-med: 220ms ease-out;
+
+  /* Fixed swatches for the appearance preview cards (not affected by theme). */
+  --preview-light-bg: #f8f4ea;
+  --preview-light-line: #d9cfba;
+  --preview-light-primary: #0f5b45;
+  --preview-dark-bg: #0c1411;
+  --preview-dark-line: #2c4037;
+  --preview-dark-primary: #46a883;
+}
+
+.dark {
+  --bg: #0c1411;
+  --surface: #121d18;
+  --surface-muted: #18271f;
+  --border: #25382f;
+  --text: #e9efea;
+  --text-muted: #9db0a6;
+  --primary: #46a883;
+  --primary-hover: #58b994;
+  --primary-soft: #16362b;
+  --primary-foreground: #06130e;
+  --accent: #d8b25c;
+  --accent-soft: #2f2817;
+  --accent-foreground: #f3e3be;
+  --success: #4cb185;
+  --warning: #dba548;
+  --danger: #e17364;
+  --danger-soft: #3a1f1c;
+  --info: #6fa9c3;
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-drawer: 0 0 32px rgba(0, 0, 0, 0.5);
+}

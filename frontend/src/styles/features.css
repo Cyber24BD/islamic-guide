@@ -1,0 +1,207 @@
+/* Feature-level shared layout helpers (kept small; tokens only). */
+@layer components {
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .grid-auto {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stack-sm {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stack-lg {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .row-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .page-header-title {
+    font-size: var(--type-h1);
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0;
+  }
+  .page-header-sub {
+    color: var(--text-muted);
+    font-size: var(--type-sm);
+    margin-top: 2px;
+  }
+  .segmented {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    background: var(--surface-muted);
+    border-radius: var(--radius-md);
+  }
+  .segmented > button {
+    border: 0;
+    background: transparent;
+    padding: 6px 12px;
+    min-height: 34px;
+    border-radius: var(--radius-sm);
+    font-size: var(--type-caption);
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .segmented > button.active {
+    background: var(--surface);
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+  .divider {
+    margin: 16px 0;
+  }
+  .link-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--primary);
+    font-weight: 600;
+    font-size: var(--type-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .link-btn:hover {
+    text-decoration: underline;
+  }
+  .icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--primary-soft);
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .icon-box-accent {
+    background: var(--accent-soft);
+    color: var(--accent-foreground);
+  }
+  .row-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .setting-row-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+  .setting-title {
+    font-weight: 600;
+    font-size: var(--type-sm);
+    line-height: 1.5;
+  }
+  .setting-desc {
+    font-size: var(--type-caption);
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+  .demo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent-foreground);
+  }
+}
+
+@media (max-width: 699px) {
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-auto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-header {
+    margin-bottom: 16px;
+  }
+  .page-header-title {
+    font-size: var(--type-h2);
+  }
+}
+
+@media (max-width: 420px) {
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,49 +1,7 @@
 @import "tailwindcss";
-
-:root {
-  --bg: #f8f4ea;
-  --surface: #ffffff;
-  --surface-muted: #f1ebdd;
-  --border: #e4dccb;
-  --text: #1c2a24;
-  --text-muted: #5f6f67;
-  --primary: #0f5b45;
-  --primary-hover: #0b4a38;
-  --primary-soft: #e3f0ea;
-  --primary-foreground: #ffffff;
-  --accent: #b8892f;
-  --accent-soft: #f4e8cb;
-  --accent-foreground: #3a2c0e;
-  --success: #1d7a52;
-  --warning: #a96a12;
-  --danger: #b23f36;
-  --info: #2c6a85;
-  --overlay: rgba(12, 20, 17, 0.45);
-}
-
-.dark {
-  --bg: #0c1411;
-  --surface: #121d18;
-  --surface-muted: #18271f;
-  --border: #25382f;
-  --text: #e9efea;
-  --text-muted: #9db0a6;
-  --primary: #46a883;
-  --primary-hover: #58b994;
-  --primary-soft: #16362b;
-  --primary-foreground: #06130e;
-  --accent: #d8b25c;
-  --accent-soft: #2f2817;
-  --accent-foreground: #f3e3be;
-  --success: #4cb185;
-  --warning: #dba548;
-  --danger: #e17364;
-  --info: #6fa9c3;
-  --overlay: rgba(0, 0, 0, 0.6);
-}
-
-html,
-body {
-  background: var(--bg);
-  color: var(--text);
-}
+@import "./styles/tokens.css";
+@import "./styles/typography.css";
+@import "./styles/base.css";
+@import "./styles/components.css";
+@import "./styles/motion.css";
+@import "./styles/features.css";
