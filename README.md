@@ -1,77 +1,128 @@
-# ইসলামিক সহায়িকা — Islamic Guide
+<div align="center">
+  <img src="build/icons/appicon-256.png" width="110" alt="Islamic Guide app icon" />
+  <h1>ইসলামিক সহায়িকা · Islamic Guide</h1>
+  <p><strong>একটি লোকাল-ফার্স্ট, বাংলা-প্রথম ইসলামিক গাইড অ্যাপ — Windows, Linux ও Android-এর জন্য।</strong></p>
+  <p>Qur'an, prayer times &amp; Qibla, Hadith, Duas, Tasbih, Worship tracker, Journal, Hijri calendar, and optional grounded AI — all in one private, offline-capable app built with Go + Wails v3 + Svelte 5.</p>
 
-A local-first Islamic guidance app for **Windows, Linux, and Android** with optional, grounded AI support.
-One Go + Wails v3 + Svelte 5 codebase; Bangla-first UI; all scripture ships offline in checksummed content
-packs; your data stays on your device.
+  ![Version](https://img.shields.io/badge/version-0.1.0-0b6e4f?style=flat-square)
+  ![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-b48a3c?style=flat-square)
+  ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20Android-0b6e4f?style=flat-square)
+  ![Stack](https://img.shields.io/badge/stack-Go%20%C2%B7%20Wails%20v3%20%C2%B7%20Svelte%205-3f6b5c?style=flat-square)
+  ![Privacy](https://img.shields.io/badge/local--first-no%20telemetry-0b6e4f?style=flat-square)
+</div>
 
-![Islamic Guide home (mobile, light)](docs/screenshots/home-mobile-light.png)
+---
 
-| Home (desktop) | Qur'an | Prayer | Hadith | Tasbih | Dark |
-|---|---|---|---|---|---|
-| ![Home desktop](docs/screenshots/home-desktop-light.png) | ![Quran](docs/screenshots/quran-mobile-light.png) | ![Prayer](docs/screenshots/prayer-mobile-light.png) | ![Hadith](docs/screenshots/hadith-mobile-light.png) | ![Tasbih](docs/screenshots/tasbih-mobile-light.png) | ![Home dark](docs/screenshots/home-mobile-dark.png) |
+## ⬇️ Download
 
-*Screenshots captured from the in-browser mock backend at 390×844 (mobile) and 1360×860 (desktop).*
+<p align="center">
+  <a href="bin/islamic-guide.exe?raw=true"><img alt="Download Windows Portable EXE" src="https://img.shields.io/badge/Windows%20Portable-EXE-0b6e4f?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="bin/islamic-guide-amd64-installer.exe?raw=true"><img alt="Download Windows Installer" src="https://img.shields.io/badge/Windows%20Installer-EXE-b48a3c?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="bin/islamic-guide.apk?raw=true"><img alt="Download Android APK" src="https://img.shields.io/badge/Android-APK-3ddc84?style=for-the-badge&logo=android&logoColor=white"></a>
+  <a href="bin/islamic-guide.aab?raw=true"><img alt="Download Android AAB" src="https://img.shields.io/badge/Android-AAB-0b6e4f?style=for-the-badge&logo=android&logoColor=white"></a>
+</p>
 
-## Features (v0.1.0)
+| Platform | Download | Size | Notes |
+|---|---|---|---|
+| Windows 10+ (x64) | [`islamic-guide.exe`](bin/islamic-guide.exe?raw=true) | 40.5 MB | Portable single executable — no installation needed |
+| Windows 10+ (x64) | [`islamic-guide-amd64-installer.exe`](bin/islamic-guide-amd64-installer.exe?raw=true) | 30.9 MB | Per-user installer (`%LOCALAPPDATA%\Programs\Islamic Guide`) |
+| Android 8.0+ (API 26+) | [`islamic-guide.apk`](bin/islamic-guide.apk?raw=true) | 85.6 MB | Universal release APK (arm64-v8a + x86_64) for direct sideload |
+| Android 8.0+ (API 26+) | [`islamic-guide.aab`](bin/islamic-guide.aab?raw=true) | 62.0 MB | Android App Bundle for Play Store / bundletool |
+| Linux | Build from source | — | No prebuilt Linux binary is bundled yet; build locally or use the [`desktop-packages.yml`](.github/workflows/desktop-packages.yml) CI workflow |
 
-- **Qur'an** — Uthmani Hafs text, two Bangla translations (Muhiuddin Khan, Zohurul Hoque), surah/ayah
-  reader, bookmarks, last-read resume, full-text search.
-- **Prayer times & Qibla** — IFB default plus MWL, Umm al-Qura, Karachi, ISNA, Egyptian, and custom
-  methods; 64 Bangladesh districts + 28 cities; monthly table; Qibla bearing with Android compass hook.
-- **Hadith** — Sahih al-Bukhari, Sahih Muslim, Forty Hadith of An-Nawawi (Arabic + Bangla), reader,
-  search, bookmarks.
-- **Duas & Adhkar** — 40+ duas in 9 categories with Bangla meaning, search, bookmarks.
-- **Tasbih, Worship tracker, Journal, Calendar** — dhikr counter with history; namaz/sunnah/qaza/habit
-  tracking; private journal with search; Hijri + revised Bangla calendar.
-- **Daily ayah / hadith**, **Home dashboard**, and **global search** (⌘/Ctrl+K command palette).
-- **AI assistant** — bring your own OpenAI-compatible provider (optional KeyRoute preset); streaming
-  Bangla answers grounded in your library, tool calls over app features, approval-gated writes/deletes,
-  audit trail with undo.
-- **MCP & local server** — optional `127.0.0.1:11437` bearer-protected Streamable HTTP MCP endpoint and
-  external MCP clients (stdio + HTTP). Disabled on Android.
-- **Backup & restore** — validated zip snapshots, scheduled auto-backup, safety backup before restore.
-- **Settings & content** — profile/location, prayer settings, light/dark/system themes, content pack
-  management, storage stats, compact.
-
-## Download (v0.1.0)
-
-Artifacts are published on the release page for tag `v0.1.0` (built by GitHub Actions). Checksums are
-written alongside each build (`SHA256SUMS.txt` for desktop, `SHA256SUMS-android.txt` for Android).
-
-| Platform | Artifact | Notes |
-|---|---|---|
-| Windows | `islamic-guide.exe` | Portable single executable, embedded UI |
-| Windows | `islamic-guide-amd64-installer.exe` | Per-user NSIS installer (`%LOCALAPPDATA%\Programs\Islamic Guide`) |
-| Linux | `islamic-guide` | Binary (GTK3 / WebKit2GTK 4.1) |
-| Linux | `islamic-guide.deb` | Debian/Ubuntu package |
-| Linux | `islamic-guide-*.AppImage` | Portable AppImage |
-| Android | `islamic-guide.apk` | Universal release APK (arm64-v8a + x86_64) |
-| Android | `islamic-guide.aab` | Android App Bundle for Play Store |
-
-Requirements: Windows 10+ (x64), Linux with GTK3/WebKit2GTK 4.1, Android 8.0+ (API 26+).
-
-## Build from source
-
-Prerequisites: Go 1.26+, Node 22+, npm, Wails v3 CLI
-(`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`), MinGW-w64 gcc on Windows (or
-build-essential on Linux), and GTK3 + WebKit2GTK 4.1 dev packages on Linux.
+**Checksums:** [`bin/SHA256SUMS.txt`](bin/SHA256SUMS.txt?raw=true) (Windows) · [`bin/SHA256SUMS-android.txt`](bin/SHA256SUMS-android.txt?raw=true) (Android) — verify before installing:
 
 ```bash
+# Linux / macOS
+sha256sum -c SHA256SUMS.txt
+# Windows PowerShell
+Get-FileHash .\islamic-guide.exe -Algorithm SHA256
+```
+
+> **Signing notes:** the Windows binaries are unsigned (SmartScreen may show a warning); the Android
+> APK/AAB here are signed with the Android debug keystore for easy sideloading and are not Play Store
+> ready. Build from source or use CI with your own release keystore for production distribution.
+
+---
+
+## 📸 Screenshots
+
+| Home dashboard | Qur'an · advanced surah info | Hadith reader |
+|---|---|---|
+| ![Home dashboard](docs/screenshots/home-desktop-light.png) | ![Surah info](docs/screenshots/surah-info-desktop-light.png) | ![Hadith reader](docs/screenshots/hadith-desktop-light.png) |
+
+*Fresh captures from the in-browser mock backend with demo data at 1360×900. More screenshots (mobile,
+light/dark) live in [`docs/screenshots/`](docs/screenshots/).*
+
+---
+
+## ✨ Highlights
+
+- **Qur'an, complete and offline** — Uthmani Hafs text, two Bangla translations (Muhiuddin Khan and
+  Zohurul Hoque), full-text search, bookmarks, last-read resume, **detailed Bangla surah info for all 114
+  surahs** (revelation context, reason/occasion, audience, themes, stories, ayah highlights, lessons and
+  scholarly notes), khatm tracker with permanent history, and a curated 15-reciter audio player with
+  streaming + per-surah offline cache.
+- **Hadith library** — 8 collections with Arabic + Bangla: Bukhari bundled, plus Muslim, Nawawi,
+  Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah and Muwatta Malik available as one-click offline packs. Paragraph-
+  aware reader, book search, bookmarks and prev/next navigation.
+- **Prayer times & Qibla** — IFB default plus MWL, Umm al-Qura, Karachi, ISNA, Egyptian and custom
+  methods; 64 Bangladesh districts + 28 cities; monthly timetable; Qibla bearing with Android compass hook.
+- **Duas & Adhkar** — daily adhkar checklist, categories, Bangla meaning/transliteration, custom duas,
+  search and bookmarks.
+- **Worship & reflection** — tasbih counter with history; namaz/sunnah/qaza and habit tracker; private
+  journal with FTS5 search; Hijri + revised Bangla calendar; daily ayah/hadith with archive.
+- **Grounded AI assistant (optional)** — bring your own OpenAI-compatible provider (including a local
+  KeyRoute preset); streaming Bangla answers grounded in your local library, read tools over app features,
+  approval-gated writes and delete-approval audit trail with undo. No AI key is bundled.
+- **Local MCP server (optional)** — `127.0.0.1:11437` bearer-protected Streamable HTTP MCP endpoint plus
+  external MCP clients (stdio/HTTP), disabled on Android.
+- **Backup & restore** — validated zip snapshots, scheduled auto-backup, checksum verification, safety
+  backup before restore, and pack diff after restore.
+- **Content & Storage** — bundled and optional offline content packs, per-pack install progress, storage
+  stats and database compaction.
+
+### Why local-first?
+
+- **No account, no telemetry, no ads.** All data lives in one SQLite database under your app data folder
+  (`%APPDATA%\IslamicGuide`, XDG data dir on Linux, or Android `filesDir/IslamicGuide`).
+- **Offline by default.** Scripture, translations, hadith, duas and surah info ship as checksummed packs.
+- **Network only when you choose it.** Optional AI provider calls, content downloads, and external MCP
+  servers.
+- **Secrets stay secret.** AI provider keys live in the OS keyring / Android Keystore-backed store (with a
+  `0600` fallback file only when needed), never in the database, logs or backups. See
+  [`SECURITY.md`](SECURITY.md).
+
+---
+
+## 🛠️ Build from source
+
+**Prerequisites:** Go 1.26+, Node 22+, npm, Wails v3 CLI
+(`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`), MinGW-w64 gcc on Windows (or
+`build-essential` on Linux), and GTK3 + WebKit2GTK 4.1 dev packages on Linux.
+
+```bash
+git clone <your-repo-url>
+cd Islamic-Guide
 cd frontend && npm ci && cd ..
 
-# checks
-task check:filelen
-task check:versions
+# quality checks
 go test -count=1 ./internal/... ./tools/...
 go test -tags sqlite_fts5 -count=1 ./internal/... ./tools/...
 go vet ./...
-cd frontend && npm run check && npm run build && npm test
+go run ./tools/checks/filelen -root .
+go run ./tools/checks/versionsync -root .
+cd frontend && npm run check && npm test && npm run build && cd ..
 
-# desktop
-wails3 task windows:build
-wails3 task windows:package
-wails3 task linux:package
+# Windows desktop packages
+wails3 task windows:build       # bin/islamic-guide.exe
+wails3 task windows:package     # + NSIS installer + SHA256SUMS.txt
+
+# Linux packages (needs GTK3 / WebKit2GTK 4.1 toolchain)
+task linux:package
 ```
+
+Full documentation index: [`docs/README.md`](docs/README.md).
 
 ### Android
 
@@ -80,48 +131,70 @@ Extra prerequisites: JDK 21, Android SDK platform 35 + build-tools 35.0.0 + plat
 
 ```bash
 go run ./build/android/scripts/androidtool check-deps
-wails3 task android:build                # debug compile (host ABI)
-wails3 task android:assemble:apk         # debug APK -> bin/islamic-guide.apk
-wails3 task android:run                  # emulator: build, install, launch
-wails3 task android:package:fat          # release APK (arm64 + x86_64)
-wails3 task android:bundle:fat           # release AAB
-wails3 task android:logs                 # filtered logcat
+wails3 task android:package:fat                                    # release APK -> bin/
+go run ./build/android/scripts/androidtool assemble \
+  -variant release -type aab -app-name islamic-guide -bin-dir bin  # release AAB
 ```
 
-Release signing uses `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and
-`ANDROID_KEY_PASSWORD`; without them, release builds are signed with the debug keystore for testing.
-See `docs/ANDROID.md` for the emulator verification log and remaining on-device checks.
+Release signing uses `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
+`ANDROID_KEY_PASSWORD`; without them, release builds fall back to the debug keystore for testing. See
+[`docs/ANDROID.md`](docs/ANDROID.md) for details.
 
-## Privacy & security
+### Rebuild content packs
 
-- Local-first: everything lives in one SQLite database under the app data dir
-  (`%APPDATA%\IslamicGuide`, XDG data dir, or Android `filesDir/IslamicGuide`).
-- Network is used only for user-configured AI providers, optional content downloads, and optional
-  external MCP servers. There is no telemetry or account system.
-- API keys and the MCP token live in the OS keyring / Android Keystore-backed storage, never in the
-  database, logs, or backups. AI writes need approval; deletes always need approval.
-- The local server binds `127.0.0.1` only and is off by default. See `SECURITY.md`.
+```bash
+# Windows: use a MinGW gcc on PATH
+set CC=C:\mingw64\bin\gcc.exe
+go run ./tools/packs -root . -only quran-surah-info
+```
 
-## Repository layout
+---
+
+## 📁 Repository layout
 
 | Path | Contents |
 |---|---|
-| `internal/platform`, `internal/kernel`, `internal/features`, `internal/app`, `internal/shell` | Go backend (one-way layers, feature-first) |
-| `frontend/src/features`, `frontend/src/shell`, `frontend/src/lib` | Svelte 5 UI, shell, API client, UI kit, i18n |
-| `packs/`, `tools/packs`, `internal/content` | Pinned content sources and bundled packs |
-| `build/windows`, `build/linux`, `build/android` | Platform packaging, Android host (Gradle + Java), `androidtool` |
-| `docs/` | Architecture, roadmap, parity log, content licensing, release checklist |
-| `.github/workflows/` | CI checks, desktop packages, Android packages |
+| `internal/platform`, `internal/kernel`, `internal/features`, `internal/app`, `internal/shell` | Go backend: one-way layers, feature-first modules, SQLite store, content engine, AI/MCP, shell adapters |
+| `frontend/src/features`, `frontend/src/shell`, `frontend/src/lib` | Svelte 5 UI, shell, typed API client, UI kit, Bangla i18n |
+| `packs/`, `tools/packs`, `internal/content` | Pinned content sources, pack builder, bundled/optional archives |
+| `build/windows`, `build/linux`, `build/android` | Platform packaging, Android Gradle host, `androidtool` |
+| `bin/` | Published release downloads (EXE, installer, APK, AAB) and SHA-256 checksums |
+| `docs/` | Architecture, backend, frontend, content licensing, release, security audit, roadmap |
+| `.github/` | CI checks, release workflows, Dependabot, issue templates |
 
-Start with `docs/README.md` for the full documentation index. Mobile navigation: drawer, compact top bar,
-and bottom nav (হোম · কুরআন · নামাজ · AI · আরও); Android hardware back closes overlays/screens first.
+**Golden rules:** hard 500-line cap per code file, feature-first isolation, strict one-way layers, no Wails
+outside the edge, no bulk scripture in code, and Bangla UI strings only in `frontend/src/lib/i18n/bn/`.
+See [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## Contributing
+---
 
-See `CONTRIBUTING.md` and `AGENTS.md`. The golden rules include a hard 500-line cap per code file,
-feature-first isolation, strict layer imports, no Wails outside the edge, and no bulk content in code.
+## 🤝 Contributing & issues
 
-## License
+Contributions, bug reports, content corrections and feature ideas are welcome! Open an issue using the
+templates, or send a pull request. Please do not post API keys, tokens, backups or personal data in
+issues; report security problems privately as described in [`SECURITY.md`](SECURITY.md).
 
-Code: MIT (see `LICENSE`). Fonts: SIL OFL 1.1. Content packs and third-party dependencies keep their own
-licenses; see `THIRD_PARTY_NOTICES.md` and `docs/CONTENT.md`.
+By contributing you agree that your contribution is provided under the project license below. Please
+read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) before starting.
+
+---
+
+## 📜 License
+
+**Copyright © 2026 Abid Shahriar Sakib.** Released under the
+**[PolyForm Noncommercial License 1.0.0](LICENSE)**.
+
+- ✅ Free to use, copy, modify and share for **personal, educational, research, charitable and other
+  non-commercial purposes**
+- ✅ Free to contribute improvements and build on the project for non-commercial use
+- ❌ **Commercial use is not permitted** without written permission from the copyright holder
+
+This is a source-available, non-commercial license (not an OSI-approved open-source license). Third-party
+fonts, libraries and content packs keep their own licenses — see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+and [`docs/CONTENT.md`](docs/CONTENT.md).
+
+---
+
+<div align="center">
+  <sub>Built with ❤️ for the Bangla-speaking Ummah · <strong>ইসলামিক সহায়িকা</strong> · Maintained by Abid Shahriar Sakib</sub>
+</div>

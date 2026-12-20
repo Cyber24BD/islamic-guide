@@ -16,6 +16,14 @@ All notable changes to Islamic Guide (**ইসলামিক সহায়ি
 
 ### Added
 
+- **Open-source release preparation** — project relicensed under the **PolyForm Noncommercial License
+  1.0.0** (copyright © 2026 Abid Shahriar Sakib; free for personal, educational, research, charitable and
+  other non-commercial use, commercial use requires written permission). Added a polished project
+  homepage README with download buttons, badges, fresh demo screenshots and build instructions; curated
+  release artifacts in `bin/` (Windows portable EXE, NSIS installer, Android APK/AAB, SHA-256 checksums)
+  are now intentionally tracked for direct downloads; hardened `.gitignore` while keeping `opencode.json`,
+  `.env`, fallback secrets, databases and keystores ignored; added Dependabot, issue/PR templates,
+  read-only CI permissions and a basic pre-publication security audit (`docs/SECURITY_AUDIT.md`).
 - **Advanced per-surah information (all 114 surahs)** — new bundled `quran-surah-info` pack with a
   detailed Bangla introduction for every surah: revelation context, reason/occasion (with dispute caution
   where relevant), audience, central theme, key topics, stories, ayah-range highlights, lessons, scholarly
