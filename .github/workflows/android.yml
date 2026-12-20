@@ -113,7 +113,7 @@ jobs:
         run: |
           echo "::warning::ANDROID_KEYSTORE_BASE64 is not set; the release APK/AAB is signed with the debug keystore and is not suitable for Play Store upload."
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: islamic-guide-android-${{ github.sha }}
           if-no-files-found: error
