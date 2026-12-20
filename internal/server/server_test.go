@@ -78,3 +78,35 @@ func TestStopIsIdempotent(t *testing.T) {
 		t.Fatal("server should be stopped")
 	}
 }
+
+func TestReservedAPIRouteAndPortSetting(t *testing.T) {
+	s := New(Options{Port: 0, Version: "0.1.0"})
+	s.SetPort(15555)
+	if s.Port() != 15555 {
+		t.Fatalf("port = %d", s.Port())
+	}
+	if err := s.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = s.Stop(context.Background()) }()
+	s.SetPort(16666) // ignored while running
+	if s.Port() != 15555 {
+		t.Fatalf("port changed while running: %d", s.Port())
+	}
+	resp, err := http.Get(s.BaseURL() + "/api/v1/ping")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusNotImplemented {
+		t.Fatalf("/api/v1 status = %d", resp.StatusCode)
+	}
+	resp2, err := http.Get(s.BaseURL() + "/mcp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp2.Body.Close()
+	if resp2.StatusCode != http.StatusNotFound {
+		t.Fatalf("/mcp without handler status = %d", resp2.StatusCode)
+	}
+}

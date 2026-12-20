@@ -16,6 +16,14 @@ const (
 	Back            = "islamic-guide:back"
 )
 
+// ServerStatusPayload is the payload of server:status.
+type ServerStatusPayload struct {
+	Running bool   `json:"running"`
+	Port    int    `json:"port"`
+	URL     string `json:"url,omitempty"`
+	Error   string `json:"error,omitempty"`
+}
+
 // ChangedPayload is the payload of islamic-guide:changed.
 type ChangedPayload struct {
 	Module string  `json:"module"`

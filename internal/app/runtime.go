@@ -30,6 +30,7 @@ import (
 	"islamic-guide/internal/kernel/secrets"
 	"islamic-guide/internal/kernel/store"
 	"islamic-guide/internal/kernel/tools"
+	"islamic-guide/internal/mcp"
 	"islamic-guide/internal/platform"
 	"islamic-guide/internal/server"
 )
@@ -67,6 +68,7 @@ type Runtime struct {
 	Home     *home.Service
 	Search   *search.Service
 	AI       *ai.Service
+	MCP      *mcp.Service
 
 	closeOnce sync.Once
 	closeErr  error
@@ -117,6 +119,14 @@ func Start(cfg Config) (*Runtime, error) {
 	}
 	rt.Content = content.NewRegistry(st, Version, rt.Bus)
 	rt.Server = server.New(server.Options{Port: cfg.Port, Disabled: cfg.DisableServer || !platform.LocalServerSupported(), Version: Version, Name: AppName})
+	if cfg.Port == 0 {
+		if p, ok, err := st.GetSetting("mcp_port"); err == nil && ok {
+			var saved int
+			if _, scanErr := fmt.Sscanf(p, "%d", &saved); scanErr == nil && saved >= 1024 && saved <= 65535 {
+				rt.Server.SetPort(saved)
+			}
+		}
+	}
 
 	if err := rt.wire(context.Background()); err != nil {
 		_ = st.Close()

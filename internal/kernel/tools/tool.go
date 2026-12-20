@@ -22,15 +22,15 @@ const (
 	KindDelete Kind = "delete"
 )
 
-var nameRe = regexp.MustCompile(`^[a-z][a-z0-9_]{1,48}$`)
+var nameRe = regexp.MustCompile(`^[a-z][a-z0-9_]{1,59}$`)
 
 // Tool is one callable operation.
 type Tool struct {
-	Name        string                                         `json:"name"`
-	Description string                                         `json:"description"`
-	Module      string                                         `json:"module"`
-	Kind        Kind                                           `json:"kind"`
-	Schema      map[string]any                                 `json:"inputSchema"`
+	Name        string                                                      `json:"name"`
+	Description string                                                      `json:"description"`
+	Module      string                                                      `json:"module"`
+	Kind        Kind                                                        `json:"kind"`
+	Schema      map[string]any                                              `json:"inputSchema"`
 	Handler     func(ctx context.Context, args map[string]any) (any, error) `json:"-"`
 	// Undo reverses an applied mutation. Optional; write tools should provide it.
 	Undo func(ctx context.Context, beforeJSON string) error `json:"-"`
@@ -60,6 +60,23 @@ func NewRegistry() *Registry {
 
 // Register validates and adds a tool. Duplicate names are rejected.
 func (r *Registry) Register(t Tool) error {
+	if err := validateTool(t); err != nil {
+		return err
+	}
+	if t.Schema == nil {
+		t.Schema = map[string]any{"type": "object", "properties": map[string]any{}, "additionalProperties": false}
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, exists := r.tools[t.Name]; exists {
+		return fmt.Errorf("duplicate tool %q", t.Name)
+	}
+	r.tools[t.Name] = t
+	r.order = append(r.order, t.Name)
+	return nil
+}
+
+func validateTool(t Tool) error {
 	if !nameRe.MatchString(t.Name) {
 		return fmt.Errorf("invalid tool name %q", t.Name)
 	}
@@ -78,14 +95,41 @@ func (r *Registry) Register(t Tool) error {
 	if err := CheckStrictObjectSchema(t.Schema); err != nil {
 		return fmt.Errorf("tool %s: %w", t.Name, err)
 	}
+	return nil
+}
+
+// Upsert validates and adds a tool, replacing an existing tool with the same
+// name while keeping its registration order (used for dynamic MCP tools).
+func (r *Registry) Upsert(t Tool) error {
+	if err := validateTool(t); err != nil {
+		return err
+	}
+	if t.Schema == nil {
+		t.Schema = map[string]any{"type": "object", "properties": map[string]any{}, "additionalProperties": false}
+	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if _, exists := r.tools[t.Name]; exists {
-		return fmt.Errorf("duplicate tool %q", t.Name)
+	if _, exists := r.tools[t.Name]; !exists {
+		r.order = append(r.order, t.Name)
 	}
 	r.tools[t.Name] = t
-	r.order = append(r.order, t.Name)
 	return nil
+}
+
+// Remove deletes a tool by name. Missing names are ignored.
+func (r *Registry) Remove(name string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, exists := r.tools[name]; !exists {
+		return
+	}
+	delete(r.tools, name)
+	for i, n := range r.order {
+		if n == name {
+			r.order = append(r.order[:i], r.order[i+1:]...)
+			break
+		}
+	}
 }
 
 // MustRegister registers and panics on error (used during wiring).

@@ -574,12 +574,12 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 
 **Backend**
 
-- [ ] Local server routes on desktop: `GET /health`, `/mcp` (Streamable HTTP, JSON-RPC 2.0), `GET /api/v1/...` reserved; port setting + conflict error; disabled on Android.
-- [ ] MCP server: `initialize`, `tools/list` (read-only filter), `tools/call` (same handlers, `actor=mcp`, audit snapshots, `mcp_call_log`, no approval prompt), capabilities.
-- [ ] Auth: bearer token (32 random bytes, base64url) in `internal/kernel/secrets` + `local_tokens`; 401 on missing/wrong; rotate; light per-token rate limit.
-- [ ] MCP client: `stdio` (spawn on demand, keep alive, restart once, stop on close, stderr ring buffer) and `http` (url + headers); test connection → `tools/list` → `mcp_server_tools` sync; tools exposed to AI as `mcp_<server>_<tool>` with `readOnlyHint` mapping + 50k truncation.
-- [ ] `MCPService` + `internal/shell/services/mcp_service.go` + `server:status` events.
-- [ ] Tests: auth, read-only mode, tools/list/call, token rotation, client sync logic with fake server.
+- [x] Local server routes on desktop: `GET /health`, `/mcp` (Streamable HTTP, JSON-RPC 2.0), `GET /api/v1/...` reserved; port setting + conflict error; disabled on Android.
+- [x] MCP server: `initialize`, `tools/list` (read-only filter), `tools/call` (same handlers, `actor=mcp`, audit snapshots, `mcp_call_log`, no approval prompt), capabilities.
+- [x] Auth: bearer token (32 random bytes, base64url) in `internal/kernel/secrets` + `local_tokens`; 401 on missing/wrong; rotate; light per-token rate limit.
+- [x] MCP client: `stdio` (spawn on demand, keep alive, restart once, stop on close, stderr ring buffer) and `http` (url + headers); test connection → `tools/list` → `mcp_server_tools` sync; tools exposed to AI as `mcp_<server>_<tool>` with `readOnlyHint` mapping + 50k truncation.
+- [x] `MCPService` + `internal/shell/services/mcp_service.go` + `server:status` events.
+- [x] Tests: auth, read-only mode, tools/list/call, token rotation, client sync logic with fake server.
 
 **Frontend (`frontend/src/features/mcp` — Settings → MCP)**
 

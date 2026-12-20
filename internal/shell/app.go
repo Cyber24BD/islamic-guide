@@ -11,7 +11,6 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"islamic-guide/internal/app"
-	"islamic-guide/internal/platform"
 	"islamic-guide/internal/shell/services"
 )
 
@@ -52,9 +51,11 @@ func Run(assets embed.FS) error {
 	})
 	_ = win
 
-	if platform.LocalServerSupported() {
+	// The MCP service applies the saved mcp_port, binds 127.0.0.1 and emits
+	// server:status. On Android the server is disabled by the runtime.
+	if rt.MCP.Status().Available {
 		go func() {
-			if err := rt.Server.Start(); err != nil {
+			if _, err := rt.MCP.StartServer(); err != nil {
 				log.Printf("local server: %v", err)
 			}
 		}()

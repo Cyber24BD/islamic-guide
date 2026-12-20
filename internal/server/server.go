@@ -48,7 +48,16 @@ func New(opts Options) *Server {
 	}
 	s := &Server{opts: opts, mux: http.NewServeMux()}
 	s.mux.HandleFunc("/health", s.handleHealth)
+	s.mux.HandleFunc("/api/v1/", handleReservedAPI)
 	return s
+}
+
+// handleReservedAPI reserves /api/v1/ for future local API clients.
+func handleReservedAPI(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusNotImplemented)
+	_ = json.NewEncoder(w).Encode(map[string]any{"error": "api v1 is reserved and not implemented yet"})
 }
 
 // SetMCPHandler registers the /mcp handler. The handler is responsible for bearer auth.
@@ -151,7 +160,26 @@ func (s *Server) BaseURL() string {
 }
 
 // Port returns the configured port.
-func (s *Server) Port() int { return s.opts.Port }
+func (s *Server) Port() int {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.opts.Port
+}
+
+// Disabled reports whether the server was configured disabled (Android/config).
+func (s *Server) Disabled() bool { return s.opts.Disabled }
+
+// SetPort changes the configured port. It is ignored while the server is running.
+func (s *Server) SetPort(port int) {
+	if port <= 0 {
+		port = DefaultPort
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.ln == nil {
+		s.opts.Port = port
+	}
+}
 
 // Addr returns the bound address (empty when stopped).
 func (s *Server) Addr() string {
