@@ -16,6 +16,11 @@ All notable changes to Islamic Guide (**ইসলামিক সহায়ি
 
 ### Added
 
+- **Advanced per-surah information (all 114 surahs)** — new bundled `quran-surah-info` pack with a
+  detailed Bangla introduction for every surah: revelation context, reason/occasion (with dispute caution
+  where relevant), audience, central theme, key topics, stories, ayah-range highlights, lessons, scholarly
+  notes and sajdah ayah. New `quran.surahInfo` screen and a preview card on the surah reader, plus the
+  `quran_get_surah_info` AI/MCP read tool and `QuranService.GetSurahInfo` Wails method.
 - **Hadith reader redesign** — paragraph-aware Arabic and Bangla text (`splitParagraphs`) with comfortable
   line-height and paragraph gaps; inline Quranic Arabic phrases/duas inside Bangla are isolated in the
   Arabic font; formatted reference and grade chips instead of plain footer text; Bangla grade labels; a

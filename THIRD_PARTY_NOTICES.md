@@ -20,6 +20,7 @@ Fonts are self-hosted; the app makes no runtime font requests.
 | `quran-text` | `fawazahmed0/quran-api@93e6f64` (`ara-quranuthmanihaf`); surah metadata from `risan/quran-json@3.1.2` | Data repo: Unlicense. Quran text: Tanzil / King Fahd Complex terms, redistributed verbatim and unmodified. Surah metadata: MIT. |
 | `quran-translation-bn-default` | `fawazahmed0/quran-api@93e6f64` (`ben-muhiuddinkhan`, source tanzil.net) | Data repo: Unlicense; translation redistributed unmodified with attribution. |
 | `quran-translation-bn-zohurul` | `fawazahmed0/quran-api@93e6f64` (`ben-zohurulhoque`, source tanzil.net) | Data repo: Unlicense; translation redistributed unmodified with attribution. |
+| `quran-surah-info` | Project-curated Bangla introductions in `packs/quran-surah-info/`; revelation place/order and page ranges referenced from Quran.com chapter metadata | Project-original content under MIT; factual metadata referenced with attribution. |
 | `hadith-bukhari` | `fawazahmed0/hadith-api@df57907` (`ara-bukhari`, `ben-bukhari`) | Data repo: Unlicense; translations redistributed unmodified with attribution. |
 | `hadith-muslim` | `fawazahmed0/hadith-api@df57907` (`ara-muslim`, `ben-muslim`) | Data repo: Unlicense; translations redistributed unmodified with attribution. |
 | `hadith-abudawud` | `fawazahmed0/hadith-api@df57907` (`ara-abudawud`, `ben-abudawud`) | Data repo: Unlicense; translations redistributed unmodified with attribution. |

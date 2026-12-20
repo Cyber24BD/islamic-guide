@@ -148,7 +148,7 @@ Rules:
 
 | Module | Read tools | Write tools | Delete tools |
 |---|---|---|---|
-| quran | `quran_search`, `quran_get_ayah`, `quran_get_surah`, `quran_list_translations`, `quran_list_bookmarks`, `quran_get_last_read` | `quran_add_bookmark`, `quran_set_last_read` | `quran_delete_bookmark` |
+| quran | `quran_search`, `quran_get_ayah`, `quran_get_surah`, `quran_get_surah_info`, `quran_list_translations`, `quran_list_bookmarks`, `quran_get_last_read` | `quran_add_bookmark`, `quran_set_last_read` | `quran_delete_bookmark` |
 | hadith | `hadith_search`, `hadith_get`, `hadith_list_collections`, `hadith_list_bookmarks` | `hadith_add_bookmark` | `hadith_delete_bookmark` |
 | prayer | `prayer_times_for_date`, `prayer_qibla`, `prayer_get_settings` | `prayer_set_location`, `prayer_set_method` | — |
 | duas | `duas_search`, `duas_list_categories`, `duas_get`, `duas_get_daily_adhkar` | `duas_add_bookmark`, `duas_toggle_adhkar_item` | `duas_delete_bookmark` |
@@ -303,8 +303,8 @@ A pack is a versioned archive (zip) or embedded folder with a manifest:
 - Exact Quran text, Bangla translation, tafsir, hadith, and dua sources are researched and recorded in `docs/CONTENT.md` during M1 (`docs/ROADMAP.md`) before any pack is built.
 - Bangla UI fonts: Baloo Da 2 (OFL). Arabic font: Noto Naskh Arabic (OFL). Both bundled — no remote font fetch.
 
-Core packs installed on first start: `quran-text`, `quran-translation-bn-default`, `hadith-bukhari`,
-`duas-core`. All other packs are optional installs from Settings → Content
+Core packs installed on first start: `quran-text`, `quran-translation-bn-default`, `quran-surah-info`,
+`hadith-bukhari`, `duas-core`. All other packs are optional installs from Settings → Content
 (`internal/content/optional/*.zip`, embedded and installed on demand; no network needed) and can be removed
 again with automatic database compaction.
 

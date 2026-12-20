@@ -69,9 +69,9 @@ The shell forwards runtime bus events to Wails (`wireBus`) and serves cached Qur
 
 ## 4. AI tool registry (names as shipped)
 
-- **quran**: `quran_search`, `quran_get_ayah`, `quran_get_surah`, `quran_list_translations`,
-  `quran_list_bookmarks`, `quran_get_last_read`, `quran_add_bookmark`, `quran_set_last_read`,
-  `quran_delete_bookmark`
+- **quran**: `quran_search`, `quran_get_ayah`, `quran_get_surah`, `quran_get_surah_info`,
+  `quran_list_translations`, `quran_list_bookmarks`, `quran_get_last_read`, `quran_add_bookmark`,
+  `quran_set_last_read`, `quran_delete_bookmark`
 - **hadith**: `hadith_search`, `hadith_get`, `hadith_list_collections`, `hadith_list_bookmarks`,
   `hadith_add_bookmark`, `hadith_delete_bookmark`
 - **prayer**: `prayer_times_for_date`, `prayer_qibla`, `prayer_get_settings`, `prayer_set_location`,

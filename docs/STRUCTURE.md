@@ -369,7 +369,7 @@ frontend/src/features/<name>/
 | Feature folder | Screens (route names) | Key private components |
 |---|---|---|
 | `home` | `home` | `GreetingHeader`, `PrayerCountdownCard`, `AskAIBox`, `DailyCard`, `ContinueReadingCard`, `IbadahSummaryCard`, `QuickActions` |
-| `quran` | `quran.home`, `quran.surah`, `quran.search`, `quran.bookmarks` | `SurahListItem`, `AyahRow`, `ReaderToolbar`, `ReaderSettingsSheet`, `SearchResultRow` |
+| `quran` | `quran.home`, `quran.surah`, `quran.surahInfo`, `quran.search`, `quran.bookmarks`, `quran.listen`, `quran.tracker` | `SurahListItem`, `AyahRow`, `ReaderToolbar`, `ReaderSettingsSheet`, `SearchResultRow`, `SurahInfoHero`, `SurahInfoNuzul`, `SurahInfoTheme`, `SurahInfoHighlights`, `SurahInfoExtras`, `SurahInfoPreviewCard` |
 | `hadith` | `hadith.home`, `hadith.books`, `hadith.reader`, `hadith.search`, `hadith.bookmarks` | `CollectionCard`, `BookListItem`, `HadithCard`, `HadithToolbar` |
 | `prayer` | `prayer.home`, `prayer.month`, `prayer.qibla`, `prayer.settings` | `PrayerTimesCard`, `PrayerTimesTable`, `NextPrayerCard`, `QiblaCompass`, `LocationPicker` |
 | `duas` | `duas.home`, `duas.category`, `duas.detail`, `duas.adhkar`, `duas.bookmarks` | `CategoryTile`, `DuaCard`, `AdhkarChecklist`, `AdhkarProgress` |
@@ -524,6 +524,7 @@ packs/                            # content pack recipes (data)
 ├─ README.md                      # pack format + how to build
 ├─ quran-text/pack.json           # manifest + source notes (+ build recipe)
 ├─ quran-translation-bn-default/pack.json
+├─ quran-surah-info/               # 114 modular Bangla surah introduction JSON files
 ├─ duas-core/pack.json
 ├─ hadith-core-<id>/pack.json
 └─ ...                            # one folder per pack; ids listed in docs/CONTENT.md
