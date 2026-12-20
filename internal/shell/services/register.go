@@ -29,6 +29,7 @@ func All(rt *app.Runtime) []application.Service {
 		application.NewService(NewSearchService(rt)),
 		application.NewService(NewAIService(rt)),
 		application.NewService(NewMCPService(rt)),
+		application.NewService(NewBackupService(rt)),
 		application.NewService(NewContentService(rt)),
 	}
 }

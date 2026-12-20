@@ -217,6 +217,26 @@ func (e *Engine) PendingApprovals(sessionID int64) []events.AIApprovalPayload {
 	return e.approvals.Pending(sessionID)
 }
 
+// CancelAllAndWait cancels every running reply and waits for the goroutines to
+// finish or for ctx to expire (used before backup restore closes the database).
+func (e *Engine) CancelAllAndWait(ctx context.Context) error {
+	e.CancelAll()
+	e.mu.Lock()
+	handles := make([]*runHandle, 0, len(e.runs))
+	for _, h := range e.runs {
+		handles = append(handles, h)
+	}
+	e.mu.Unlock()
+	for _, h := range handles {
+		select {
+		case <-h.done:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	return nil
+}
+
 // Active reports whether a session currently has a running reply.
 func (e *Engine) Active(sessionID int64) bool {
 	e.mu.Lock()

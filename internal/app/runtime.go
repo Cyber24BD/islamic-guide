@@ -13,6 +13,7 @@ import (
 
 	"islamic-guide/internal/ai"
 	"islamic-guide/internal/content"
+	"islamic-guide/internal/features/backup"
 	"islamic-guide/internal/features/calendar"
 	"islamic-guide/internal/features/daily"
 	"islamic-guide/internal/features/duas"
@@ -69,6 +70,7 @@ type Runtime struct {
 	Search   *search.Service
 	AI       *ai.Service
 	MCP      *mcp.Service
+	Backup   *backup.Service
 
 	closeOnce sync.Once
 	closeErr  error
@@ -148,6 +150,7 @@ func Start(cfg Config) (*Runtime, error) {
 		_ = rt.Close()
 		return nil, err
 	}
+	rt.Scheduler.Start(context.Background())
 	return rt, nil
 }
 

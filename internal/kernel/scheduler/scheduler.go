@@ -89,6 +89,13 @@ func (s *Scheduler) Start(ctx context.Context) {
 	go s.loop(ctx)
 }
 
+// Running reports whether the scheduler loop is active.
+func (s *Scheduler) Running() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.started
+}
+
 // Stop cancels the loop and waits for it to exit.
 func (s *Scheduler) Stop() {
 	s.mu.Lock()

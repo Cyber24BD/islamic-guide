@@ -144,7 +144,10 @@ func (s *Store) RebuildAllFTS() error {
 	if !s.FTSAvailable() {
 		return nil
 	}
-	rows, err := s.DB().Query(`SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'fts_%'`)
+	// Only virtual tables themselves can be rebuilt; FTS5 shadow tables
+	// (fts_*_data, _idx, _content, _docsize, _config) also appear as regular
+	// tables in sqlite_master and must be excluded.
+	rows, err := s.DB().Query(`SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'fts_%' AND upper(sql) LIKE 'CREATE VIRTUAL TABLE%'`)
 	if err != nil {
 		return err
 	}

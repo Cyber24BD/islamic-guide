@@ -173,6 +173,9 @@ func (s *Service) Wait(sessionID int64) { s.eng.Wait(sessionID) }
 // CancelAll stops every running reply and rejects all pending approvals.
 func (s *Service) CancelAll() { s.eng.CancelAll() }
 
+// CancelAllAndWait cancels active replies and waits for them to stop.
+func (s *Service) CancelAllAndWait(ctx context.Context) error { return s.eng.CancelAllAndWait(ctx) }
+
 // Audit ---------------------------------------------------------------------
 
 // ListAudit returns the newest audit rows first.

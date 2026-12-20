@@ -27,6 +27,7 @@ func (rt *Runtime) registerAIGuardSpecs(grd *guard.Executor) {
 	rt.registerWorshipSpecs(grd)
 	rt.registerDailySpecs(grd)
 	rt.registerPrayerSpecs(grd)
+	rt.registerBackupSpecs(grd)
 }
 
 func guardBeforeMap(row *store.AuditRow) map[string]any {

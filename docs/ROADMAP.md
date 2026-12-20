@@ -39,8 +39,8 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 | **M14** | Calendar (Hijri) module | 🚧 Backend done, UI pending |
 | **M15** | Home dashboard & global search | 🚧 Backend done, UI pending |
 | **M16** | AI assistant (grounded chat, tools, approvals, audit) | 🚧 Backend done, UI pending |
-| **M17** | MCP & local server | ⬜ Not started |
-| **M18** | Backup & restore | ⬜ Not started |
+| **M17** | MCP & local server | 🚧 Backend done, UI pending |
+| **M18** | Backup & restore | 🚧 Backend done, UI pending |
 | **M19** | Settings & content management | ⬜ Not started |
 | **M20** | Windows build & packaging | ⬜ Not started |
 | **M21** | Linux build & packaging | ⬜ Not started |
@@ -596,13 +596,13 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 
 **Backend (`internal/features/backup`)**
 
-- [ ] Backup builder: `VACUUM INTO` snapshot in data-dir staging, copy attachments, `manifest.json` (app/schema version, installed packs, row counts, db sha256), non-secret `settings.json`, zip, retention (default 10), `backup_runs` row, `backup:progress` events.
-- [ ] `Target` interface + `FolderTarget`; staging under `<dataDir>/islamic-guide-backup-*` (never `os.TempDir()`).
-- [ ] Restore: manifest read, checksum + schema version checks, archive safety limits (entries, sizes, ratio, no symlinks), extraction bounds, pre-restore safety backup, stop jobs/streams/DB, replace DB (+ remove `-wal`/`-shm`) + attachments + settings, reopen, migrate, verify packs, emit change events.
-- [ ] Scheduled auto backup job + startup stale check.
-- [ ] Tools: `backup_list`, `backup_status`, `backup_now`.
-- [ ] Tests: create → restore round-trip, corrupt zip rejection, zip-bomb/limit rejection, schema-newer refusal, retention pruning, pack manifest check.
-- [ ] `internal/shell/services/backup_service.go` + events.
+- [x] Backup builder: `VACUUM INTO` snapshot in data-dir staging, copy attachments, `manifest.json` (app/schema version, installed packs, row counts, db sha256), non-secret `settings.json`, zip, retention (default 10), `backup_runs` row, `backup:progress` events.
+- [x] `Target` interface + `FolderTarget`; staging under `<dataDir>/islamic-guide-backup-*` (never `os.TempDir()`).
+- [x] Restore: manifest read, checksum + schema version checks, archive safety limits (entries, sizes, ratio, no symlinks), extraction bounds, pre-restore safety backup, stop jobs/streams/DB, replace DB (+ remove `-wal`/`-shm`) + attachments + settings, reopen, migrate, verify packs, emit change events.
+- [x] Scheduled auto backup job + startup stale check.
+- [x] Tools: `backup_list`, `backup_status`, `backup_now`.
+- [x] Tests: create → restore round-trip, corrupt zip rejection, zip-bomb/limit rejection, schema-newer refusal, retention pruning, pack manifest check.
+- [x] `internal/shell/services/backup_service.go` + events.
 
 **Frontend (`frontend/src/features/backup` — Settings → Backup)**
 
