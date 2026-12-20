@@ -661,29 +661,29 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 
 **Host project (`build/android`)**
 
-- [ ] Gradle host project in `build/android/` (own layout per `STRUCTURE.md` §7; Persona's host is a reference only): `applicationId com.islamicguide.app`, `versionName 0.1.0`, `versionCode 1`, namespace/Java package `com.wails.app` (JNI symbols). Java host split into small classes: `MainActivity`, `WailsBridge`, `ExternalLinks`, `NotificationHelper`, `CompassSensor`, `BackgroundService`.
-- [ ] `MainActivity` (WebViewAssetLoader at `https://wails.localhost`, origin-scoped `WebMessageListener` bridge + document-start shim, no `addJavascriptInterface`), `ExternalLinks`, back callback → `islamic-guide:back`.
-- [ ] Manifest: minimal permissions (INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, foreground service only if used), `allowBackup="false"`.
-- [ ] App name `ইসলামিক সহায়িকা` in `strings.xml`; launcher + adaptive icons from `build/appicon.png`.
-- [ ] `build/android/scripts/androidtool/` (`main.go`, `deps.go`, `compile.go`, `assemble.go`, `adb.go`): `check-deps`, `compile` (NDK, `GOOS=android`, `c-shared`, `-tags production|debug,android,sqlite_fts5`), `assemble`, `run-apk`, `ensure-emulator`, `logs`.
-- [ ] `build/android/Taskfile.yml`: `install:deps`, `build`, `package`, `package:fat`, `bundle`, `bundle:fat`, `run`, `run:device`, `deploy-device`, `deploy-emulator`.
+- [x] Gradle host project in `build/android/` (own layout per `STRUCTURE.md` §7; Persona's host is a reference only): `applicationId com.islamicguide.app`, `versionName 0.1.0`, `versionCode 1`, namespace/Java package `com.wails.app` (JNI symbols). Java host split into small classes: `MainActivity`, `WailsBridge`, `ExternalLinks`, `NotificationHelper`, `CompassSensor`, `BackgroundService` (plus `SecureBridge`, `OriginPolicy`, `WailsPathHandler`, `AppWebView`, `SecureStoreHelper`, `Haptics`, `DialogHelper`, `SystemEvents`, `PickerCache`).
+- [x] `MainActivity` (WebViewAssetLoader at `https://wails.localhost`, origin-scoped `WebMessageListener` bridge + document-start shim, no `addJavascriptInterface`), `ExternalLinks`, back callback → `islamic-guide:back`.
+- [x] Manifest: minimal permissions (INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, foreground service only if used), `allowBackup="false"`.
+- [x] App name `ইসলামিক সহায়িকা` in `strings.xml`; launcher + adaptive icons from `build/appicon.png`.
+- [x] `build/android/scripts/androidtool/` (`main.go`, `deps.go`, `compile.go`, `assemble.go`, `adb.go`): `check-deps`, `compile` (NDK, `GOOS=android`, `c-shared`, `-tags production|debug,android,sqlite_fts5`), `assemble`, `run-apk`, `ensure-emulator`, `logs`.
+- [x] `build/android/Taskfile.yml`: `install:deps`, `build`, `package`, `package:fat`, `bundle`, `bundle:fat`, `run`, `run:device`, `deploy-device`, `deploy-emulator`.
 
 **Platform Go files**
 
-- [ ] `main_android.go` active; `internal/platform/lifecycle_android.go` + `notify_android.go`: lifecycle tracking, background reminder notifications, optional foreground service for long jobs; `internal/shell/hooks_android.go` wires Wails lifecycle events; the `*_desktop.go` files stay parity no-ops.
-- [ ] `internal/platform/paths_android.go`, `server_android.go`, `secure_android.go` active and tested on emulator.
-- [ ] Compass hook: Android sensor → `QiblaCompass` (if available in Wails v3 host; otherwise document manual fallback only).
-- [ ] Haptic feedback hook for Tasbih (optional, if host supports it).
+- [x] `main_android.go` active (`application.RegisterAndroidMain` + process-wide `sync.Once`); lifecycle tracking, background reminder notifications and secure-store hooks in `internal/platform/runtime_android.go` + `secure_android.go`, wired to Wails Android events/native calls from `internal/shell/host_android.go` + `host_android_hooks.go`; the `*_desktop.go` files stay parity no-ops. The foreground-service bridge (`BackgroundService` / `application.Android.StartForegroundService`) exists but no Go long-running job requests it yet.
+- [ ] `internal/platform/paths_android.go`, `server_android.go`, `secure_android.go` active and tested on emulator. (Paths + disabled server verified on emulator; Keystore-backed secure store path not yet exercised.)
+- [x] Compass hook: Android `CompassSensor` emits `islamic-guide:compass`; frontend Qibla screen subscribes; manual fallback stays for devices without a sensor. Hardware sensor not present on emulator (unverified on device).
+- [ ] Haptic feedback hook for Tasbih (optional, if host supports it). (Host hooks `AndroidHapticTick/Ok` are wired; frontend still calls `navigator.vibrate`.)
 
 **Mobile UI & parity checks**
 
-- [ ] Mobile shell: drawer, compact top bar, bottom nav (হোম · কুরআন · নামাজ · AI · আরও), safe areas, IME resizing.
+- [x] Mobile shell: drawer, compact top bar, bottom nav (হোম · কুরআন · নামাজ · AI · আরও), safe areas, IME resizing. (Verified rendering on emulator; IME resize not separately exercised.)
 - [ ] Phone-width sweep of every screen + overlays at 360/390/412 px in light + dark; pixel pass (touch targets, wrapping, scrollable modals).
-- [ ] Hardware/gesture back closes modals, drawers, reader panes, AI screen, then exits at root.
+- [x] Hardware/gesture back closes modals, drawers, reader panes, AI screen, then exits at root. (Emulator: back from Qibla returned Home; back at Home exited to launcher.)
 - [ ] Secrets stored via Android Keystore-backed storage; MCP shows unavailable with no `11437` listener.
 - [ ] SAF restore verified end-to-end; sandbox backups folder works.
 - [ ] Reminder notifications appear when backgrounded; permission flow handled.
-- [ ] Debug APK installed and launched on emulator; logcat clean of secrets/payloads.
+- [x] Debug APK installed and launched on emulator; logcat clean of secrets/payloads.
 - [ ] Release APK (arm64 + fat) → `bin/islamic-guide.apk`; AAB → `bin/islamic-guide.aab`; verified with `aapt2` + `apksigner`; SHA-256 recorded.
 - [ ] `docs/ANDROID.md` parity log completed for every row in `CROSS_PLATFORM.md` §9.
 

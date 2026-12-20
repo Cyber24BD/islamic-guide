@@ -212,12 +212,12 @@ wails3 task windows:build        # + linux:package / android:package for targets
 | Local HTTP / MCP server | `internal/server/**`, `internal/mcp/**` | planned | planned | no (disabled; UI reports unavailable) | `internal/platform/server_android.go` |
 | External MCP client | `internal/mcp/client/**` | planned | planned | planned | Same |
 | Backup / restore | `internal/features/backup/**` | planned (folder picker) | planned (folder picker) | planned (sandbox `backups/`, SAF restore) | Shell service branch + `internal/platform` dialogs + data-dir staging |
-| Prayer times / qibla / reminders | `internal/features/prayer/**` (`engine/`), `internal/kernel/scheduler/**` | planned | planned | planned (background local notification) | `internal/platform/notify_android.go`, `sensor_android.go` |
+| Prayer times / qibla / reminders | `internal/features/prayer/**` (`engine/`), `internal/kernel/scheduler/**` | planned | planned | planned (background local notification) | `internal/platform/runtime_android.go` (notifier/lifecycle/compass hooks), `internal/shell/host_android_hooks.go`, `build/android/app/src/main/java/com/wails/app/{CompassSensor,NotificationHelper,BackgroundService}.java` |
 | Worship tracker / daily / journal / tasbih / calendar | `internal/features/<name>/**` | planned | planned | planned | Same |
 | Secure secrets | `internal/kernel/secrets/**`, `internal/platform/secure_*.go` | planned | planned | planned | `secure_android.go` |
 | Data directory | `internal/platform/paths_*.go` | planned | planned | planned | `paths_android.go` |
 | UI / reader / design system | `frontend/src/**` (`lib/**`, `shell/**`, `features/**`) | planned (desktop) | planned (desktop) | planned (mobile drawer + bottom nav) | Shared media queries + back handler |
-| System back | `frontend/src/lib/platform/back.svelte.ts` | n/a | n/a | Closes overlays/drawers/readers first | `MainActivity` back callback dispatches `islamic-guide:back` |
+| System back | `frontend/src/lib/platform/back.svelte.ts` | n/a | n/a | Closes overlays/drawers/readers first; exits at root | `MainActivity` back callback dispatches cancelable `islamic-guide:back`; `App.svelte` calls `preventDefault()` when consumed, else WebView history / `finish()` |
 
 ### 6.1 Widgets across platforms
 

@@ -32,8 +32,19 @@ let mockModule: Promise<typeof import("./mock")> | null = null;
 /** Detects whether the Wails runtime is present. */
 export function inWails(): boolean {
   if (typeof window === "undefined") return false;
-  const w = window as unknown as Record<string, unknown>;
-  return Boolean(w._wails || (w.chrome && (w.chrome as Record<string, unknown>).webview));
+  const w = window as unknown as {
+    _wails?: unknown;
+    wails?: { invoke?: unknown; invokeAsync?: unknown };
+    chrome?: { webview?: unknown };
+  };
+  // Android WebView exposes the origin-scoped window.wails bridge (invoke /
+  // invokeAsync) instead of window._wails; the Wails JS runtime detects it the
+  // same way.
+  return Boolean(
+    w._wails ||
+      (w.wails && (typeof w.wails.invoke === "function" || typeof w.wails.invokeAsync === "function")) ||
+      (w.chrome && w.chrome.webview),
+  );
 }
 
 /** Lazily loads @wailsio/runtime when available. */

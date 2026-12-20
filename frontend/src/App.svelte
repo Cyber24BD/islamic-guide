@@ -38,21 +38,24 @@
     document.title = `${title} · ${t("common.appName")}`;
   });
 
-  function handleBack(): void {
-    if (runTopBackHandler()) return;
+  /** Consumes the back action; returns false only when already at home. */
+  function handleBack(): boolean {
+    if (runTopBackHandler()) return true;
     if (palette.open) {
       palette.hide();
-      return;
+      return true;
     }
     if (assistant.open) {
       assistant.close();
-      return;
+      return true;
     }
     if (app.drawerOpen) {
       app.openDrawer(false);
-      return;
+      return true;
     }
+    const canGoBack = app.stack.length > 0 || app.route.name !== "home";
     app.goBack();
+    return canGoBack;
   }
 
   function onKeydown(e: KeyboardEvent): void {
@@ -114,7 +117,9 @@
       }),
     ];
 
-    const onPlatformBack = () => handleBack();
+    const onPlatformBack = (e: Event) => {
+      if (handleBack()) e.preventDefault();
+    };
     window.addEventListener("islamic-guide:back", onPlatformBack);
 
     return () => {

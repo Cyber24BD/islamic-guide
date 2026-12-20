@@ -11,6 +11,7 @@ func TestHomeDashboardThroughPorts(t *testing.T) {
 	rt := startTestRuntime(t)
 	now := time.Date(2026, 12, 20, 4, 0, 0, 0, time.UTC)
 	rt.SetNow(func() time.Time { return now })
+	rt.Home.SetClock(func() time.Time { return now })
 	rt.Prayer.SetClock(func() time.Time { return now })
 	rt.Daily.SetClock(func() time.Time { return now })
 	rt.Worship.SetClock(func() time.Time { return now })

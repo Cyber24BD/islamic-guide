@@ -2,8 +2,10 @@ package shell
 
 import "embed"
 
-// runMobile is the Android entrypoint placeholder. The full Android host wiring
-// (MainActivity + c-shared library) lives in build/android and is completed in M22.
-func runMobile(_ embed.FS) error {
-	return runAndroidHost()
+// runMobile hands the embedded frontend to the Android host. On Android the
+// MainActivity in build/android starts the c-shared library and Wails'
+// JNI entry point runs main, so the shared runtime disables the loopback
+// server (LocalServerSupported is false there).
+func runMobile(assets embed.FS) error {
+	return runAndroidHost(assets)
 }

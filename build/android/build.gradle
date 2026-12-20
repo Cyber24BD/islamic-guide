@@ -1,0 +1,5 @@
+// Top-level build file. The Android Gradle Plugin version matches the Wails v3
+// Android host template and the cached toolchain used by build/android/scripts.
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}

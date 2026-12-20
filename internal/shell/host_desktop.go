@@ -2,8 +2,11 @@
 
 package shell
 
-import "errors"
+import (
+	"embed"
+	"errors"
+)
 
-func runAndroidHost() error {
+func runAndroidHost(_ embed.FS) error {
 	return errors.New("android host is only available in android builds")
 }

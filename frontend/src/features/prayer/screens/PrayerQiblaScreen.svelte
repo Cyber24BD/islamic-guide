@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { Compass, MapPin, TriangleAlert } from "lucide-svelte";
   import { getQibla } from "../../../lib/api/prayer";
+  import { onEvent } from "../../../lib/api/events";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
   import { bnFloat, toBn } from "../../../lib/i18n/format";
@@ -61,9 +62,23 @@
     }
   }
 
+  interface CompassEvent {
+    heading?: number;
+    accuracy?: number;
+  }
+
   onMount(() => {
     void load();
+    // Native Android host streams the compass as "islamic-guide:compass";
+    // browsers and desktop fall back to DeviceOrientation / manual bearing.
+    const offCompass = onEvent<CompassEvent>("islamic-guide:compass", (p) => {
+      if (!p || typeof p.heading !== "number" || !Number.isFinite(p.heading)) return;
+      heading = ((p.heading % 360) + 360) % 360;
+      compassAvailable = true;
+      compassError = "";
+    });
     return () => {
+      offCompass();
       window.removeEventListener("deviceorientationabsolute", onOrientation as EventListener);
       window.removeEventListener("deviceorientation", onOrientation as EventListener);
     };
