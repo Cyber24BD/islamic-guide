@@ -13,6 +13,7 @@ import (
 	"islamic-guide/internal/features/backup"
 	"islamic-guide/internal/features/journal"
 	"islamic-guide/internal/kernel/events"
+	"islamic-guide/internal/kernel/scheduler"
 )
 
 func TestBackupRestoreRoundTripRuntime(t *testing.T) {
@@ -207,17 +208,29 @@ func TestScheduledBackupRunsOnStartupWhenStale(t *testing.T) {
 	if len(items) == 0 || items[0].Trigger != backup.TriggerScheduled {
 		t.Fatalf("startup stale check did not create a scheduled backup: %+v err=%v", items, err)
 	}
+	var job scheduler.Status
 	foundJob := false
 	for _, st := range rt2.Scheduler.Statuses() {
 		if st.Name == "backup_auto" {
 			foundJob = true
-			if st.RunCount < 1 || st.LastError != "" {
-				t.Fatalf("backup_auto job status = %+v", st)
-			}
+			job = st
 		}
 	}
 	if !foundJob {
 		t.Fatalf("backup_auto job not registered: %+v", rt2.Scheduler.Statuses())
+	}
+	// The backup file can become visible just before the job runner records its
+	// completion status, so wait for the scheduler counter to settle.
+	for time.Now().Before(deadline) && (job.RunCount < 1 || job.LastError != "") {
+		time.Sleep(100 * time.Millisecond)
+		for _, st := range rt2.Scheduler.Statuses() {
+			if st.Name == "backup_auto" {
+				job = st
+			}
+		}
+	}
+	if job.RunCount < 1 || job.LastError != "" {
+		t.Fatalf("backup_auto job status = %+v", job)
 	}
 	status, err := rt2.Backup.Status()
 	if err != nil {
