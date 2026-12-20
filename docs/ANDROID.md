@@ -42,15 +42,15 @@ dispatch.
 
 ### Release packaging (local, 2026-12-20)
 
-- `androidtool compile -arch arm64 -production=true` → `jniLibs/arm64-v8a/libwails.so` (28,645,824 bytes);
-  `compile -arch amd64 -production=true -clean=false` → `jniLibs/x86_64/libwails.so` (29,810,704 bytes).
+- `androidtool compile -arch arm64 -production=true` → `jniLibs/arm64-v8a/libwails.so` (28,718,688 bytes);
+  `compile -arch amd64 -production=true -clean=false` → `jniLibs/x86_64/libwails.so` (29,887,536 bytes).
   Production tags: `production,android,sqlite_fts5` with `-trimpath -ldflags=-w -s`; release logger discards logs.
-- Rebuilt 2026-12-20 16:13 with `time/tzdata` embedded (`internal/app/tzdata.go`) so `time.LoadLocation` works on
-  Android builds whose system tzdata is not readable through Go's Android paths (fixes prayer screen generic error).
-- `androidtool assemble -variant release -type apk` → `bin/islamic-guide.apk` (63,798,358 bytes,
-  SHA-256 `51c8720577b1e96fef7282e2d52e18cfb620714161e4b6b7a6769743f76de752`).
-- `androidtool assemble -variant release -type aab` → `bin/islamic-guide.aab` (40,670,889 bytes,
-  SHA-256 `eab70dd7c3527f98c8d99d9208484dc67ffb1baf4f572f15dc6c9c5967381778`).
+- Rebuilt 2026-12-20 16:51 from current code (custom duas + rebuilt dua pack with Bangla transliteration, prayer home
+  enrichment, journal markdown editor, installed-pack tiles, `time/tzdata` embedded via `internal/app/tzdata.go`).
+- `androidtool assemble -variant release -type apk` → `bin/islamic-guide.apk` (63,940,726 bytes,
+  SHA-256 `c4e0df839f22ed2f3b837e19b378f47b9c4a356edea2e810b54558415cf380b3`).
+- `androidtool assemble -variant release -type aab` → `bin/islamic-guide.aab` (40,711,589 bytes,
+  SHA-256 `77304aee7ef9554c2bee13f489790db4548be0c85aa74b40597ae787e819b1e4`).
 - Both archives contain `arm64-v8a` + `x86_64` `libwails.so` (APK paths `lib/…`, AAB paths `base/lib/…`).
 - `aapt2 dump badging`: `package: name='com.islamicguide.app' versionCode='1' versionName='0.1.0'`,
   `targetSdkVersion:'35'`, `application-label:'ইসলামিক সহায়িকা'`,
