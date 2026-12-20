@@ -3,6 +3,8 @@
 Android packaging is driven by `build/android/` (Gradle host, `com.wails.app` Java package, application ID
 `com.islamicguide.app`) and `build/android/scripts/androidtool`. This log is updated as each parity row is
 verified on an emulator/device. Rows not yet executed on hardware are marked **implemented (unverified)**.
+CI builds the debug APK, fat release APK and AAB via `.github/workflows/android.yml` on `v*` tags or manual
+dispatch.
 
 | Parity row | Desktop | Android implementation | Status |
 |---|---|---|---|
@@ -16,6 +18,7 @@ verified on an emulator/device. Rows not yet executed on hardware are marked **i
 | Reminders | In-app toast + optional notify hook | In-app toast in foreground; `NotificationHelper` (`wails_default` channel, POST_NOTIFICATIONS prompt) for background; `x-guidance` foreground service bridge | scheduler tested; Android notification unverified |
 | Compass/qibla | Manual bearing graphic | `CompassSensor` (rotation-vector → `islamic-guide:compass` event) + manual fallback | manual fallback verified; sensor unverified (emulator has no rotation-vector sensor) |
 | Haptics | No-op | `Haptics` patterns via `application.Android.Haptic`; WebView `navigator.vibrate` fallback | host hooks wired; not yet exercised on emulator |
+| Release packaging | Portable exe + NSIS; binary/deb/AppImage | Fat release APK + AAB built with `androidtool`; CI workflow `android.yml` | verified locally (debug-keystore fallback, v2 signature); arm64+x86_64 libs; real-keystore signing + CI run pending |
 | Widgets | Shared desktop windows (Wails) | Java AppWidget providers read `<dataDir>/widgets/*.json` | snapshot files + layouts scaffolded; launcher QC pending |
 
 ## Emulator verification log (2026-12-20)
@@ -37,10 +40,28 @@ verified on an emulator/device. Rows not yet executed on hardware are marked **i
   `onDestroy`); relaunch reused the same PID and served assets immediately.
 - Logcat clean of secrets/payloads; only the expected `custom.js` not-found debug line.
 
+### Release packaging (local, 2026-12-20)
+
+- `androidtool compile -arch arm64 -production=true` → `jniLibs/arm64-v8a/libwails.so` (27,944,704 bytes);
+  `compile -arch amd64 -production=true -clean=false` → `jniLibs/x86_64/libwails.so` (29,090,096 bytes).
+  Production tags: `production,android,sqlite_fts5` with `-trimpath -ldflags=-w -s`; release logger discards logs.
+- `androidtool assemble -variant release -type apk` → `bin/islamic-guide.apk` (62,373,238 bytes,
+  SHA-256 `184d2e8c9b2013fa93db528666902f40df6230ad3bf6723fcb9a0ed6ef3c46bc`).
+- `androidtool assemble -variant release -type aab` → `bin/islamic-guide.aab` (40,299,569 bytes,
+  SHA-256 `a39c09f6ec86d5ee54ed74fcb5615bfe1ab631b4167710a46e955218891c365a`).
+- Both archives contain `arm64-v8a` + `x86_64` `libwails.so` (APK paths `lib/…`, AAB paths `base/lib/…`).
+- `aapt2 dump badging`: `package: name='com.islamicguide.app' versionCode='1' versionName='0.1.0'`,
+  `targetSdkVersion:'35'`, `application-label:'ইসলামিক সহায়িকা'`,
+  `native-code: 'arm64-v8a' 'x86_64'`.
+- `apksigner verify --verbose --print-certs`: Verifies; APK Signature Scheme v2 true; 1 signer
+  `CN=Android Debug` (debug-keystore fallback — no `ANDROID_KEYSTORE_FILE` set on this host, not Play-ready).
+- `.github/workflows/android.yml` repeats these steps on `ubuntu-latest` with SDK 35 / build-tools 35.0.0 /
+  NDK 26.3.11579264 and optional release-keystore secrets; first run happens on tag push.
+
 ## Remaining Android verification
 
-- Release packaging: `android:package` (arm64), `android:package:fat`, `android:bundle`; `apksigner verify`,
-  SHA-256 recording in `docs/RELEASE.md`.
+- Release signing with a real keystore (`ANDROID_KEYSTORE_FILE` + password/alias env); Play Store upload via AAB.
+- CI run of `.github/workflows/android.yml` (not run locally; no remote/tag yet).
 - Keystore secure store round-trip (AI provider key), SAF restore end-to-end, background reminder
   notification on a real device/emulator, compass sensor on hardware, tasbih haptics, widget launchers.
 - Phone-width sweep of all screens at 360/390/412 px in light + dark on the emulator WebView.

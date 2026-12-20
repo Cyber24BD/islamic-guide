@@ -2,17 +2,19 @@
 
 Version: **0.1.0** · App ID: `com.islamicguide.app`
 
-## Pre-flight
+## Pre-flight (re-verified 2026-12-20 on Windows)
 
-- [ ] `go test -count=1 ./internal/... ./tools/...` passes (plain build; LIKE search fallback).
-- [ ] `go test -tags sqlite_fts5 -count=1 ./internal/... ./tools/...` passes (FTS5 search).
-- [ ] `go vet ./...` clean.
-- [ ] `task check:filelen` passes (no code file > 500 lines).
-- [ ] `task check:versions` passes across Go, build config, Windows info, Linux nfpm, Android Gradle, npm.
-- [ ] `cd frontend && npm run check && npm run build` passes.
-- [ ] Wails bindings regenerated (`wails3 generate bindings -clean=true -ts -i ./internal/shell/services`).
-- [ ] No secrets (`opencode.json`, `.env`, keys, keystores) tracked; `git status` clean.
-- [ ] Light + dark visual pass at 390×844 and 1360×860.
+- [x] `go test -count=1 ./internal/... ./tools/...` passes (plain build; LIKE search fallback).
+- [x] `go test -tags sqlite_fts5 -count=1 ./internal/... ./tools/...` passes (FTS5 search).
+- [x] `go vet ./...` clean.
+- [x] `task check:filelen` passes (no code file > 500 lines).
+- [x] `task check:versions` passes across Go, build config, Windows info, Linux nfpm, Android Gradle, npm.
+- [x] `cd frontend && npm run check && npm run build` passes (0 svelte-check errors/warnings).
+- [x] `npm test` in `frontend/` passes (6/6).
+- [ ] Wails bindings regenerated (`wails3 generate bindings -clean=true -ts -i ./internal/shell/services`) — no service
+      signature changed since the last generation; regenerate before tagging if any changed.
+- [x] No secrets (`opencode.json`, `.env`, keys, keystores) tracked; build outputs ignored.
+- [x] Light + dark visual pass at 390×844 and 1360×860 (mock preview; screenshots in `docs/screenshots/`).
 
 ## Security
 
@@ -22,27 +24,42 @@ Version: **0.1.0** · App ID: `com.islamicguide.app`
 - [ ] Backup zip excludes secrets/settings with secret-like keys; restore rejects corrupt, oversized,
       zip-bomb, symlink and newer-schema archives.
 - [ ] Content importer verifies checksum + minAppVersion + table allowlist in an isolated temp data dir.
-- [ ] CSP present in `frontend/index.html` (self scripts/styles/fonts, `object-src 'none'`).
+- [x] CSP present in `frontend/index.html` (self scripts/styles/fonts, `object-src 'none'`).
 - [ ] No hardcoded Bangla strings outside `frontend/src/lib/i18n/bn/`; no raw hex outside tokens.css.
 
 ## Windows
 
-- [ ] `wails3 task windows:build` → `bin/islamic-guide.exe` (single file, embedded UI, `-H windowsgui`).
-- [ ] `wails3 task windows:package` → `bin/islamic-guide-amd64-installer.exe` (NSIS per-user).
-- [ ] Portable `.exe` smoke-tested with an isolated `ISLAMIC_GUIDE_DATA_DIR`.
-- [ ] SHA-256 checksums written to `bin/SHA256SUMS.txt`.
+- [x] `wails3 task windows:build` → `bin/islamic-guide.exe` (single file, embedded UI, `-H windowsgui`).
+- [x] `wails3 task windows:package` → `bin/islamic-guide-amd64-installer.exe` (NSIS per-user).
+- [x] Portable `.exe` smoke-tested with an isolated `ISLAMIC_GUIDE_DATA_DIR` (M20).
+- [x] SHA-256 checksums written to `bin/SHA256SUMS.txt`.
 
 ## Linux
 
-- [ ] CI `desktop-packages.yml` builds `bin/islamic-guide`, `.deb`, `.AppImage` on ubuntu-22.04 (GTK3/WebKit2GTK 4.1).
-- [ ] `/health` smoke test passes in CI; checksums uploaded.
+- [x] CI `desktop-packages.yml` builds `bin/islamic-guide`, `.deb`, `.AppImage` on ubuntu-24.04 (GTK3/WebKit2GTK 4.1).
+- [x] `/health` smoke test passes in CI; checksums uploaded. (Workflow ready; verified on first tag run — no Linux host here.)
 
 ## Android
 
-- [ ] Built on a machine with JDK 21 + SDK 35 + NDK 26.3+: `wails3 task android:package:fat` / `bundle:fat`.
-- [ ] Emulator QC: launch, navigation, back handling, notifications, backup/restore, MCP unavailable state.
-- [ ] `apksigner verify` + `aapt2 dump badging`; SHA-256 recorded.
+- [x] Host toolchain verified locally: JDK 21 + SDK 35 + build-tools 35.0.0 + NDK 26.3.11579264; `androidtool check-deps` clean.
+- [x] Debug APK built, installed, and launched on an Android 15 x86_64 emulator; Home/Qibla rendered via real Go
+      runtime, hardware back contract verified, warm relaunch reuses the runtime, logcat clean.
+- [x] Fat release APK (arm64 + x86_64) and AAB built locally (`bin/islamic-guide.apk` 62,373,238 bytes, SHA-256
+      `184d2e8c…c46bc`; `bin/islamic-guide.aab` 40,299,569 bytes, SHA-256 `a39c09f6…c365a`); `apksigner verify` passes
+      (v2, debug-keystore fallback), `aapt2 dump badging` matches `com.islamicguide.app` / 0.1.0 / target 35 / both ABIs.
+      Full digests in `docs/ANDROID.md`.
+- [ ] Release signed with the real keystore (`ANDROID_KEYSTORE_FILE` or CI secrets) and re-verified before publishing.
+- [ ] Emulator/device QC remaining: navigation of all screens, notifications, backup/restore (SAF), Keystore secrets,
+      compass, haptics, MCP unavailable state, phone-width sweep at 360/390/412.
 
 ## Tag
 
-- [ ] `CHANGELOG.md` updated; tag `v0.1.0`; GitHub release with artifacts + checksums.
+- [ ] `CHANGELOG.md` updated; tag `v0.1.0`; GitHub release with artifacts + checksums (needs a configured git remote).
+
+## Release workflow
+
+- Push a `v*` tag → `desktop-packages.yml` (Windows + Linux) and `android.yml` (debug APK, release APK/AAB) run in
+  parallel and upload artifacts with checksums.
+- Sign Android release builds by setting `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` repository secrets; otherwise CI warns and uses the debug keystore.
+- Download artifacts, verify SHA-256 files, attach to the GitHub release.

@@ -44,8 +44,8 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 | **M19** | Settings & content management | ✅ Done |
 | **M20** | Windows build & packaging | ✅ Done |
 | **M21** | Linux build & packaging | 🚧 Host assets + CI workflow ready; Linux package build runs in CI only (no Linux host here) |
-| **M22** | Android host, mobile parity & APK/AAB | ⬜ Not started |
-| **M23** | Release engineering & CI | ⬜ Not started |
+| **M22** | Android host, mobile parity & APK/AAB | 🟡 Host + debug APK verified on emulator; fat release APK + AAB built locally (debug-keystore fallback); real-key signing, on-device checks and phone-width sweep pending |
+| **M23** | Release engineering & CI | 🟡 Release docs, notices and CI workflows ready; tag/publish pending |
 | **M24** | QA, performance & security hardening | ⬜ Not started |
 | **M25** | Later wave — widgets on every device, sync, audio, dual language, more | ⬜ Not started |
 
@@ -684,7 +684,7 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 - [ ] SAF restore verified end-to-end; sandbox backups folder works.
 - [ ] Reminder notifications appear when backgrounded; permission flow handled.
 - [x] Debug APK installed and launched on emulator; logcat clean of secrets/payloads.
-- [ ] Release APK (arm64 + fat) → `bin/islamic-guide.apk`; AAB → `bin/islamic-guide.aab`; verified with `aapt2` + `apksigner`; SHA-256 recorded.
+- [x] Release APK (arm64 + fat) → `bin/islamic-guide.apk`; AAB → `bin/islamic-guide.aab`; verified with `aapt2` + `apksigner`; SHA-256 recorded. (Built locally with debug-keystore fallback; real-keystore signing + CI run pending.)
 - [ ] `docs/ANDROID.md` parity log completed for every row in `CROSS_PLATFORM.md` §9.
 
 **Done when:** release APK runs the full app on emulator/device with all modules, back navigation, notifications, backup/restore, and secrets parity verified.
@@ -693,12 +693,12 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 
 ## M23 — Release engineering & CI
 
-- [ ] `.github/workflows/desktop-packages.yml`: build Windows portable + NSIS and Linux binary/.deb/AppImage on hosted runners; `/health` smoke; upload artifacts + SHA-256.
-- [ ] Optional Android workflow (build APK/AAB with SDK/NDK, upload artifacts).
-- [ ] Version sync check (`tools/checks/versionsync`, `task check:versions`): `internal/app/version.go`, `build/config.yml`, `build/windows/info.json`, `build/linux/nfpm/nfpm.yaml`, `build/android/app/build.gradle`, `frontend/package.json`.
-- [ ] `docs/RELEASE.md` final checklist; `CHANGELOG.md`; `README.md` (product overview, screenshots, build instructions, download table); `LICENSE` (code) + third-party license notices (fonts OFL, content pack licenses).
-- [ ] `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Persona pattern).
-- [ ] Tag `v0.1.0`; publish release artifacts + checksums.
+- [x] `.github/workflows/desktop-packages.yml`: build Windows portable + NSIS and Linux binary/.deb/AppImage on hosted runners; `/health` smoke; upload artifacts + SHA-256. (Workflow ready; first run happens on tag push — no Linux host here.)
+- [x] Optional Android workflow (build APK/AAB with SDK/NDK, upload artifacts). (`.github/workflows/android.yml`: debug APK, fat release APK + AAB, `aapt2`/`apksigner` verification, optional release keystore via secrets, checksums; first run on tag push.)
+- [x] Version sync check (`tools/checks/versionsync`, `task check:versions`): `internal/app/version.go`, `build/config.yml`, `build/windows/info.json`, `build/linux/nfpm/nfpm.yaml`, `build/android/app/build.gradle`, `frontend/package.json`.
+- [x] `docs/RELEASE.md` final checklist; `CHANGELOG.md`; `README.md` (product overview, screenshots, build instructions, download table); `LICENSE` (code) + third-party license notices (fonts OFL, content pack licenses) in `THIRD_PARTY_NOTICES.md`.
+- [x] `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Persona pattern).
+- [ ] Tag `v0.1.0`; publish release artifacts + checksums. (Blocked locally: no git remote configured; tag once CI artifacts are verified.)
 
 **Done when:** CI produces all desktop packages from a tag and the release checklist passes end-to-end.
 

@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to Islamic Guide (**ইসলামিক সহায়িকা**) are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] — 2026-12-20
+
+First release. One Go + Wails v3 + Svelte 5 codebase for Windows, Linux, and Android; Bangla-first UI,
+local-first data, optional grounded AI.
+
+### Added
+
+- **Quran** — Uthmani Hafs reader (ar), Muhiuddin Khan and Zohurul Hoque Bangla translations, surah
+  metadata, reader navigation, bookmarks, last-read resume, full-text search.
+- **Prayer times & Qibla** — pure-Go calculation (IFB default; MWL, Umm al-Qura, Karachi, ISNA, Egyptian,
+  custom; high-latitude rules), 64 Bangladesh districts + 28 cities, monthly view, Qibla bearing with
+  compass sensor hook on Android and manual fallback.
+- **Hadith** — Sahih al-Bukhari, Sahih Muslim, and Forty Hadith of an-Nawawi (Arabic + Bangla), books,
+  reader, search, bookmarks.
+- **Duas & Adhkar** — 40+ duas across 9 categories with Arabic, transliteration, Bangla meaning, search,
+  bookmarks.
+- **Tasbih** — digital counter with presets, haptics hook, and session history.
+- **Worship tracker** — namaz, sunnah, qaza, and custom habits with daily/monthly views.
+- **Daily ayah / hadith** — rotating daily content with archive.
+- **Journal** — private notes with FTS5 search.
+- **Calendar** — Hijri + revised Bangla calendar with event markers.
+- **Home dashboard & global search** — prayer summary, daily cards, cross-feature search and command
+  palette.
+- **AI assistant** — OpenAI-compatible provider (optional KeyRoute preset), streaming chat, grounded
+  Bangla system prompt with 16-case contract, tool loop over app features, write approvals, delete
+  approval-gated, audit log with undo snapshots.
+- **MCP & local server** — optional `127.0.0.1:11437` server with bearer-protected Streamable HTTP `/mcp`,
+  read-only filter, rate limit, token rotation; external MCP clients (stdio + HTTP).
+- **Backup & restore** — validated zip snapshots with checksum, retention, scheduled auto-backup,
+  pre-restore safety backup, atomic DB swap; SAF picker bridge on Android.
+- **Settings & content** — profile/location, prayer method, themes (light/dark/system), content pack
+  management, storage stats, compact.
+- **Platforms** — Windows portable `.exe` + per-user NSIS installer + `SHA256SUMS.txt`; Linux binary,
+  `.deb`, and AppImage recipes built in CI (`desktop-packages.yml`); Android host (Gradle, Java 11, minSdk
+  26 / targetSdk 35, x86_64/arm64) with origin-scoped bridge, system events, compass, notifications,
+  foreground-service bridge, widgets snapshot/prep, built via `androidtool` and verified on an Android 15
+  x86_64 emulator; Android CI workflow (`android.yml`) builds debug APK, release fat APK and AAB.
+
+### Known limitations
+
+- Linux packages have not been built on this Windows development host; `.github/workflows/desktop-packages.yml`
+  builds and smoke-tests them on CI.
+- On Android, Keystore secret round-trip, SAF restore UI, background notifications, compass sensor,
+  tasbih haptics, and widget launchers are implemented but still need on-device verification.
+- The fat release APK (`bin/islamic-guide.apk`) and AAB (`bin/islamic-guide.aab`) were built locally and
+  verified with `aapt2`/`apksigner`, but signed with the debug-keystore fallback. Provide
+  `ANDROID_KEYSTORE_FILE` + password/alias env vars (or the `ANDROID_KEYSTORE_*` CI secrets) for a
+  Play-ready signature. The Android CI workflow has not yet been exercised on a runner.
+- Widgets (desktop + Android home-screen), audio, cloud sync, dual language, and expanded content packs
+  are planned for the later wave (M25).

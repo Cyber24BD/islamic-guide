@@ -2,7 +2,7 @@
 
 **ইসলামিক সহায়িকা** — a local-first Islamic guidance app for Windows, Linux, and Android (APK) with AI support, built from one Go + Svelte codebase (the same architecture as Persona).
 
-> **Status:** architecture documentation complete (M0). No application code yet — work continues through [ROADMAP.md](ROADMAP.md) starting at M1.
+> **Status:** v0.1.0 feature-complete across backend and frontend; Windows packaging built locally, Linux and Android packages build in CI (`.github/workflows/desktop-packages.yml`, `android.yml`), Android debug host verified on an emulator. Release tag/publish and remaining QA (M24) are in progress — see [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md).
 
 | Document | What it covers |
 |---|---|
