@@ -24,6 +24,31 @@ export const collections: MockCollection[] = [
     hadithCount: 7459, bookCount: 56, bundled: false, packId: "hadith-muslim",
   },
   {
+    id: "abudawud", nameBn: "সুনানে আবু দাউদ", nameAr: "سنن أبي داود", authorBn: "ইমাম আবু দাউদ সুলাইমান ইবনুল আশ'আস (রহ.)",
+    descriptionBn: "আহকাম ও ফিকহের হাদিসে সমৃদ্ধ বিখ্যাত সুনান গ্রন্থ।",
+    hadithCount: 5274, bookCount: 43, bundled: false, packId: "hadith-abudawud",
+  },
+  {
+    id: "tirmidhi", nameBn: "জামি' আত-তিরমিজি", nameAr: "جامع الترمذي", authorBn: "ইমাম আবু ঈসা মুহাম্মদ আত-তিরমিজি (রহ.)",
+    descriptionBn: "হাদিসের পাশাপাশি মান ও ফিকহি মন্তব্যসহ তিরমিজির বিখ্যাত সংকলন।",
+    hadithCount: 3998, bookCount: 49, bundled: false, packId: "hadith-tirmidhi",
+  },
+  {
+    id: "nasai", nameBn: "সুনানে আন-নাসাই", nameAr: "سنن النسائي", authorBn: "ইমাম আহমদ ইবনু শু'আইব আন-নাসাই (রহ.)",
+    descriptionBn: "ইমাম নাসাইয়ের বিখ্যাত সুনান; সহিহ হাদিসের সমৃদ্ধ সংকলন।",
+    hadithCount: 5765, bookCount: 51, bundled: false, packId: "hadith-nasai",
+  },
+  {
+    id: "ibnmajah", nameBn: "সুনানে ইবনে মাজাহ", nameAr: "سنن ابن ماجه", authorBn: "ইমাম ইবনু মাজাহ আল-কাজউইনি (রহ.)",
+    descriptionBn: "কুতুবুস সিত্তার অন্যতম; ইবনু মাজাহর সুনান সংকলন।",
+    hadithCount: 4343, bookCount: 38, bundled: false, packId: "hadith-ibnmajah",
+  },
+  {
+    id: "malik", nameBn: "মুয়াত্তা ইমাম মালিক", nameAr: "موطأ الإمام مالك", authorBn: "ইমাম মালিক ইবনু আনাস (রহ.)",
+    descriptionBn: "ইমাম মালিকের মুয়াত্তা; মদিনার আমল ও হাদিসের প্রাচীন সংকলন।",
+    hadithCount: 1858, bookCount: 61, bundled: false, packId: "hadith-malik",
+  },
+  {
     id: "nawawi", nameBn: "ইমাম নববীর চল্লিশ হাদিস", nameAr: "الأربعون النووية", authorBn: "ইমাম ইয়াহইয়া নববী (রহ.)",
     descriptionBn: "দ্বীনের মূলনীতি সংবলিত চল্লিশটি গুরুত্বপূর্ণ হাদিসের সংকলন।",
     hadithCount: 42, bookCount: 1, bundled: false, packId: "hadith-nawawi",
@@ -47,6 +72,17 @@ export const books: MockBook[] = [
   { collectionId: "bukhari", bookNumber: 66, nameBn: "কুরআনের ফজিলত", nameEn: "Virtues of the Quran", hadithCount: 12 },
   { collectionId: "bukhari", bookNumber: 78, nameBn: "আদব", nameEn: "Good Manners", hadithCount: 40 },
   { collectionId: "bukhari", bookNumber: 97, nameBn: "তাওহিদ", nameEn: "Oneness of Allah", hadithCount: 25 },
+  { collectionId: "abudawud", bookNumber: 1, nameBn: "পবিত্রতা (কিতাবুত তাহারাহ)", nameEn: "Purification (Kitab Al-Taharah)", hadithCount: 390 },
+  { collectionId: "abudawud", bookNumber: 2, nameBn: "নামাজ (কিতাবুস সালাত)", nameEn: "Prayer (Kitab Al-Salat)", hadithCount: 700 },
+  { collectionId: "tirmidhi", bookNumber: 1, nameBn: "পবিত্রতা", nameEn: "The Book on Purification", hadithCount: 148 },
+  { collectionId: "tirmidhi", bookNumber: 2, nameBn: "নামাজ", nameEn: "The Book on Salat (Prayer)", hadithCount: 500 },
+  { collectionId: "nasai", bookNumber: 1, nameBn: "পবিত্রতা", nameEn: "The Book of Purification", hadithCount: 324 },
+  { collectionId: "nasai", bookNumber: 2, nameBn: "পানি", nameEn: "The Book of Water", hadithCount: 120 },
+  { collectionId: "ibnmajah", bookNumber: 1, nameBn: "সুন্নাহ", nameEn: "The Book of the Sunnah", hadithCount: 266 },
+  { collectionId: "ibnmajah", bookNumber: 2, nameBn: "পবিত্রতা ও তার সুন্নাহ", nameEn: "The Book of Purification and its Sunnah", hadithCount: 500 },
+  { collectionId: "malik", bookNumber: 1, nameBn: "নামাজের ওয়াক্ত", nameEn: "The Times of Prayer", hadithCount: 31 },
+  { collectionId: "malik", bookNumber: 2, nameBn: "পবিত্রতা", nameEn: "Purity", hadithCount: 116 },
+  { collectionId: "nawawi", bookNumber: 1, nameBn: "চল্লিশ হাদিস", nameEn: "Forty Hadith", hadithCount: 42 },
 ];
 
 export interface MockHadith {
@@ -75,7 +111,9 @@ const h = (
 };
 
 export const bukhariHadiths: MockHadith[] = [
-  h("1", 1, "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى", "নিশ্চয়ই আমলসমূহ নিয়তের উপর নির্ভরশীল এবং প্রত্যেক ব্যক্তি তাই পাবে যা সে নিয়ত করেছে।"),
+  h("1", 1,
+    "حَدَّثَنَا الْحُمَيْدِيُّ عَبْدُ اللَّهِ بْنُ الزُّبَيْرِ، قَالَ: حَدَّثَنَا سُفْيَانُ، قَالَ: حَدَّثَنَا يَحْيَى بْنُ سَعِيدٍ الْأَنْصَارِيُّ، قَالَ: أَخْبَرَنِي مُحَمَّدُ بْنُ إِبْرَاهِيمَ التَّيْمِيُّ، أَنَّهُ سَمِعَ عَلْقَمَةَ بْنَ وَقَّاصٍ اللَّيْثِيَّ، يَقُولُ: سَمِعْتُ عُمَرَ بْنَ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ عَلَى الْمِنْبَرِ، قَالَ: سَمِعْتُ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَقُولُ: «إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى. فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ فَهِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ، وَمَنْ كَانَتْ هِجْرَتُهُ لِدُنْيَا يُصِيبُهَا أَوِ امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ».",
+    "আল্লাহ তা'আলা বলেন: ﴿إِنَّا أَوْحَيْنَا إِلَيْكَ كَمَا أَوْحَيْنَا إِلَى نُوحٍ وَالنَّبِيِّينَ مِنْ بَعْدِهِ﴾ — নিশ্চয়ই আমি আপনার প্রতি ওহি পাঠিয়েছি যেরূপ নূহ ও তাঁর পরবর্তী নবীদের প্রতি পাঠিয়েছি। ‘আলকামাহ ইবনু ওয়াক্কাস আল-লাইসি (রহ.) হতে বর্ণিত। আমি ‘উমার ইবনুল খাত্তাব (রাঃ)-কে মিম্বারের উপর দাঁড়িয়ে বলতে শুনেছি: আমি আল্লাহর রাসূল সাল্লাল্লাহু আলাইহি ওয়াসাল্লামকে বলতে শুনেছি: কাজের প্রতিফল নিয়ত অনুযায়ী হয়। আর মানুষ তাই পাবে যা সে নিয়ত করেছে। তাই যার হিজরত আল্লাহ ও তাঁর রাসূলের দিকে হবে, তার হিজরত আল্লাহ ও তাঁর রাসূলের দিকেই গণ্য হবে। আর যার হিজরত দুনিয়ার কোনো কিছু লাভের জন্য বা কোনো নারীকে বিয়ে করার জন্য হবে, তার হিজরত তাই-ই হবে যার উদ্দেশ্যে সে হিজরত করেছে।"),
   h("8", 2, "بُنِيَ الْإِسْلَامُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ وَإِقَامِ الصَّلَاةِ وَإِيتَاءِ الزَّكَاةِ وَالْحَجِّ وَصَوْمِ رَمَضَانَ", "ইসলামের ভিত্তি পাঁচটি: আল্লাহ ছাড়া কোনো ইলাহ নেই ও মুহাম্মদ (সা.) আল্লাহর রাসূল—এই সাক্ষ্য দেওয়া, নামাজ প্রতিষ্ঠা করা, যাকাত দেওয়া, হজ করা এবং রমজানের রোজা রাখা।"),
   h("10", 2, "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ", "প্রকৃত মুসলিম সেই ব্যক্তি, যার জিহ্বা ও হাত থেকে অন্য মুসলিমরা নিরাপদ থাকে।"),
   h("13", 2, "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "তোমাদের কেউ ততক্ষণ পূর্ণ মুমিন হতে পারবে না, যতক্ষণ না সে তার ভাইয়ের জন্য তা-ই পছন্দ করে যা সে নিজের জন্য পছন্দ করে।"),
@@ -90,12 +128,71 @@ export function hadithsForCollection(collectionId: string): MockHadith[] {
   if (collectionId === "bukhari") return bukhariHadiths;
   const col = collections.find((c) => c.id === collectionId);
   if (!col) return [];
+  if (collectionId === "nawawi") {
+    return [
+      {
+        collectionId, collectionName: col.nameBn, hadithNumber: "1", arabicNumber: "1",
+        bookNumber: 1, bookNameBn: "চল্লিশ হাদিস",
+        textAr: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى", textBn: "নিশ্চয়ই আমলসমূহ নিয়তের উপর নির্ভরশীল এবং প্রত্যেক ব্যক্তি তাই পাবে যা সে নিয়ত করেছে।",
+        grade: "Sahih", reference: `${col.nameBn} ১`,
+      },
+    ];
+  }
+  const bk = books.filter((b) => b.collectionId === collectionId);
+  const first = bk[0]?.bookNumber ?? 1;
+  const second = bk[1]?.bookNumber ?? first;
+  const samples: Record<string, { ar1: string; bn1: string; ar2: string; bn2: string }> = {
+    muslim: {
+      ar1: "إِنَّمَا الدِّينُ النَّصِيحَةُ. قُلْنَا: لِمَنْ؟ قَالَ: لِلَّهِ وَلِكِتَابِهِ وَلِرَسُولِهِ وَلِأَئِمَّةِ الْمُسْلِمِينَ وَعَامَّتِهِمْ.",
+      bn1: "দ্বীন হলো কল্যাণকামিতা। আমরা জিজ্ঞেস করলাম: কার জন্য? তিনি বললেন: আল্লাহর জন্য, তাঁর কিতাবের জন্য, তাঁর রাসূলের জন্য, মুসলিমদের নেতৃস্থানীয়দের জন্য এবং তাদের সাধারণ মানুষের জন্য।",
+      ar2: "الطُّهُورُ شَطْرُ الْإِيمَانِ، وَالْحَمْدُ لِلَّهِ تَمْلَأُ الْمِيزَانَ.",
+      bn2: "পবিত্রতা ঈমানের অর্ধেক। আর আলহামদুলিল্লাহ আমলের পাল্লা পূর্ণ করে দেয়।",
+    },
+    abudawud: {
+      ar1: "بُنِيَ الْإِسْلَامُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلَاةِ، وَإِيتَاءِ الزَّكَاةِ، وَصَوْمِ رَمَضَانَ، وَحَجِّ الْبَيْتِ.",
+      bn1: "ইসলামের ভিত্তি পাঁচটি: আল্লাহ ছাড়া কোনো উপাস্য নেই ও মুহাম্মদ (সা.) আল্লাহর রাসূল—এই সাক্ষ্য দেওয়া, নামাজ কায়েম করা, যাকাত দেওয়া, রমজানের রোজা রাখা এবং পবিত্র ঘরের হজ করা।",
+      ar2: "لَا ضَرَرَ وَلَا ضِرَارَ.",
+      bn2: "নিজের ক্ষতি করা যাবে না এবং অন্যকে ক্ষতিগ্রস্ত করা যাবে না।",
+    },
+    tirmidhi: {
+      ar1: "إِنَّ اللَّهَ جَمِيلٌ يُحِبُّ الْجَمَالَ، وَيُحِبُّ مَعَالِيَ الْأَخْلَاقِ، وَيَكْرَهُ سَفْسَافَهَا.",
+      bn1: "নিশ্চয়ই আল্লাহ সুন্দর, তিনি সৌন্দর্য পছন্দ করেন এবং উত্তম চরিত্র পছন্দ করেন; তিনি নিচু চরিত্র অপছন্দ করেন।",
+      ar2: "مَنْ لَا يَرْحَمْ لَا يُرْحَمْ.",
+      bn2: "যে দয়া করে না, তাকে দয়া করা হয় না।",
+    },
+    nasai: {
+      ar1: "إِنَّ اللَّهَ لَا يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ، وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ.",
+      bn1: "নিশ্চয়ই আল্লাহ তোমাদের চেহারা ও সম্পদের দিকে দেখেন না; বরং তোমাদের অন্তর ও আমলের দিকে দেখেন।",
+      ar2: "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ.",
+      bn2: "প্রকৃত মুসলিম সেই ব্যক্তি, যার জিহ্বা ও হাত থেকে অন্য মুসলিমরা নিরাপদ থাকে।",
+    },
+    ibnmajah: {
+      ar1: "طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ.",
+      bn1: "জ্ঞান অর্জন প্রত্যেক মুসলিমের উপর ফরজ।",
+      ar2: "تَخَيَّرُوا لِنُطَفِكُمْ.",
+      bn2: "তোমরা নিজেদের বীজের জন্য উপযুক্ত স্থান বেছে নাও।",
+    },
+    malik: {
+      ar1: "الطُّهُورُ شَطْرُ الْإِيمَانِ.",
+      bn1: "পবিত্রতা ঈমানের অর্ধেক।",
+      ar2: "الدِّينُ النَّصِيحَةُ.",
+      bn2: "দ্বীন হলো কল্যাণকামিতা।",
+    },
+  };
+  const s = samples[collectionId] ?? {
+    ar1: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ", bn1: "নিশ্চয়ই আমলসমূহ নিয়তের উপর নির্ভরশীল।",
+    ar2: "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ", bn2: "প্রকৃত মুসলিম সেই ব্যক্তি, যার জিহ্বা ও হাত থেকে অন্য মুসলিমরা নিরাপদ থাকে।",
+  };
   return [
     {
       collectionId, collectionName: col.nameBn, hadithNumber: "1", arabicNumber: "1",
-      bookNumber: 1, bookNameBn: col.id === "nawawi" ? "চল্লিশ হাদিস" : col.nameBn,
-      textAr: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ", textBn: "নিশ্চয়ই আমলসমূহ নিয়তের উপর নির্ভরশীল।",
-      grade: "সহিহ", reference: `${col.nameBn} ১`,
+      bookNumber: first, bookNameBn: bk.find((b) => b.bookNumber === first)?.nameBn ?? col.nameBn,
+      textAr: s.ar1, textBn: s.bn1, grade: "Sahih", reference: `${col.nameBn} ১`,
+    },
+    {
+      collectionId, collectionName: col.nameBn, hadithNumber: "2", arabicNumber: "2",
+      bookNumber: second, bookNameBn: bk.find((b) => b.bookNumber === second)?.nameBn ?? col.nameBn,
+      textAr: s.ar2, textBn: s.bn2, grade: "Hasan", reference: `${col.nameBn} ২`,
     },
   ];
 }
@@ -228,6 +325,11 @@ export const packCatalog = [
   { id: "hadith-bukhari", version: "1.0.0", kind: "hadith", language: "bn", title: "সহিহ বুখারি", description: "আরবি ও বাংলা অনুবাদসহ ৭৫৬৩টি হাদিস।", source: "Sunnah.com", license: "মুক্ত লাইসেন্স", checksum: "sha256:hadith-bukhari", sizeBytes: 18_600_000, rowCount: 7563, bundled: true, packId: "hadith-bukhari" },
   { id: "duas-core", version: "1.0.0", kind: "duas", language: "bn", title: "দুআ ও আযকার (মূল)", description: "দৈনন্দিন দুআ, সকাল-সন্ধ্যার আযকার ও অর্থ।", source: "Hisnul Muslim", license: "মুক্ত লাইসেন্স", checksum: "sha256:duas-core", sizeBytes: 880_000, rowCount: 240, bundled: true, packId: "duas-core" },
   { id: "quran-translation-bn-zohorul", version: "1.0.0", kind: "quran", language: "bn", title: "তাফসিরে যোহরুল কুরআন", description: "বিস্তারিত বাংলা তাফসিরভিত্তিক অনুবাদ (ঐচ্ছিক)।", source: "যোহরুল কুরআন", license: "মুক্ত লাইসেন্স", checksum: "sha256:quran-bn-zohorul", sizeBytes: 5_700_000, rowCount: 6236, bundled: false, packId: "quran-translation-bn-zohorul" },
-  { id: "hadith-muslim", version: "1.0.0", kind: "hadith", language: "bn", title: "সহিহ মুসলিম", description: "আরবি ও বাংলা অনুবাদসহ সহিহ মুসলিম (ঐচ্ছিক)।", source: "Sunnah.com", license: "মুক্ত লাইসেন্স", checksum: "sha256:hadith-muslim", sizeBytes: 17_900_000, rowCount: 7459, bundled: false, packId: "hadith-muslim" },
-  { id: "hadith-nawawi", version: "1.0.0", kind: "hadith", language: "bn", title: "ইমাম নববীর চল্লিশ হাদিস", description: "চল্লিশটি গুরুত্বপূর্ণ হাদিস ও ব্যাখ্যা (ঐচ্ছিক)।", source: "Nawawi", license: "মুক্ত লাইসেন্স", checksum: "sha256:hadith-nawawi", sizeBytes: 420_000, rowCount: 42, bundled: false, packId: "hadith-nawawi" },
+  { id: "hadith-muslim", version: "1.0.0", kind: "hadith", language: "bn", title: "সহিহ মুসলিম", description: "আরবি ও বাংলা অনুবাদসহ সহিহ মুসলিম (ঐচ্ছিক)।", source: "fawazahmed0/hadith-api", license: "Unlicense", checksum: "sha256:hadith-muslim", sizeBytes: 17_900_000, rowCount: 7459, bundled: false, packId: "hadith-muslim" },
+  { id: "hadith-abudawud", version: "1.0.0", kind: "hadith", language: "bn", title: "সুনানে আবু দাউদ", description: "আহকাম ও ফিকহের হাদিসে সমৃদ্ধ সুনানে আবু দাউদ (ঐচ্ছিক)।", source: "fawazahmed0/hadith-api", license: "Unlicense", checksum: "sha256:hadith-abudawud", sizeBytes: 2_725_000, rowCount: 5274, bundled: false, packId: "hadith-abudawud" },
+  { id: "hadith-tirmidhi", version: "1.0.0", kind: "hadith", language: "bn", title: "জামি' আত-তিরমিজি", description: "মান ও ফিকহি মন্তব্যসহ জামি' আত-তিরমিজি (ঐচ্ছিক)।", source: "fawazahmed0/hadith-api", license: "Unlicense", checksum: "sha256:hadith-tirmidhi", sizeBytes: 2_732_000, rowCount: 3998, bundled: false, packId: "hadith-tirmidhi" },
+  { id: "hadith-nasai", version: "1.0.0", kind: "hadith", language: "bn", title: "সুনানে আন-নাসাই", description: "সহিহ হাদিসের সমৃদ্ধ সংকলন সুনানে আন-নাসাই (ঐচ্ছিক)।", source: "fawazahmed0/hadith-api", license: "Unlicense", checksum: "sha256:hadith-nasai", sizeBytes: 2_312_000, rowCount: 5765, bundled: false, packId: "hadith-nasai" },
+  { id: "hadith-ibnmajah", version: "1.0.0", kind: "hadith", language: "bn", title: "সুনানে ইবনে মাজাহ", description: "কুতুবুস সিত্তার অন্যতম সুনানে ইবনে মাজাহ (ঐচ্ছিক)।", source: "fawazahmed0/hadith-api", license: "Unlicense", checksum: "sha256:hadith-ibnmajah", sizeBytes: 1_789_000, rowCount: 4343, bundled: false, packId: "hadith-ibnmajah" },
+  { id: "hadith-malik", version: "1.0.0", kind: "hadith", language: "bn", title: "মুয়াত্তা ইমাম মালিক", description: "মদিনার আমল ও হাদিসের প্রাচীন সংকলন মুয়াত্তা (ঐচ্ছিক)।", source: "fawazahmed0/hadith-api", license: "Unlicense", checksum: "sha256:hadith-malik", sizeBytes: 973_000, rowCount: 1858, bundled: false, packId: "hadith-malik" },
+  { id: "hadith-nawawi", version: "1.0.0", kind: "hadith", language: "bn", title: "ইমাম নববীর চল্লিশ হাদিস", description: "চল্লিশটি গুরুত্বপূর্ণ হাদিস ও ব্যাখ্যা (ঐচ্ছিক)।", source: "fawazahmed0/hadith-api", license: "Unlicense", checksum: "sha256:hadith-nawawi", sizeBytes: 420_000, rowCount: 42, bundled: false, packId: "hadith-nawawi" },
 ];

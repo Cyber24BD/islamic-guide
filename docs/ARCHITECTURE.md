@@ -46,7 +46,7 @@ build tag); plain builds transparently use normalized `LIKE` search. SQL migrati
 |---|---|
 | `AppService` | status, settings, theme/profile/timezone/Hijri adjustment, open data folder, app info |
 | `QuranService` | surahs, reader, search, translations, bookmarks, last read; reciters, surah audio stream/cache, offline downloads; reading/listening khatm tracker, goals, monthly/yearly lifetime history |
-| `HadithService` | collections, books, hadith paging, reader, search, bookmarks |
+| `HadithService` | collections, books, hadith paging, reader, previous/next adjacency, search, bookmarks |
 | `PrayerService` | today, month, next prayer, qibla, cities, location/method/reminders |
 | `DuasService` | categories, duas, search, bookmarks, daily adhkar + toggle |
 | `TasbihService` | presets, active session, count/reset/end, history, summary |

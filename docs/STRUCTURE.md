@@ -218,7 +218,7 @@ internal/features/<name>/
 | Feature | Package | Owns | Notable extra files / sub-packages |
 |---|---|---|---|
 | Quran | `features/quran` | surahs, ayahs, translations, tafsir, bookmarks, last read, recitation catalog, offline audio cache, reading/listening khatm tracker | `import_text.go`, `import_translation.go`, `import_tafsir.go`, `progress.go`, `audio_catalog.go`, `audio.go`, `audio_http.go`, `tracker.go`, `tracker_overview.go`, `tracker_types.go` |
-| Hadith | `features/hadith` | collections, books, hadiths, translations, bookmarks | `import_collection.go`, `books.go`, `reader.go` |
+| Hadith | `features/hadith` | collections, books, hadiths, translations, bookmarks, previous/next adjacency | `import_collection.go`, `books.go`, `reader.go`, `adjacent.go` |
 | Prayer | `features/prayer` | locations, calculation settings, qibla, reminder rules | `engine/` (`solar.go`, `times.go`, `methods.go`, `highlat.go`, `qibla.go`), `reminders.go` |
 | Duas | `features/duas` | categories, duas, translations, bookmarks, daily adhkar progress | `import_duas.go`, `adhkar.go` |
 | Tasbih | `features/tasbih` | presets, sessions, counts, history | `presets.go`, `sessions.go` |

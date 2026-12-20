@@ -298,9 +298,15 @@ A pack is a versioned archive (zip) or embedded folder with a manifest:
 
 ### 5.4 Source & licensing policy
 
-- Only sources with clear redistribution permission: open licenses (e.g. OFL/MIT/CC) or explicit written permission; each pack records `source` and `license`.
+- Only sources with clear redistribution permission: open licenses (e.g. OFL/MIT/CC) or explicit written
+  permission; each pack records `source` and `license`.
 - Exact Quran text, Bangla translation, tafsir, hadith, and dua sources are researched and recorded in `docs/CONTENT.md` during M1 (`docs/ROADMAP.md`) before any pack is built.
 - Bangla UI fonts: Baloo Da 2 (OFL). Arabic font: Noto Naskh Arabic (OFL). Both bundled — no remote font fetch.
+
+Core packs installed on first start: `quran-text`, `quran-translation-bn-default`, `hadith-bukhari`,
+`duas-core`. All other packs are optional installs from Settings → Content
+(`internal/content/optional/*.zip`, embedded and installed on demand; no network needed) and can be removed
+again with automatic database compaction.
 
 ---
 

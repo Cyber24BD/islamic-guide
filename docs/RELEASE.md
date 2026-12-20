@@ -10,7 +10,7 @@ Version: **0.1.0** · App ID: `com.islamicguide.app`
 - [x] `task check:filelen` passes (no code file > 500 lines).
 - [x] `task check:versions` passes across Go, build config, Windows info, Linux nfpm, Android Gradle, npm.
 - [x] `cd frontend && npm run check && npm run build` passes (0 svelte-check errors/warnings).
-- [x] `npm test` in `frontend/` passes (7/7).
+- [x] `npm test` in `frontend/` passes (13/13).
 - [ ] Wails bindings regenerated (`wails3 generate bindings -clean=true -ts -i ./internal/shell/services`) — no service
       signature changed since the last generation; regenerate before tagging if any changed.
 - [x] No secrets (`opencode.json`, `.env`, keys, keystores) tracked; build outputs ignored.

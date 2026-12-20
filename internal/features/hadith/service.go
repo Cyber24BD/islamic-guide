@@ -28,7 +28,8 @@ func nowUTC() string { return time.Now().UTC().Format(time.RFC3339) }
 // ListCollections returns installed hadith collections.
 func (s *Service) ListCollections() ([]Collection, error) {
 	rows, err := s.st.DB().Query(`SELECT id, name_bn, name_ar, author_bn, description_bn, hadith_count, book_count FROM hadith_collections ORDER BY
-		CASE id WHEN 'bukhari' THEN 0 WHEN 'muslim' THEN 1 WHEN 'nawawi' THEN 2 ELSE 9 END, id`)
+		CASE id WHEN 'bukhari' THEN 0 WHEN 'muslim' THEN 1 WHEN 'abudawud' THEN 2 WHEN 'tirmidhi' THEN 3
+			WHEN 'nasai' THEN 4 WHEN 'ibnmajah' THEN 5 WHEN 'malik' THEN 6 WHEN 'nawawi' THEN 7 ELSE 9 END, id`)
 	if err != nil {
 		return nil, err
 	}

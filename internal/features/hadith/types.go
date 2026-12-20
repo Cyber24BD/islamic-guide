@@ -43,6 +43,12 @@ type Page struct {
 	PageSize int      `json:"pageSize"`
 }
 
+// Adjacent holds the previous and next hadith numbers in reading order.
+type Adjacent struct {
+	Prev string `json:"prev"`
+	Next string `json:"next"`
+}
+
 // SearchHit is one hadith search result.
 type SearchHit struct {
 	CollectionID   string `json:"collectionId"`

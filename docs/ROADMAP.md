@@ -739,7 +739,10 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 - [ ] **Quran video (phase 3):** planned in `docs/AUDIO_VIDEO_PLAN.md`; starts only when lawful licensed sources are verified. No YouTube/Facebook embeds.
 - [ ] **Cloud sync (optional):** E2E-encrypted multi-device sync reusing Persona's `internal/backupsync` pattern (Supabase/Firebase adapters), with local backup still first.
 - [ ] **Dual language:** English UI + translations (locale switch, `en.ts`), more languages after.
-- [ ] **More translations/tafsir/hadith packs:** expanded optional catalogue in Settings → Content.
+- **More translations/tafsir/hadith packs:** expanded optional catalogue in Settings → Content. (Hadith expanded:
+  Abu Dawud, Tirmidhi, Nasai, Ibn Majah, Muwatta Malik added as optional embedded packs; reader redesigned
+  with paragraph formatting, inline Arabic typography, styled references/grades, font settings and
+  previous/next navigation.)
 - [ ] **AI enhancements:** optional on-device/offline model support if feasible, voice input, streaming TTS, richer citation previews, evaluation suite expansion.
 - [ ] **Sharing & export:** journal export to Markdown, daily card image share, backup export to user-chosen folder on Android via SAF.
 

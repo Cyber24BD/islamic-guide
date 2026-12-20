@@ -1,4 +1,4 @@
-﻿package main
+package main
 
 import (
 	"encoding/json"
@@ -12,10 +12,10 @@ import (
 )
 
 type hadithSourceItem struct {
-	HadithNumber  json.Number     `json:"hadithnumber"`
-	ArabicNumber  json.RawMessage `json:"arabicnumber"`
-	Text          string          `json:"text"`
-	Grades        []struct {
+	HadithNumber json.Number     `json:"hadithnumber"`
+	ArabicNumber json.RawMessage `json:"arabicnumber"`
+	Text         string          `json:"text"`
+	Grades       []struct {
 		Grade string `json:"grade"`
 	} `json:"grades"`
 	Reference struct {
@@ -67,8 +67,8 @@ type hadithRow struct {
 
 type hadithMeta struct {
 	id, packKindTitle, nameBn, nameAr, author, description, sourceFileAr, sourceFileBn string
-	bundled                                                                              bool
-	requireBooks                                                                         bool
+	bundled                                                                            bool
+	requireBooks                                                                       bool
 }
 
 func (b *builder) buildHadith(m hadithMeta) (packs.Manifest, map[string][]byte, bool, error) {
@@ -108,10 +108,10 @@ func (b *builder) buildHadith(m hadithMeta) (packs.Manifest, map[string][]byte, 
 	sort.Slice(secs, func(i, j int) bool { return secs[i].n < secs[j].n })
 	books := make([]bookRow, 0, len(secs))
 	for _, s := range secs {
-		books = append(books, bookRow{CollectionID: m.id, BookNumber: s.n, NameBn: s.name, NameEn: s.name})
+		books = append(books, bookRow{CollectionID: m.id, BookNumber: s.n, NameBn: b.localizeBookName(s.name), NameEn: s.name})
 	}
 	type span struct {
-		book       int
+		book        int
 		first, last float64
 	}
 	var spans []span
@@ -164,7 +164,7 @@ func (b *builder) buildHadith(m hadithMeta) (packs.Manifest, map[string][]byte, 
 			CollectionID: m.id, HadithNumber: num,
 			ArabicNumber: cleanNumber(rawString(h.ArabicNumber), rawString(arRow.ArabicNumber)), BookNumber: bookNum,
 			TextAr: strings.TrimSpace(arRow.Text), TextBn: textBn, TextBnNorm: textnorm.StripBangla(textBn),
-			Grade: strings.Join(dedupe(grades), "; "),
+			Grade:     strings.Join(dedupe(grades), "; "),
 			Reference: fmt.Sprintf("%s %s", m.nameBn, num),
 		})
 	}
@@ -249,5 +249,45 @@ func (b *builder) buildNawawi() (packs.Manifest, map[string][]byte, bool, error)
 		id: "nawawi", packKindTitle: "ইমাম নববীর চল্লিশ হাদিস", nameBn: "ইমাম নববীর চল্লিশ হাদিস", nameAr: "الأربعون النووية",
 		author: "ইমাম ইয়াহইয়া ইবনু শারাফ আন-নববী", description: "ইমাম নববীর বিখ্যাত চল্লিশ হাদিস সংকলন",
 		sourceFileAr: "hadith-ar-nawawi.json", sourceFileBn: "hadith-bn-nawawi.json", bundled: false, requireBooks: false,
+	})
+}
+
+func (b *builder) buildAbuDawud() (packs.Manifest, map[string][]byte, bool, error) {
+	return b.buildHadith(hadithMeta{
+		id: "abudawud", packKindTitle: "সুনানে আবু দাউদ", nameBn: "সুনানে আবু দাউদ", nameAr: "سنن أبي داود",
+		author: "ইমাম আবু দাউদ সুলাইমান ইবনুল আশ'আস", description: "আহকাম ও ফিকহের হাদিসে সমৃদ্ধ বিখ্যাত সুনান গ্রন্থ; আরবি মূল ও বাংলা অনুবাদ",
+		sourceFileAr: "hadith-ar-abudawud.json", sourceFileBn: "hadith-bn-abudawud.json", bundled: false, requireBooks: true,
+	})
+}
+
+func (b *builder) buildTirmidhi() (packs.Manifest, map[string][]byte, bool, error) {
+	return b.buildHadith(hadithMeta{
+		id: "tirmidhi", packKindTitle: "জামি' আত-তিরমিজি", nameBn: "জামি' আত-তিরমিজি", nameAr: "جامع الترمذي",
+		author: "ইমাম আবু ঈসা মুহাম্মদ আত-তিরমিজি", description: "হাদিসের পাশাপাশি মান ও ফিকহি মন্তব্যসহ তিরমিজির বিখ্যাত সংকলন",
+		sourceFileAr: "hadith-ar-tirmidhi.json", sourceFileBn: "hadith-bn-tirmidhi.json", bundled: false, requireBooks: true,
+	})
+}
+
+func (b *builder) buildNasai() (packs.Manifest, map[string][]byte, bool, error) {
+	return b.buildHadith(hadithMeta{
+		id: "nasai", packKindTitle: "সুনানে আন-নাসাই", nameBn: "সুনানে আন-নাসাই", nameAr: "سنن النسائي",
+		author: "ইমাম আহমদ ইবনু শু'আইব আন-নাসাই", description: "ইমাম নাসাইয়ের বিখ্যাত সুনান; সহিহ হাদিসের সমৃদ্ধ সংকলন",
+		sourceFileAr: "hadith-ar-nasai.json", sourceFileBn: "hadith-bn-nasai.json", bundled: false, requireBooks: true,
+	})
+}
+
+func (b *builder) buildIbnMajah() (packs.Manifest, map[string][]byte, bool, error) {
+	return b.buildHadith(hadithMeta{
+		id: "ibnmajah", packKindTitle: "সুনানে ইবনে মাজাহ", nameBn: "সুনানে ইবনে মাজাহ", nameAr: "سنن ابن ماجه",
+		author: "ইমাম ইবনু মাজাহ আল-কাজউইনি", description: "কুতুবুস সিত্তার অন্যতম; ইবনু মাজাহর সুনান সহ আরবি মূল ও বাংলা অনুবাদ",
+		sourceFileAr: "hadith-ar-ibnmajah.json", sourceFileBn: "hadith-bn-ibnmajah.json", bundled: false, requireBooks: true,
+	})
+}
+
+func (b *builder) buildMalik() (packs.Manifest, map[string][]byte, bool, error) {
+	return b.buildHadith(hadithMeta{
+		id: "malik", packKindTitle: "মুয়াত্তা ইমাম মালিক", nameBn: "মুয়াত্তা ইমাম মালিক", nameAr: "موطأ الإمام مالك",
+		author: "ইমাম মালিক ইবনু আনাস", description: "ইমাম মালিকের মুয়াত্তা; মদিনার আমল ও হাদিসের প্রাচীন সংকলন",
+		sourceFileAr: "hadith-ar-malik.json", sourceFileBn: "hadith-bn-malik.json", bundled: false, requireBooks: true,
 	})
 }

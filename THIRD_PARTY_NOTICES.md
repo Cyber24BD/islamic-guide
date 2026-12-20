@@ -22,6 +22,11 @@ Fonts are self-hosted; the app makes no runtime font requests.
 | `quran-translation-bn-zohurul` | `fawazahmed0/quran-api@93e6f64` (`ben-zohurulhoque`, source tanzil.net) | Data repo: Unlicense; translation redistributed unmodified with attribution. |
 | `hadith-bukhari` | `fawazahmed0/hadith-api@df57907` (`ara-bukhari`, `ben-bukhari`) | Data repo: Unlicense; translations redistributed unmodified with attribution. |
 | `hadith-muslim` | `fawazahmed0/hadith-api@df57907` (`ara-muslim`, `ben-muslim`) | Data repo: Unlicense; translations redistributed unmodified with attribution. |
+| `hadith-abudawud` | `fawazahmed0/hadith-api@df57907` (`ara-abudawud`, `ben-abudawud`) | Data repo: Unlicense; translations redistributed unmodified with attribution. |
+| `hadith-tirmidhi` | `fawazahmed0/hadith-api@df57907` (`ara-tirmidhi`, `ben-tirmidhi`) | Data repo: Unlicense; translations redistributed unmodified with attribution. |
+| `hadith-nasai` | `fawazahmed0/hadith-api@df57907` (`ara-nasai`, `ben-nasai`) | Data repo: Unlicense; translations redistributed unmodified with attribution. |
+| `hadith-ibnmajah` | `fawazahmed0/hadith-api@df57907` (`ara-ibnmajah`, `ben-ibnmajah`) | Data repo: Unlicense; translations redistributed unmodified with attribution. |
+| `hadith-malik` | `fawazahmed0/hadith-api@df57907` (`ara-malik`, `ben-malik`) | Data repo: Unlicense; translations redistributed unmodified with attribution. |
 | `hadith-nawawi` | `fawazahmed0/hadith-api@df57907` (`ara-nawawi`, `ben-nawawi`) | Data repo: Unlicense. |
 | `duas-core` | `YousefAsalya/Islamic-Pro-azkar-API@d793023` (Arabic & English, *Hisn al-Muslim*) + project-original Bangla translation in `packs/duas-core/duas-bn.json` | Dataset: MIT. Bangla translation: project-original. |
 

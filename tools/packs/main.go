@@ -32,6 +32,7 @@ type builder struct {
 	cacheDir string
 	outDir   string
 	sources  map[string]sourceSpec
+	bookBn   map[string]string
 }
 
 func main() {
@@ -53,14 +54,19 @@ func main() {
 	}
 	start := time.Now()
 	packsList := []struct {
-		id  string
-		fn  func() (packs.Manifest, map[string][]byte, bool, error)
+		id string
+		fn func() (packs.Manifest, map[string][]byte, bool, error)
 	}{
 		{"quran-text", b.buildQuranText},
 		{"quran-translation-bn-default", b.buildQuranTranslationDefault},
 		{"quran-translation-bn-zohurul", b.buildQuranTranslationZohurul},
 		{"hadith-bukhari", b.buildBukhari},
 		{"hadith-muslim", b.buildMuslim},
+		{"hadith-abudawud", b.buildAbuDawud},
+		{"hadith-tirmidhi", b.buildTirmidhi},
+		{"hadith-nasai", b.buildNasai},
+		{"hadith-ibnmajah", b.buildIbnMajah},
+		{"hadith-malik", b.buildMalik},
 		{"hadith-nawawi", b.buildNawawi},
 		{"duas-core", b.buildDuas},
 	}
@@ -124,7 +130,24 @@ func (b *builder) loadSources() error {
 		}
 		b.sources[name] = spec
 	}
+	booksRaw, err := os.ReadFile(filepath.Join(b.root, "packs", "hadith-books-bn.json"))
+	if err != nil {
+		return err
+	}
+	b.bookBn = map[string]string{}
+	if err := json.Unmarshal(booksRaw, &b.bookBn); err != nil {
+		return fmt.Errorf("packs/hadith-books-bn.json: %w", err)
+	}
 	return nil
+}
+
+// localizeBookName maps an English hadith-api section name to Bangla when known.
+func (b *builder) localizeBookName(name string) string {
+	name = strings.TrimSpace(name)
+	if bn, ok := b.bookBn[name]; ok && strings.TrimSpace(bn) != "" {
+		return bn
+	}
+	return name
 }
 
 // file returns the SHA-256 verified bytes of a pinned source.

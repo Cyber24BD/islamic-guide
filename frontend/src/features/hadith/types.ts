@@ -55,6 +55,11 @@ export interface SearchResult {
   total: number;
 }
 
+export interface Adjacent {
+  prev: string;
+  next: string;
+}
+
 export interface Bookmark {
   id: number;
   collectionId: string;

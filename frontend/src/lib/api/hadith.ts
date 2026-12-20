@@ -21,6 +21,9 @@ export function listHadithBookmarks(): Promise<any[]> {
 export function addHadithBookmark(collectionId: string, number: string, note = ""): Promise<any> {
   return call("HadithService.AddBookmark", [collectionId, number, note]);
 }
+export function getAdjacent(collectionId: string, number: string): Promise<any> {
+  return call("HadithService.GetAdjacent", [collectionId, number]);
+}
 export function deleteHadithBookmark(id: number): Promise<void> {
   return call<void>("HadithService.DeleteBookmark", [id]);
 }

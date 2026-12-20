@@ -126,7 +126,7 @@ const quranHandlers: Record<string, Handler> = {
 
 // ---------- Hadith ----------
 function allHadiths(): MockHadith[] {
-  return [...bukhariHadiths, ...hadithsForCollection("muslim"), ...hadithsForCollection("nawawi")];
+  return collections.flatMap((c) => hadithsForCollection(c.id));
 }
 
 function getHadith(collectionId: string, number: string): MockHadith {
@@ -144,6 +144,12 @@ const hadithHandlers: Record<string, Handler> = {
     return { items: list.slice((p - 1) * size, p * size), total: list.length, page: p, pageSize: size };
   },
   "HadithService.GetHadith": ([cid, number]) => getHadith(String(cid), String(number)),
+  "HadithService.GetAdjacent": ([cid, number]) => {
+    const list = hadithsForCollection(String(cid));
+    const idx = list.findIndex((h) => h.hadithNumber === String(number));
+    if (idx < 0) throw new Error("hadith: not found");
+    return { prev: list[idx - 1]?.hadithNumber ?? "", next: list[idx + 1]?.hadithNumber ?? "" };
+  },
   "HadithService.Search": ([q, cid, limit, offset]) => {
     const needle = String(q ?? "").trim().toLowerCase();
     const lim = Number(limit) || 20;

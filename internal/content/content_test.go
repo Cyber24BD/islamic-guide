@@ -170,6 +170,51 @@ func TestInstallChecksumVersionGateAndIdempotency(t *testing.T) {
 	}
 }
 
+func TestEmbeddedHadithCollectionsAndBanglaBooks(t *testing.T) {
+	st, reg := newContentEnv(t)
+	ctx := context.Background()
+	for _, id := range []string{"hadith-abudawud", "hadith-tirmidhi", "hadith-nasai", "hadith-ibnmajah", "hadith-malik"} {
+		if _, err := reg.InstallEmbedded(ctx, id); err != nil {
+			t.Fatalf("install %s: %v", id, err)
+		}
+	}
+	var n int
+	wantRows := map[string]int{"abudawud": 5274, "tirmidhi": 3998, "nasai": 5765, "ibnmajah": 4343, "malik": 1858}
+	for id, want := range wantRows {
+		_ = st.DB().QueryRow(`SELECT COUNT(*) FROM hadiths WHERE collection_id=?`, id).Scan(&n)
+		if n != want {
+			t.Fatalf("%s rows = %d, want %d", id, n, want)
+		}
+		_ = st.DB().QueryRow(`SELECT COUNT(*) FROM hadith_books WHERE collection_id=? AND name_bn = ''`, id).Scan(&n)
+		if n != 0 {
+			t.Fatalf("%s has %d empty book names", id, n)
+		}
+		_ = st.DB().QueryRow(`SELECT COUNT(*) FROM hadith_books WHERE collection_id=? AND name_bn = name_en`, id).Scan(&n)
+		if n != 0 {
+			t.Fatalf("%s has %d untranslated book names", id, n)
+		}
+	}
+	var bookBn string
+	if err := st.DB().QueryRow(`SELECT name_bn FROM hadith_books WHERE collection_id='abudawud' AND book_number=1`).Scan(&bookBn); err != nil {
+		t.Fatal(err)
+	}
+	if bookBn != "পবিত্রতা (কিতাবুত তাহারাহ)" {
+		t.Fatalf("abudawud book 1 name = %q", bookBn)
+	}
+	var bn, grade string
+	if err := st.DB().QueryRow(`SELECT text_bn, grade FROM hadiths WHERE collection_id='malik' AND hadith_number='1'`).Scan(&bn, &grade); err != nil {
+		t.Fatal(err)
+	}
+	if bn == "" || grade == "" {
+		t.Fatalf("malik hadith 1 empty: bn=%q grade=%q", bn, grade)
+	}
+	var collections int
+	_ = st.DB().QueryRow(`SELECT COUNT(*) FROM hadith_collections`).Scan(&collections)
+	if collections != 5 {
+		t.Fatalf("installed collections = %d, want 5", collections)
+	}
+}
+
 func TestRemoveOptionalPackAndVacuum(t *testing.T) {
 	st, reg := newContentEnv(t)
 	ctx := context.Background()

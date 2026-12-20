@@ -12,7 +12,7 @@ func registerTools(r *tools.Registry, s *Service) {
 		Description: "Search hadith collections by Bangla meaning. Returns narration references and snippets.",
 		Schema: tools.Obj(map[string]any{
 			"query":        tools.PStr("Search text in Bangla (at least 2 characters)"),
-			"collectionId": tools.PStr("Optional collection id: bukhari, muslim or nawawi"),
+			"collectionId": tools.PStr("Optional collection id: bukhari, muslim, abudawud, tirmidhi, nasai, ibnmajah, malik or nawawi"),
 			"limit":        tools.PInt("Maximum hits (1-30)", tools.Num(1), tools.Num(30)),
 			"offset":       tools.PInt("Result offset", tools.Num(0), nil),
 		}, "query"),
@@ -25,7 +25,7 @@ func registerTools(r *tools.Registry, s *Service) {
 		Name: "hadith_get", Module: "hadith", Kind: tools.KindRead,
 		Description: "Get one hadith by collection id and hadith number (e.g. collectionId 'bukhari', hadithNumber '1').",
 		Schema: tools.Obj(map[string]any{
-			"collectionId": tools.PStr("Collection id: bukhari, muslim or nawawi"),
+			"collectionId": tools.PStr("Collection id: bukhari, muslim, abudawud, tirmidhi, nasai, ibnmajah, malik or nawawi"),
 			"hadithNumber": tools.PStr("Hadith number inside the collection, e.g. '1' or '402.2'"),
 		}, "collectionId", "hadithNumber"),
 		Handler: func(ctx context.Context, args map[string]any) (any, error) {
@@ -35,7 +35,7 @@ func registerTools(r *tools.Registry, s *Service) {
 	r.MustRegister(tools.Tool{
 		Name: "hadith_list_collections", Module: "hadith", Kind: tools.KindRead,
 		Description: "List installed hadith collections with their counts.",
-		Schema: tools.Obj(map[string]any{}),
+		Schema:      tools.Obj(map[string]any{}),
 		Handler: func(ctx context.Context, args map[string]any) (any, error) {
 			return s.ListCollections()
 		},
@@ -44,7 +44,7 @@ func registerTools(r *tools.Registry, s *Service) {
 		Name: "hadith_list_books", Module: "hadith", Kind: tools.KindRead,
 		Description: "List the books/chapters of a hadith collection.",
 		Schema: tools.Obj(map[string]any{
-			"collectionId": tools.PStr("Collection id: bukhari, muslim or nawawi"),
+			"collectionId": tools.PStr("Collection id: bukhari, muslim, abudawud, tirmidhi, nasai, ibnmajah, malik or nawawi"),
 		}, "collectionId"),
 		Handler: func(ctx context.Context, args map[string]any) (any, error) {
 			return s.ListBooks(tools.StringArg(args, "collectionId"))
@@ -53,7 +53,7 @@ func registerTools(r *tools.Registry, s *Service) {
 	r.MustRegister(tools.Tool{
 		Name: "hadith_list_bookmarks", Module: "hadith", Kind: tools.KindRead,
 		Description: "List the user's saved hadith bookmarks.",
-		Schema: tools.Obj(map[string]any{}),
+		Schema:      tools.Obj(map[string]any{}),
 		Handler: func(ctx context.Context, args map[string]any) (any, error) {
 			return s.ListBookmarks()
 		},

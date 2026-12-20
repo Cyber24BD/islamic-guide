@@ -31,6 +31,11 @@ func (s *HadithService) GetHadith(collectionID, number string) (hadith.Hadith, e
 	return s.rt.Hadith.GetHadith(collectionID, number)
 }
 
+// GetAdjacent returns the previous and next hadith numbers in reading order.
+func (s *HadithService) GetAdjacent(collectionID, number string) (hadith.Adjacent, error) {
+	return s.rt.Hadith.GetAdjacent(collectionID, number)
+}
+
 // Search searches hadiths.
 func (s *HadithService) Search(query, collectionID string, limit, offset int) (hadith.SearchResult, error) {
 	return s.rt.Hadith.Search(query, collectionID, limit, offset)

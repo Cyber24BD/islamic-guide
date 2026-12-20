@@ -15,7 +15,12 @@ checksum is verified by the importer.
 | `quran-translation-bn-default` | `quran_translation` | bn | Muhiuddin Khan Bangla translation via `fawazahmed0/quran-api@93e6f64` (`ben-muhiuddinkhan`, source tanzil.net) | Data repo: Unlicense; translation redistributed unmodified with attribution | **Yes** | ~0.9 MB zip | 6,236 |
 | `quran-translation-bn-zohurul` | `quran_translation` | bn | Zohurul Hoque Bangla translation via `fawazahmed0/quran-api@93e6f64` (`ben-zohurulhoque`, source tanzil.net) | Data repo: Unlicense; translation redistributed unmodified with attribution | Optional (embedded) | ~0.9 MB zip | 6,236 |
 | `hadith-bukhari` | `hadith_collection` | ar+bn | Sahih al-Bukhari Arabic and Bangla via `fawazahmed0/hadith-api@df57907` (`ara-bukhari`, `ben-bukhari`) | Data repo: Unlicense; translations redistributed unmodified with attribution | **Yes** | ~8 MB zip | 7,589 hadiths, 97 books |
-| `hadith-muslim` | `hadith_collection` | ar+bn | Sahih Muslim Arabic and Bangla via `fawazahmed0/hadith-api@df57907` (`ara-muslim`, `ben-muslim`) | Data repo: Unlicense; translations redistributed unmodified with attribution | Optional (embedded) | ~7 MB zip | ~7,500 hadiths |
+| `hadith-muslim` | `hadith_collection` | ar+bn | Sahih Muslim Arabic and Bangla via `fawazahmed0/hadith-api@df57907` (`ara-muslim`, `ben-muslim`) | Data repo: Unlicense; translations redistributed unmodified with attribution | Optional (embedded) | ~7 MB zip | 7,459 hadiths, 56 books |
+| `hadith-abudawud` | `hadith_collection` | ar+bn | Sunan Abu Dawud Arabic and Bangla via `fawazahmed0/hadith-api@df57907` (`ara-abudawud`, `ben-abudawud`) | Data repo: Unlicense; translations redistributed unmodified with attribution | Optional (embedded) | ~2.7 MB zip | 5,274 hadiths, 43 books |
+| `hadith-tirmidhi` | `hadith_collection` | ar+bn | Jami' at-Tirmidhi Arabic and Bangla via `fawazahmed0/hadith-api@df57907` (`ara-tirmidhi`, `ben-tirmidhi`) | Data repo: Unlicense; translations redistributed unmodified with attribution | Optional (embedded) | ~2.7 MB zip | 3,998 hadiths, 49 books |
+| `hadith-nasai` | `hadith_collection` | ar+bn | Sunan an-Nasa'i Arabic and Bangla via `fawazahmed0/hadith-api@df57907` (`ara-nasai`, `ben-nasai`) | Data repo: Unlicense; translations redistributed unmodified with attribution | Optional (embedded) | ~2.3 MB zip | 5,765 hadiths, 51 books |
+| `hadith-ibnmajah` | `hadith_collection` | ar+bn | Sunan Ibn Majah Arabic and Bangla via `fawazahmed0/hadith-api@df57907` (`ara-ibnmajah`, `ben-ibnmajah`) | Data repo: Unlicense; translations redistributed unmodified with attribution | Optional (embedded) | ~1.8 MB zip | 4,343 hadiths, 38 books |
+| `hadith-malik` | `hadith_collection` | ar+bn | Muwatta Malik Arabic and Bangla via `fawazahmed0/hadith-api@df57907` (`ara-malik`, `ben-malik`) | Data repo: Unlicense; translations redistributed unmodified with attribution | Optional (embedded) | ~1.0 MB zip | 1,858 hadiths, 61 books |
 | `hadith-nawawi` | `hadith_collection` | ar+bn | Forty Hadith of an-Nawawi via `fawazahmed0/hadith-api@df57907` (`ara-nawawi`, `ben-nawawi`) | Data repo: Unlicense | Optional (embedded) | <0.1 MB zip | 42 hadiths |
 | `duas-core` | `duas` | ar+bn | Arabic & English from *Hisn al-Muslim* dataset `YousefAsalya/Islamic-Pro-azkar-API@d793023` (MIT); Bangla meaning/transliteration curated for this project in `packs/duas-core/duas-bn.json` | MIT (dataset) + project-original Bangla translation; Quranic excerpts are verbatim Quran text | **Yes** | <0.2 MB zip | 40+ duas in 9 categories |
 
@@ -26,8 +31,13 @@ checksum is verified by the importer.
   recorded here.
 - **Adhan audio and other audio packs** — deferred to the later wave (download-on-demand).
 - **Video** — deferred until a licensed source is verified; see `docs/AUDIO_VIDEO_PLAN.md`.
-- **Other hadith collections** — optional packs list is wired through the content registry; only the
-  three verified collections above are listed in v0.1.
+- **Other hadith collections** — the five additional Bangla collections above (Abu Dawud, Tirmidhi, Nasai,
+  Ibn Majah, Muwatta) are wired as optional embedded packs. Collections with only English/Arabic editions
+  (e.g. `qudsi`, `dehlawi`) are deliberately skipped because the schema and UI are Bangla-first and the
+  Arabic+English pairing would put English text in a Bangla translation field.
+- **Hadith book titles** — `hadith-api` provides English section names for the newer collections; the pack
+  builder maps them to Bangla through `packs/hadith-books-bn.json` (all 240 names mapped; fallback is the
+  original English name). The original English title is stored in `hadith_books.name_en`.
 
 ## Quran listening audio (streamed + per-surah offline cache)
 
@@ -43,9 +53,17 @@ under `<dataDir>/content/audio/quran/<reciter>/<NNN>.mp3` for offline listening 
 ### Source commit pins
 
 - `fawazahmed0/quran-api` — `93e6f64925ae76273520d636fcaaf061129f2316`
-- `fawazahmed0/hadith-api` — `df57907be35291c91ad6a6691180e22ca9920784`
+- `fawazahmed0/hadith-api` — `df57907be35291c91ad6a6691180e22ca9920784` (editions for Bukhari, Muslim,
+  Abu Dawud, Tirmidhi, Nasai, Ibn Majah, Malik, Nawawi; license Unlicense; references in the repo cite
+  `alQuranBD/Bangla-Hadith-api`, `hadithbd.com`, `sunnah.com` and others as translation provenance)
 - `risan/quran-json@3.1.2` — surah metadata (MIT)
 - `YousefAsalya/Islamic-Pro-azkar-API` — `d793023e3b69c91674023f692425950c8ebbb64d`
+
+Content research note (2026-12-20): the pinned `fawazahmed0/hadith-api` snapshot is the only verified
+free/open dataset found with Arabic + Bangla editions for multiple major collections under a clear
+public-domain (Unlicense) license. `alQuranBD/Bangla-Hadith-api` has no top-level license file and exposes an
+HTTP API rather than a redistributable dataset; `qudsi`/`dehlawi` in the same snapshot have no Bangla
+edition. Only the verified Arabic+Bangla editions above were added.
 
 `tools/packs` validates the SHA-256 of every downloaded source before building; hashes live in each
 `packs/<id>/recipe.json`. Built archives are reproducible (`-trim`, fixed zip timestamps).

@@ -40,7 +40,46 @@
     "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ben-nawawi.json",
     "sha256": "f0b3847f1a29e3c9d11a3f292021963140cf56604357709b3a9cf09e1a914db6"
   },
-  "azkar-ar.json": {
+  "hadith-ar-abudawud.json": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-abudawud.json",
+    "sha256": "216139c5f40a8147e700d62ffa3b5b2fe45d0e034f86941a193c598c10056189"
+  },
+  "hadith-bn-abudawud.json": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ben-abudawud.json",
+    "sha256": "4050510ed8277d376130af107f4b32d7a4a5dfd4010867f41651f2cf55a83d4d"
+  },
+  "hadith-ar-tirmidhi.json": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-tirmidhi.json",
+    "sha256": "408028cd56329ed78edbe3ad443beb96b58e16c3e5bd49f9bc7b0eac77c8820f"
+  },
+  "hadith-bn-tirmidhi.json": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ben-tirmidhi.json",
+    "sha256": "17080a67cff1fe216e8ba8eda3a628952f745027d7d682cf3101ddd56459e72c"
+  },
+  "hadith-ar-nasai.json": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-nasai.json",
+    "sha256": "c705983c19bb089c87cd6531aff609bd94d862183ed0859115b0ff991826a956"
+  },
+  "hadith-bn-nasai.json": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ben-nasai.json",
+    "sha256": "11a4ad2a41ec2d259f7fd9b5959496bf5cf8424cdf0944bea197927b68d59d72"
+  },
+  "hadith-ar-ibnmajah.json": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-ibnmajah.json",
+    "sha256": "b406e6be81588ab0ec1ddbed32f5fd95bbcdda242c460d88331e82eb5c2bc0aa"
+  },
+  "hadith-bn-ibnmajah.json": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ben-ibnmajah.json",
+    "sha256": "8263d8d1c65aa5710d0f45198a07e3c62d6e1fe1ca54e4ac54d3685e5b6bc8c9"
+  },
+  "hadith-ar-malik.json": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-malik.json",
+    "sha256": "088b1f354e110211da006d47e37dd8f8837368f318ed683271f0fdb0f09a3ab5"
+  },
+  "hadith-bn-malik.json": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ben-malik.json",
+    "sha256": "c79d3a18a0a34fa3afc11104f7c4933cd45e27b73c2814e8e02e222e6a3741a2"
+  },  "azkar-ar.json": {
     "url": "https://raw.githubusercontent.com/YousefAsalya/Islamic-Pro-azkar-API/d793023e3b69c91674023f692425950c8ebbb64d/data/ar.json",
     "sha256": "7affdd9c1356f66f77057b631ac239cc41bde68f9bdc85d344a852a0a6ff6732"
   }

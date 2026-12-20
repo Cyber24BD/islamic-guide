@@ -8,6 +8,20 @@ All notable changes to Islamic Guide (**ইসলামিক সহায়ি
 
 ### Added
 
+- **Hadith reader redesign** — paragraph-aware Arabic and Bangla text (`splitParagraphs`) with comfortable
+  line-height and paragraph gaps; inline Quranic Arabic phrases/duas inside Bangla are isolated in the
+  Arabic font; formatted reference and grade chips instead of plain footer text; Bangla grade labels; a
+  dedicated reader bar with bookmark/copy/share/settings; reading settings sheet (Arabic/Bangla font sizes,
+  show/hide sections, persisted); previous/next hadith navigation; metadata card; redesigned collection
+  cards, search/bookmark cards with excerpt previews and styled reference chips; Hadith home now reloads
+  after content changes and links to Content & Storage for optional collections.
+- **Hadith content packs** — verified free/open Arabic+Bangla editions from pinned
+  `fawazahmed0/hadith-api@df57907` (Unlicense): optional embedded packs `hadith-abudawud` (5,274),
+  `hadith-tirmidhi` (3,998), `hadith-nasai` (5,765), `hadith-ibnmajah` (4,343), `hadith-malik` (1,858),
+  alongside existing Bukhari/Muslim/Nawawi. Bangla book titles for all 240 sections mapped in
+  `packs/hadith-books-bn.json`; new sources pinned with SHA-256 in `packs/sources.json`; content and
+  third-party notices updated.
+
 - **Quran listening** — stream full-surah recitations from a curated 15-reciter catalog (Al Quran Cloud and
   mp3quran.net free public CDNs), persistent global mini-player (seek, compact volume/mute, 0.75–1.5× speed,
   repeat one/all, next/previous surah), per-surah offline download cache served same-origin, download
