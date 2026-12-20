@@ -193,8 +193,9 @@
   .j-card {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
     width: 100%;
+    padding: 16px 18px;
     text-align: start;
     color: var(--text);
     min-width: 0;
@@ -202,11 +203,12 @@
   .j-head {
     width: 100%;
     gap: 8px;
+    align-items: flex-start;
   }
   .j-title {
-    font-size: var(--type-body);
+    font-size: var(--type-h3);
     font-weight: 700;
-    line-height: 1.6;
+    line-height: 1.5;
   }
   :global(.j-arrow) {
     color: var(--text-muted);
