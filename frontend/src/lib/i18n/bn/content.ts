@@ -40,6 +40,7 @@ export default {
   sizeBeforeAfter: "{before} → {after}",
   licenseLink: "লাইসেন্স দেখুন",
   kindQuran: "কুরআন",
+  kindQuranInfo: "কুরআন পরিচিতি",
   kindHadith: "হাদিস",
   kindDuas: "দুআ",
   archiveDone: "আর্কাইভ থেকে প্যাক ইনস্টল হয়েছে",

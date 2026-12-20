@@ -12,6 +12,8 @@ export type {
   SearchResult,
   Surah,
   SurahDetail,
+  SurahHighlight,
+  SurahInfo,
   Reciter,
   SurahAudio,
   AudioDownload,

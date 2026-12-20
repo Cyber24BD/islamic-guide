@@ -22,7 +22,12 @@
 
   const kindKey: Record<string, string> = {
     quran: "content.kindQuran",
+    quran_text: "content.kindQuran",
+    quran_translation: "content.kindQuran",
+    quran_tafsir: "content.kindQuran",
+    quran_surah_info: "content.kindQuranInfo",
     hadith: "content.kindHadith",
+    hadith_collection: "content.kindHadith",
     duas: "content.kindDuas",
   };
 </script>

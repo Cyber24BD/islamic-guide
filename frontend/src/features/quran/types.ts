@@ -20,6 +20,34 @@ export interface SurahDetail extends Surah {
   ayahs: Ayah[];
 }
 
+export interface SurahHighlight {
+  ayah: string;
+  titleBn: string;
+  noteBn: string;
+}
+
+export interface SurahInfo {
+  surahId: number;
+  nameBn: string;
+  nameAr: string;
+  meaningBn: string;
+  revelation: string;
+  ayahCount: number;
+  otherNamesBn: string;
+  revelationOrder: number;
+  pagesBn: string;
+  contextBn: string;
+  reasonBn: string;
+  audienceBn: string;
+  centralThemeBn: string;
+  topics: string[];
+  stories: string[];
+  highlights: SurahHighlight[];
+  lessons: string[];
+  noteBn: string;
+  sajdahAyah: number;
+}
+
 export interface SearchHit {
   surahId: number;
   ayah: number;

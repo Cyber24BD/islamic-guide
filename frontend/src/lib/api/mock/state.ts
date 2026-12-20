@@ -40,7 +40,7 @@ export function newStatus(): Status {
       "quran", "hadith", "prayer", "duas", "tasbih", "worship", "daily",
       "journal", "calendar", "ai", "mcp", "backup", "widgets",
     ],
-    packs: ["quran-text", "quran-translation-bn-default", "hadith-bukhari", "duas-core"],
+    packs: ["quran-text", "quran-translation-bn-default", "quran-surah-info", "hadith-bukhari", "duas-core"],
     serverSupported: true,
     serverRunning: true,
     serverUrl: "http://127.0.0.1:11437",

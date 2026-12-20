@@ -1,5 +1,6 @@
 // Mock handlers: Quran, Hadith, Duas (incl. daily adhkar) and Daily cards.
 import { ayahs, ayahsFor, surahs } from "./data-quran";
+import { mockSurahInfo } from "./data-surah-info";
 import { books, bukhariHadiths, collections, duaCategories, duas, hadithsForCollection, translations } from "./data-deen";
 import type { MockDua, MockHadith } from "./data-deen";
 import { addDays, hashString, nowISO, seeded, today } from "./state";
@@ -85,6 +86,7 @@ const quranHandlers: Record<string, Handler> = {
   "QuranService.ListSurahs": () => surahs,
   "QuranService.ListTranslations": () => translations,
   "QuranService.GetSurah": ([id, tid]) => surahDetail(Number(id), tid || ""),
+  "QuranService.GetSurahInfo": ([id]) => mockSurahInfo(Number(id)),
   "QuranService.GetAyah": ([sid, ayah]) => {
     const s = Number(sid);
     const a = findAyah(s, Number(ayah));

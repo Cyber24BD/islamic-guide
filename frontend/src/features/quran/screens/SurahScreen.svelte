@@ -14,6 +14,7 @@
   import AyahRow from "../components/AyahRow.svelte";
   import ReaderToolbar from "../components/ReaderToolbar.svelte";
   import ReaderSettingsSheet from "../components/ReaderSettingsSheet.svelte";
+  import SurahInfoPreviewCard from "../components/SurahInfoPreviewCard.svelte";
   import { player } from "../state/player.svelte";
   import { reader } from "../state/reader.svelte";
   import { tracker } from "../state/tracker.svelte";
@@ -241,6 +242,8 @@
         <p class="bismillah" lang="ar" dir="rtl">{t("quran.bismillah")}</p>
       {/if}
     </header>
+
+    <SurahInfoPreviewCard surahId={surah.id} />
 
     <div class="ayah-list" style="--ar-size:{reader.arabicPx}px; --bn-size:{reader.translationPx}px">
       {#each surah.ayahs as ayah (ayah.ayah)}

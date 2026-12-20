@@ -12,6 +12,9 @@ export function getSurah(number: number, translationId = ""): Promise<any> {
 export function getAyah(surah: number, ayah: number, translationId = ""): Promise<any> {
   return call("QuranService.GetAyah", [surah, ayah, translationId]);
 }
+export function getSurahInfo(surah: number): Promise<any> {
+  return call("QuranService.GetSurahInfo", [surah]);
+}
 export function searchQuran(query: string, translationId: string, limit = 20, offset = 0): Promise<any> {
   return call("QuranService.Search", [query, translationId, limit, offset]);
 }

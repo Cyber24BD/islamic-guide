@@ -16,7 +16,12 @@
 
   const KIND_META: Record<string, { key: string; icon: typeof BookOpen }> = {
     quran: { key: "content.kindQuran", icon: BookOpen },
+    quran_text: { key: "content.kindQuran", icon: BookOpen },
+    quran_translation: { key: "content.kindQuran", icon: BookOpen },
+    quran_tafsir: { key: "content.kindQuran", icon: BookOpen },
+    quran_surah_info: { key: "content.kindQuranInfo", icon: BookOpen },
     hadith: { key: "content.kindHadith", icon: Library },
+    hadith_collection: { key: "content.kindHadith", icon: Library },
     duas: { key: "content.kindDuas", icon: HeartHandshake },
   };
 
