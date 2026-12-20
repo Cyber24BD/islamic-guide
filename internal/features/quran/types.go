@@ -76,3 +76,24 @@ type LastRead struct {
 	UpdatedAt   string `json:"updatedAt"`
 	Exists      bool   `json:"exists"`
 }
+
+// SurahAudio is the playable audio source for one surah with the current reciter.
+type SurahAudio struct {
+	ReciterID   string `json:"reciterId"`
+	SurahID     int    `json:"surahId"`
+	SurahNameBn string `json:"surahNameBn"`
+	SurahNameAr string `json:"surahNameAr"`
+	URL         string `json:"url"` // local media URL when cached, else remote stream
+	RemoteURL   string `json:"remoteUrl"`
+	Downloaded  bool   `json:"downloaded"`
+	SizeBytes   int64  `json:"sizeBytes"`
+}
+
+// AudioDownload is one cached surah recitation for offline listening.
+type AudioDownload struct {
+	ReciterID    string `json:"reciterId"`
+	SurahID      int    `json:"surahId"`
+	SurahNameBn  string `json:"surahNameBn"`
+	SizeBytes    int64  `json:"sizeBytes"`
+	DownloadedAt string `json:"downloadedAt"`
+}

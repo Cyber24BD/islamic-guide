@@ -42,13 +42,14 @@ func runAndroidHost(assets embed.FS) error {
 		Logger:      logger,
 		Services:    services.All(rt),
 		Assets: application.AssetOptions{
-			Handler: application.AssetFileServerFS(sub),
+			Handler: newAssetHandler(rt, sub),
 		},
 		OnShutdown: func() {
 			_ = rt.Close()
 		},
 	})
 	services.SetApp(wailsApp)
+	wireBus(rt, wailsApp)
 
 	wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:            app.AppNameBn,

@@ -5,27 +5,48 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"net/http"
+	"sync"
+	"time"
 
 	"islamic-guide/internal/kernel/events"
 	"islamic-guide/internal/kernel/store"
 )
 
-// ErrNotFound is returned when a surah, ayah or bookmark does not exist.
+// ErrNotFound is returned when a surah, ayah, bookmark, reciter or download does not exist.
 var ErrNotFound = errors.New("quran: not found")
 
-// Service implements Quran reading, search and bookmark operations.
+// Service implements Quran reading, listening, search and bookmark operations.
 type Service struct {
 	st  *store.Store
 	bus *events.Bus
+
+	audioClient *http.Client
+	audioMu     sync.Mutex
+	nowFn       func() time.Time
 }
 
 // NewService creates the Quran service.
 func NewService(st *store.Store, bus *events.Bus) *Service {
-	return &Service{st: st, bus: bus}
+	return &Service{
+		st:          st,
+		bus:         bus,
+		audioClient: &http.Client{Timeout: audioHTTPTimeout},
+	}
 }
 
 // Store exposes the database for tests and wiring.
 func (s *Service) Store() *store.Store { return s.st }
+
+// SetClock overrides the service clock (used by tracker tests).
+func (s *Service) SetClock(fn func() time.Time) { s.nowFn = fn }
+
+func (s *Service) clock() time.Time {
+	if s.nowFn != nil {
+		return s.nowFn()
+	}
+	return time.Now()
+}
 
 // ListSurahs returns all 114 surahs in order.
 func (s *Service) ListSurahs() ([]Surah, error) {

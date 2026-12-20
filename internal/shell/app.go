@@ -32,13 +32,14 @@ func Run(assets embed.FS) error {
 		Description: app.Description,
 		Services:    services.All(rt),
 		Assets: application.AssetOptions{
-			Handler: application.AssetFileServerFS(sub),
+			Handler: newAssetHandler(rt, sub),
 		},
 		OnShutdown: func() {
 			_ = rt.Close()
 		},
 	})
 	services.SetApp(wailsApp)
+	wireBus(rt, wailsApp)
 
 	win := wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:            app.AppNameBn,

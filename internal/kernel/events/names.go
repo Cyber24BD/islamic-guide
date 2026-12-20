@@ -15,7 +15,32 @@ const (
 	WidgetsSnapshot = "widgets:snapshot"
 	ServerStatus    = "server:status"
 	Back            = "islamic-guide:back"
+
+	// QuranAudioProgress reports surah recitation download progress.
+	QuranAudioProgress = "quran:audio-progress"
+	// QuranTrackerUpdated reports khatm tracker changes (surah done, khatm done, settings).
+	QuranTrackerUpdated = "quran:tracker-updated"
 )
+
+// AudioProgressPayload is the payload of quran:audio-progress.
+type AudioProgressPayload struct {
+	ReciterID string  `json:"reciterId"`
+	SurahID   int     `json:"surahId"`
+	Current   int64   `json:"current"`
+	Total     int64   `json:"total"`
+	Percent   float64 `json:"percent"`
+	Done      bool    `json:"done"`
+	Error     string  `json:"error,omitempty"`
+}
+
+// TrackerEventPayload is the payload of quran:tracker-updated.
+type TrackerEventPayload struct {
+	Mode            string `json:"mode,omitempty"`
+	Action          string `json:"action"` // surah_finished | khatm_completed | settings_updated
+	CycleID         int    `json:"cycleId,omitempty"`
+	CompletedSurahs int    `json:"completedSurahs,omitempty"`
+	KhatmCompleted  bool   `json:"khatmCompleted,omitempty"`
+}
 
 // ServerStatusPayload is the payload of server:status.
 type ServerStatusPayload struct {

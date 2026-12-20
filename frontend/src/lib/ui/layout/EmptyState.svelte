@@ -43,6 +43,10 @@
     line-height: 1.75;
   }
   .empty-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
     margin-top: 8px;
   }
 </style>

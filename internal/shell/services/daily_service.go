@@ -19,9 +19,14 @@ func (s *DailyService) GetByDate(date string) (daily.Card, error) {
 	return s.rt.Daily.GetByDate(date)
 }
 
-// MarkRead marks the ayah or hadith of a date as read.
+// MarkRead marks the ayah or hadith of a date as read and returns the next one.
 func (s *DailyService) MarkRead(date, kind string) (daily.Card, error) {
 	return s.rt.Daily.MarkRead(date, kind)
+}
+
+// Next replaces the ayah or hadith of a date with a new one.
+func (s *DailyService) Next(date, kind string) (daily.Card, error) {
+	return s.rt.Daily.Next(date, kind)
 }
 
 // ToggleSaved toggles the saved flag.

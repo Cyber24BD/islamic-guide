@@ -9,6 +9,9 @@ export function dailyByDate(date: string): Promise<any> {
 export function dailyMarkRead(date: string, kind: string): Promise<any> {
   return call("DailyService.MarkRead", [date, kind]);
 }
+export function dailyNext(date: string, kind: string): Promise<any> {
+  return call("DailyService.Next", [date, kind]);
+}
 export function dailyToggleSaved(date: string, kind: string): Promise<any> {
   return call("DailyService.ToggleSaved", [date, kind]);
 }

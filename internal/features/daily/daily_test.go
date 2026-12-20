@@ -127,14 +127,34 @@ func TestDailyFallbackReadSavedHistory(t *testing.T) {
 	if card.Hadith.Reference == first.Hadith.Reference {
 		t.Fatalf("fallback did not skip missing ref: %s", card.Hadith.Reference)
 	}
-	// Read + save state.
+	// Read advances to the next item and resets its state for the new item.
+	firstCard := card
 	card, err = svc.MarkRead("2026-12-20", "ayah")
-	if err != nil || !card.Ayah.Read || card.Hadith.Read || card.BothRead {
+	if err != nil || card.Ayah.Read || card.Hadith.Read || card.BothRead {
 		t.Fatalf("mark ayah: %+v err=%v", card, err)
 	}
+	if card.Ayah.Reference == firstCard.Ayah.Reference {
+		t.Fatalf("mark ayah did not advance: %s", card.Ayah.Reference)
+	}
+	if card.Hadith.Reference != firstCard.Hadith.Reference {
+		t.Fatalf("mark ayah changed hadith: %s vs %s", card.Hadith.Reference, firstCard.Hadith.Reference)
+	}
+	// The explicit next action also rotates the item without marking read.
+	afterRead := card
+	card, err = svc.Next("2026-12-20", "ayah")
+	if err != nil || card.Ayah.Reference == afterRead.Ayah.Reference {
+		t.Fatalf("next ayah: %+v err=%v", card, err)
+	}
+	if again, _ := svc.GetByDate("2026-12-20"); again.Ayah.Reference != card.Ayah.Reference {
+		t.Fatalf("advanced ayah not persisted: %s vs %s", again.Ayah.Reference, card.Ayah.Reference)
+	}
+	afterNext := card
 	card, _ = svc.MarkRead("2026-12-20", "hadith")
+	if card.Hadith.Reference == firstCard.Hadith.Reference || card.Ayah.Reference != afterNext.Ayah.Reference {
+		t.Fatalf("mark hadith did not advance correctly: %+v", card)
+	}
 	if !card.BothRead {
-		t.Fatalf("both read expected: %+v", card)
+		t.Fatalf("both read expected after reading both: %+v", card)
 	}
 	card, err = svc.ToggleSaved("2026-12-20", "ayah")
 	if err != nil || !card.Ayah.Saved {
@@ -150,6 +170,9 @@ func TestDailyFallbackReadSavedHistory(t *testing.T) {
 	}
 	if _, err := svc.MarkRead("2026-12-20", "bogus"); err == nil {
 		t.Fatal("invalid kind must fail")
+	}
+	if _, err := svc.Next("2026-12-20", "bogus"); err == nil {
+		t.Fatal("invalid next kind must fail")
 	}
 	hist, err := svc.History("2026-12-01", "2026-12-31")
 	if err != nil || len(hist) != 2 {

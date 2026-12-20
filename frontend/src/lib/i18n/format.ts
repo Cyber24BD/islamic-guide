@@ -173,6 +173,16 @@ export function countdownBn(totalSeconds: number): string {
   return `${toBn(sec)} সেকেন্ড`;
 }
 
+/** Playback clock: "৩:০৭" or "১:০২:০৯". */
+export function formatPlaybackTime(seconds: number): string {
+  const s = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (h > 0) return `${toBn(h)}:${toBn(pad2(m))}:${toBn(pad2(sec))}`;
+  return `${toBn(m)}:${toBn(pad2(sec))}`;
+}
+
 export function hijriLabel(n: number): string {
   return toBn(n);
 }

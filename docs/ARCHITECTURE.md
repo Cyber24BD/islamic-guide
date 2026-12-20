@@ -25,7 +25,7 @@ Features never import each other. Cross-feature reads go through `internal/kerne
 | Module | Tables |
 |---|---|
 | core (store) | `schema_migrations`, `settings`, `attachments`, `tags`, `tag_links`, `activity_log`, `audit_log`, `content_packs`, `ai_providers`, `ai_models`, `ai_chat_sessions`, `ai_chat_messages`, `mcp_servers`, `mcp_server_tools`, `local_tokens`, `mcp_call_log`, `backup_runs` |
-| quran | `surahs`, `ayahs`, `quran_translations`, `quran_translation_meta`, `quran_tafsir`, `quran_bookmarks`, `quran_last_read`; FTS `fts_quran` |
+| quran | `surahs`, `ayahs`, `quran_translations`, `quran_translation_meta`, `quran_tafsir`, `quran_bookmarks`, `quran_last_read`, `quran_audio_downloads`, `quran_tracker_cycles`, `quran_tracker_progress`, `quran_khatm_completions`, `quran_tracker_settings`; FTS `fts_quran` |
 | hadith | `hadith_collections`, `hadith_books`, `hadiths`, `hadith_bookmarks`; FTS `fts_hadith` |
 | prayer | `prayer_settings`, `prayer_locations` |
 | duas | `dua_categories`, `duas`, `dua_bookmarks`, `adhkar_daily_progress`; FTS `fts_duas` |
@@ -45,7 +45,7 @@ build tag); plain builds transparently use normalized `LIKE` search. SQL migrati
 | Service | Responsibility |
 |---|---|
 | `AppService` | status, settings, theme/profile/timezone/Hijri adjustment, open data folder, app info |
-| `QuranService` | surahs, reader, search, translations, bookmarks, last read |
+| `QuranService` | surahs, reader, search, translations, bookmarks, last read; reciters, surah audio stream/cache, offline downloads; reading/listening khatm tracker, goals, monthly/yearly lifetime history |
 | `HadithService` | collections, books, hadith paging, reader, search, bookmarks |
 | `PrayerService` | today, month, next prayer, qibla, cities, location/method/reminders |
 | `DuasService` | categories, duas, search, bookmarks, daily adhkar + toggle |
@@ -64,6 +64,8 @@ build tag); plain builds transparently use normalized `LIKE` search. SQL migrati
 
 Adapters take plain DTOs and return `(result, error)`; they never touch SQL. Mutations emit
 `islamic-guide:changed {module, action, ids}`; feature-specific events follow [BACKEND.md](BACKEND.md) §10.
+The shell forwards runtime bus events to Wails (`wireBus`) and serves cached Quran audio on the app origin
+(`/media/quran-audio/...`, read-only, Range-capable) through the asset handler.
 
 ## 4. AI tool registry (names as shipped)
 

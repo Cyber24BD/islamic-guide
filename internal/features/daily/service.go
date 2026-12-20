@@ -68,77 +68,45 @@ func validDate(date string) bool {
 
 func validKind(kind string) bool { return kind == "ayah" || kind == "hadith" }
 
-// selectAyah deterministically chooses an ayah for a date, skipping unavailable refs.
-func (s *Service) selectAyah(date string) (ports.Ayah, string, error) {
-	if s.quran == nil {
-		return ports.Ayah{}, "", fmt.Errorf("daily: quran reader unavailable")
-	}
-	idx, err := pickIndex(date, len(ayahRefs), 0)
-	if err != nil {
-		return ports.Ayah{}, "", err
-	}
-	for i := 0; i < len(ayahRefs); i++ {
-		ref := ayahRefs[(idx+i)%len(ayahRefs)]
-		surah, ayah, ok := parseAyahRef(ref)
-		if !ok {
-			continue
-		}
-		a, err := s.quran.Ayah(surah, ayah)
-		if err != nil || strings.TrimSpace(a.TextAr) == "" {
-			continue
-		}
-		a.Reference = fmt.Sprintf("%d:%d", surah, ayah)
-		return a, ref, nil
-	}
-	return ports.Ayah{}, "", fmt.Errorf("daily: no ayah available in content")
-}
-
-func (s *Service) selectHadith(date string) (ports.Hadith, string, error) {
-	if s.hadith == nil {
-		return ports.Hadith{}, "", fmt.Errorf("daily: hadith reader unavailable")
-	}
-	idx, err := pickIndex(date, len(hadithRefs), 11)
-	if err != nil {
-		return ports.Hadith{}, "", err
-	}
-	for i := 0; i < len(hadithRefs); i++ {
-		ref := hadithRefs[(idx+i)%len(hadithRefs)]
-		col, num, ok := parseHadithRef(ref)
-		if !ok {
-			continue
-		}
-		h, err := s.hadith.Hadith(col, num)
-		if err != nil || (strings.TrimSpace(h.TextBn) == "" && strings.TrimSpace(h.TextAr) == "") {
-			continue
-		}
-		return h, ref, nil
-	}
-	return ports.Hadith{}, "", fmt.Errorf("daily: no hadith available in content")
-}
-
 type readState struct {
-	readAt string
-	saved  bool
+	refID    string
+	savedRef string
+	readAt   string
+	saved    bool
 }
 
-func (s *Service) readStates(date string) (map[string]readState, error) {
+func (s *Service) readStates(date string) (map[string]readState, map[string]bool, error) {
 	out := map[string]readState{}
-	rows, err := s.st.DB().Query(`SELECT kind, read_at, saved FROM daily_reads WHERE date=?`, date)
+	completed := map[string]bool{}
+	rows, err := s.st.DB().Query(`SELECT kind, ref_id, saved_ref, read_at, saved FROM daily_reads WHERE date=?`, date)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var kind string
 		var st readState
 		var saved int
-		if err := rows.Scan(&kind, &st.readAt, &saved); err != nil {
-			return nil, err
+		if err := rows.Scan(&kind, &st.refID, &st.savedRef, &st.readAt, &saved); err != nil {
+			return nil, nil, err
 		}
 		st.saved = saved == 1
+		if st.readAt != "" {
+			completed[kind] = true
+		}
 		out[kind] = st
 	}
-	return out, rows.Err()
+	return out, completed, rows.Err()
+}
+
+func applyAyahState(dst *AyahCard, st readState, ref string) {
+	dst.Read = st.readAt != "" && (st.refID == "" || st.refID == ref)
+	dst.Saved = st.saved && (st.savedRef == ref || (st.savedRef == "" && st.refID == ""))
+}
+
+func applyHadithState(dst *HadithCard, st readState, ref string) {
+	dst.Read = st.readAt != "" && (st.refID == "" || st.refID == ref)
+	dst.Saved = st.saved && (st.savedRef == ref || (st.savedRef == "" && st.refID == ""))
 }
 
 // GetByDate returns the daily card for a date (empty = today in the configured timezone).
@@ -149,11 +117,12 @@ func (s *Service) GetByDate(date string) (Card, error) {
 	if !validDate(date) {
 		return Card{}, fmt.Errorf("%w: date must be YYYY-MM-DD", ErrValidation)
 	}
-	a, aRef, err := s.selectAyah(date)
+	stored := s.storedItems(date)
+	a, aRef, err := s.selectAyah(date, stored["ayah"])
 	if err != nil {
 		return Card{}, err
 	}
-	h, hRef, err := s.selectHadith(date)
+	h, hRef, err := s.selectHadith(date, stored["hadith"])
 	if err != nil {
 		return Card{}, err
 	}
@@ -166,7 +135,7 @@ func (s *Service) GetByDate(date string) (Card, error) {
 		ON CONFLICT(date, kind) DO UPDATE SET ref_id=excluded.ref_id`, date, "hadith", hRef, now); err != nil {
 		return Card{}, err
 	}
-	states, err := s.readStates(date)
+	states, completed, err := s.readStates(date)
 	if err != nil {
 		return Card{}, err
 	}
@@ -176,14 +145,12 @@ func (s *Service) GetByDate(date string) (Card, error) {
 		Hadith: HadithCard{CollectionID: h.CollectionID, Collection: h.Collection, Number: h.Number, Reference: h.Reference, TextAr: h.TextAr, TextBn: h.TextBn, Grade: h.Grade},
 	}
 	if st, ok := states["ayah"]; ok {
-		card.Ayah.Read = st.readAt != ""
-		card.Ayah.Saved = st.saved
+		applyAyahState(&card.Ayah, st, aRef)
 	}
 	if st, ok := states["hadith"]; ok {
-		card.Hadith.Read = st.readAt != ""
-		card.Hadith.Saved = st.saved
+		applyHadithState(&card.Hadith, st, hRef)
 	}
-	card.BothRead = card.Ayah.Read && card.Hadith.Read
+	card.BothRead = completed["ayah"] && completed["hadith"]
 	return card, nil
 }
 
@@ -193,7 +160,14 @@ func (s *Service) Card(date string) (Card, error) { return s.GetByDate(date) }
 // GetToday returns today's card.
 func (s *Service) GetToday() (Card, error) { return s.GetByDate("") }
 
-// MarkRead marks the ayah or hadith of a date as read.
+func currentRef(kind string, card Card) string {
+	if kind == "ayah" {
+		return fmt.Sprintf("%d:%d", card.Ayah.Surah, card.Ayah.Ayah)
+	}
+	return card.Hadith.CollectionID + ":" + card.Hadith.Number
+}
+
+// MarkRead marks the current ayah or hadith as read and advances to the next one.
 func (s *Service) MarkRead(date, kind string) (Card, error) {
 	if !validKind(kind) {
 		return Card{}, fmt.Errorf("%w: kind must be ayah or hadith", ErrValidation)
@@ -205,21 +179,37 @@ func (s *Service) MarkRead(date, kind string) (Card, error) {
 	if err != nil {
 		return Card{}, err
 	}
+	ref := s.itemRef(date, kind)
+	if ref == "" {
+		ref = currentRef(kind, card)
+	}
+	saved := false
+	if kind == "ayah" {
+		saved = card.Ayah.Saved
+	} else {
+		saved = card.Hadith.Saved
+	}
+	savedFlag := 0
+	savedRef := ""
+	if saved {
+		savedFlag = 1
+		savedRef = ref
+	}
 	now := s.stamp()
-	if _, err := s.st.DB().Exec(`INSERT INTO daily_reads(date, kind, read_at, updated_at) VALUES(?,?,?,?)
-		ON CONFLICT(date, kind) DO UPDATE SET read_at=excluded.read_at, updated_at=excluded.updated_at`,
-		date, kind, now, now); err != nil {
+	if _, err := s.st.DB().Exec(`INSERT INTO daily_reads(date, kind, ref_id, read_at, saved, saved_ref, updated_at) VALUES(?,?,?,?,?,?,?)
+		ON CONFLICT(date, kind) DO UPDATE SET ref_id=excluded.ref_id, read_at=excluded.read_at, saved=excluded.saved, saved_ref=excluded.saved_ref, updated_at=excluded.updated_at`,
+		date, kind, ref, now, savedFlag, savedRef, now); err != nil {
+		return Card{}, err
+	}
+	if err := s.advanceItem(date, kind); err != nil {
 		return Card{}, err
 	}
 	s.changed("read", 0)
-	card.Ayah.Read = card.Ayah.Read || kind == "ayah"
-	card.Hadith.Read = card.Hadith.Read || kind == "hadith"
-	card.BothRead = card.Ayah.Read && card.Hadith.Read
-	return card, nil
+	return s.GetByDate(date)
 }
 
-// ToggleSaved flips the saved flag for a date's ayah or hadith.
-func (s *Service) ToggleSaved(date, kind string) (Card, error) {
+// Next replaces the current ayah or hadith for a date with the next one.
+func (s *Service) Next(date, kind string) (Card, error) {
 	if !validKind(kind) {
 		return Card{}, fmt.Errorf("%w: kind must be ayah or hadith", ErrValidation)
 	}
@@ -229,10 +219,36 @@ func (s *Service) ToggleSaved(date, kind string) (Card, error) {
 	if _, err := s.GetByDate(date); err != nil {
 		return Card{}, err
 	}
+	if err := s.advanceItem(date, kind); err != nil {
+		return Card{}, err
+	}
+	s.changed("next", 0)
+	return s.GetByDate(date)
+}
+
+// ToggleSaved flips the saved flag for a date's current ayah or hadith.
+func (s *Service) ToggleSaved(date, kind string) (Card, error) {
+	if !validKind(kind) {
+		return Card{}, fmt.Errorf("%w: kind must be ayah or hadith", ErrValidation)
+	}
+	if strings.TrimSpace(date) == "" {
+		date = s.today()
+	}
+	card, err := s.GetByDate(date)
+	if err != nil {
+		return Card{}, err
+	}
+	ref := s.itemRef(date, kind)
+	if ref == "" {
+		ref = currentRef(kind, card)
+	}
 	now := s.stamp()
-	if _, err := s.st.DB().Exec(`INSERT INTO daily_reads(date, kind, read_at, saved, updated_at) VALUES(?,?,'',1,?)
-		ON CONFLICT(date, kind) DO UPDATE SET saved = CASE WHEN saved=1 THEN 0 ELSE 1 END, updated_at=excluded.updated_at`,
-		date, kind, now); err != nil {
+	if _, err := s.st.DB().Exec(`INSERT INTO daily_reads(date, kind, ref_id, read_at, saved, saved_ref, updated_at) VALUES(?,?,'','',1,?,?)
+		ON CONFLICT(date, kind) DO UPDATE SET
+			saved = CASE WHEN daily_reads.saved_ref = excluded.saved_ref AND daily_reads.saved = 1 THEN 0 ELSE 1 END,
+			saved_ref = CASE WHEN daily_reads.saved_ref = excluded.saved_ref AND daily_reads.saved = 1 THEN '' ELSE excluded.saved_ref END,
+			updated_at = excluded.updated_at`,
+		date, kind, ref, now); err != nil {
 		return Card{}, err
 	}
 	s.changed("saved", 0)
@@ -246,7 +262,7 @@ func (s *Service) History(from, to string) ([]HistoryItem, error) {
 			return nil, fmt.Errorf("%w: dates must be YYYY-MM-DD", ErrValidation)
 		}
 	}
-	q := `SELECT i.date, i.kind, i.ref_id, COALESCE(r.read_at,''), COALESCE(r.saved,0)
+	q := `SELECT i.date, i.kind, COALESCE(NULLIF(r.ref_id,''), i.ref_id), COALESCE(r.read_at,''), COALESCE(r.saved,0)
 		FROM daily_items i LEFT JOIN daily_reads r ON r.date=i.date AND r.kind=i.kind WHERE 1=1`
 	args := []any{}
 	if from != "" {

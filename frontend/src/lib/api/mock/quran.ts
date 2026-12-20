@@ -20,6 +20,8 @@ const hadithBookmarks: HadithBookmark[] = [];
 const duaBookmarks: DuaBookmark[] = [];
 const adhkarDone: Record<string, Set<number>> = {};
 const dailyState: Record<string, { ayahRead: boolean; hadithRead: boolean; ayahSaved: boolean; hadithSaved: boolean }> = {};
+const dailyOffset: Record<string, number> = {};
+const dailyDone: Record<string, { ayah: boolean; hadith: boolean }> = {};
 const dailyReminder = { enabled: true, time: "08:00" };
 let nextId = 100;
 
@@ -312,10 +314,15 @@ const DAILY_AYAH_KEYS: [number, number][] = [
 export function dailyCard(date: string) {
   const day = date || today();
   const rnd = seeded(hashString(day));
-  const [sid, ay] = DAILY_AYAH_KEYS[Math.floor(rnd() * DAILY_AYAH_KEYS.length)];
+  const ayahBase = Math.floor(rnd() * DAILY_AYAH_KEYS.length);
+  const hadithBase = Math.floor(rnd() * bukhariHadiths.length);
+  const ayahOffset = dailyOffset[`${day}:ayah`] ?? 0;
+  const hadithOffset = dailyOffset[`${day}:hadith`] ?? 0;
+  const [sid, ay] = DAILY_AYAH_KEYS[(ayahBase + ayahOffset) % DAILY_AYAH_KEYS.length];
   const a = findAyah(sid, ay);
-  const hd = bukhariHadiths[Math.floor(rnd() * bukhariHadiths.length)];
+  const hd = bukhariHadiths[(hadithBase + hadithOffset) % bukhariHadiths.length];
   const st = dailyState[day] ?? { ayahRead: false, hadithRead: false, ayahSaved: false, hadithSaved: false };
+  const done = dailyDone[day] ?? { ayah: false, hadith: false };
   return {
     date: day,
     ayah: {
@@ -327,7 +334,7 @@ export function dailyCard(date: string) {
       reference: hd.reference, textAr: hd.textAr, textBn: hd.textBn, grade: hd.grade,
       read: st.hadithRead, saved: st.hadithSaved,
     },
-    bothRead: st.ayahRead && st.hadithRead,
+    bothRead: done.ayah && done.hadith,
   };
 }
 
@@ -336,14 +343,30 @@ function ensureDaily(date: string) {
   return dailyState[date];
 }
 
+function advanceDaily(date: string, kind: string) {
+  const key = `${date}:${kind}`;
+  dailyOffset[key] = (dailyOffset[key] ?? 0) + 1;
+  const st = ensureDaily(date);
+  if (kind === "ayah") { st.ayahRead = false; st.ayahSaved = false; }
+  else if (kind === "hadith") { st.hadithRead = false; st.hadithSaved = false; }
+}
+
 const dailyHandlers: Record<string, Handler> = {
   "DailyService.GetToday": () => dailyCard(today()),
   "DailyService.GetByDate": ([date]) => dailyCard(String(date || today())),
   "DailyService.MarkRead": ([date, kind]) => {
-    const st = ensureDaily(String(date || today()));
-    if (kind === "ayah") st.ayahRead = true;
-    else if (kind === "hadith") st.hadithRead = true;
-    return dailyCard(String(date || today()));
+    const day = String(date || today());
+    const st = ensureDaily(day);
+    const done = dailyDone[day] ?? (dailyDone[day] = { ayah: false, hadith: false });
+    if (kind === "ayah") { st.ayahRead = true; done.ayah = true; }
+    else if (kind === "hadith") { st.hadithRead = true; done.hadith = true; }
+    advanceDaily(day, String(kind));
+    return dailyCard(day);
+  },
+  "DailyService.Next": ([date, kind]) => {
+    const day = String(date || today());
+    advanceDaily(day, String(kind));
+    return dailyCard(day);
   },
   "DailyService.ToggleSaved": ([date, kind]) => {
     const st = ensureDaily(String(date || today()));
@@ -356,10 +379,11 @@ const dailyHandlers: Record<string, Handler> = {
     const start = String(from || addDays(today(), -6));
     const end = String(to || today());
     for (let d = start; d <= end; d = addDays(d, 1)) {
+      const done = dailyDone[d];
       const st = dailyState[d];
-      if (!st) continue;
-      if (st.ayahRead) out.push({ date: d, kind: "ayah", refId: "", readAt: `${d}T08:00:00Z`, saved: st.ayahSaved });
-      if (st.hadithRead) out.push({ date: d, kind: "hadith", refId: "", readAt: `${d}T08:05:00Z`, saved: st.hadithSaved });
+      if (!done) continue;
+      if (done.ayah) out.push({ date: d, kind: "ayah", refId: "", readAt: `${d}T08:00:00Z`, saved: st?.ayahSaved ?? false });
+      if (done.hadith) out.push({ date: d, kind: "hadith", refId: "", readAt: `${d}T08:05:00Z`, saved: st?.hadithSaved ?? false });
     }
     return out.reverse();
   },

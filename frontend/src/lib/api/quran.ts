@@ -30,3 +30,27 @@ export function addQuranBookmark(surah: number, ayah: number, note = ""): Promis
 export function deleteQuranBookmark(id: number): Promise<void> {
   return call<void>("QuranService.DeleteBookmark", [id]);
 }
+export function listReciters(): Promise<any[]> {
+  return call<any[]>("QuranService.ListReciters").then((r) => r ?? []);
+}
+export function getSurahAudio(reciterId: string, surah: number): Promise<any> {
+  return call("QuranService.GetSurahAudio", [reciterId, surah]);
+}
+export function listAudioDownloads(): Promise<any[]> {
+  return call<any[]>("QuranService.ListAudioDownloads").then((r) => r ?? []);
+}
+export function downloadAudio(reciterId: string, surah: number): Promise<any> {
+  return call("QuranService.DownloadAudio", [reciterId, surah]);
+}
+export function deleteAudioDownload(reciterId: string, surah: number): Promise<void> {
+  return call<void>("QuranService.DeleteAudioDownload", [reciterId, surah]);
+}
+export function getTrackerDashboard(year = 0, month = 0): Promise<any> {
+  return call("QuranService.GetTrackerDashboard", [year, month]);
+}
+export function updateTrackerSettings(settings: unknown): Promise<any> {
+  return call("QuranService.UpdateTrackerSettings", [settings]);
+}
+export function markSurahFinished(mode: string, surah: number): Promise<any> {
+  return call("QuranService.MarkSurahFinished", [mode, surah]);
+}

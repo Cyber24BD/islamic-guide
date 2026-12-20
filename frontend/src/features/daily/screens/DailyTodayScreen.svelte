@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { Archive, BellRing } from "lucide-svelte";
   import {
-    dailyMarkRead, dailyReminderSettings, dailyToday, dailyToggleSaved, setDailyReminderSettings,
+    dailyMarkRead, dailyNext, dailyReminderSettings, dailyToday, dailyToggleSaved, setDailyReminderSettings,
   } from "../../../lib/api/daily";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
@@ -42,6 +42,18 @@
     busyKind = `${kind}-read`;
     try {
       card = (await dailyMarkRead(card.date, kind)) as DailyCard;
+    } catch (e) {
+      notify.toast(errorText(e), "danger");
+    } finally {
+      busyKind = "";
+    }
+  }
+
+  async function next(kind: "ayah" | "hadith"): Promise<void> {
+    if (!card || busyKind) return;
+    busyKind = `${kind}-next`;
+    try {
+      card = (await dailyNext(card.date, kind)) as DailyCard;
     } catch (e) {
       notify.toast(errorText(e), "danger");
     } finally {
@@ -97,7 +109,7 @@
       </div>
     {/if}
 
-    <DailyCards {card} {loading} {error} {busyKind} onretry={() => void load()} onread={(k) => void read(k)} onsaved={(k) => void toggleSaved(k)} onopen={open} />
+    <DailyCards {card} {loading} {error} {busyKind} onretry={() => void load()} onread={(k) => void read(k)} onsaved={(k) => void toggleSaved(k)} onopen={open} onnext={(k) => void next(k)} />
 
     <section class="card rem-card">
       <div class="row-between">

@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { ChevronLeft, ChevronRight, History } from "lucide-svelte";
   import {
-    dailyByDate, dailyHistory, dailyMarkRead, dailyToggleSaved,
+    dailyByDate, dailyHistory, dailyMarkRead, dailyNext, dailyToggleSaved,
   } from "../../../lib/api/daily";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
@@ -70,6 +70,18 @@
     }
   }
 
+  async function next(kind: "ayah" | "hadith"): Promise<void> {
+    if (!card || busyKind) return;
+    busyKind = `${kind}-next`;
+    try {
+      card = (await dailyNext(date, kind)) as DailyCard;
+    } catch (e) {
+      notify.toast(errorText(e), "danger");
+    } finally {
+      busyKind = "";
+    }
+  }
+
   async function toggleSaved(kind: "ayah" | "hadith"): Promise<void> {
     if (!card || busyKind) return;
     busyKind = `${kind}-save`;
@@ -116,6 +128,7 @@
       onread={(k) => void read(k)}
       onsaved={(k) => void toggleSaved(k)}
       onopen={open}
+      onnext={(k) => void next(k)}
     />
 
     <section>

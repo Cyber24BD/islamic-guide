@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { ChevronRight, NotebookPen, Plus, SearchX, Tag, TriangleAlert } from "lucide-svelte";
+  import { ChevronRight, Plus, Tag, TriangleAlert } from "lucide-svelte";
   import { journalTags, listJournal, searchJournal } from "../../../lib/api/journal";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
@@ -138,7 +138,6 @@
         title={query.trim().length >= 2 ? t("journal.noResults") : t("journal.noEntries")}
         text={t("journal.writePlaceholder")}
       >
-        {#if query.trim().length >= 2}<SearchX size={26} strokeWidth={1.5} />{:else}<NotebookPen size={26} strokeWidth={1.5} />{/if}
         <Button onclick={() => app.navigate("journal.editor", { id: 0 })}>
           <Plus size={16} strokeWidth={2} />{t("journal.quickNew")}
         </Button>

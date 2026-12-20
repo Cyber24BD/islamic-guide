@@ -24,6 +24,7 @@ export default {
   openQuran: "কুরআনে খুলুন",
   openWorship: "ইবাদতে খুলুন",
   openDaily: "দৈনিকে খুলুন",
+  newOne: "নতুনটি আনুন",
   continueFrom: "{surah} · আয়াত {ayah}",
   progress: "অগ্রগতি",
   warningTitle: "লক্ষ্য করুন",

@@ -426,6 +426,8 @@ In-process job runner (ticker + job list), no external dependency. Jobs register
 | `reminder:fired` | `{module, entityId, title, body}` | Prayer / adhan / daily / event reminder due |
 | `backup:progress` | `{runId, stage, percent}` | Backup/restore progress |
 | `content:progress` | `{packId, stage, percent}` | Pack download/import progress |
+| `quran:audio-progress` | `{reciterId, surahId, current, total, percent, done, error}` | Surah recitation download progress |
+| `quran:tracker-updated` | `{mode, action, cycleId, completedSurahs, khatmCompleted}` | Surah finished / khatm completed / tracker settings updated |
 | `widgets:updated` | `{instanceId, kind}` | A widget snapshot was rebuilt (also refreshes Android AppWidgets) |
 | `widgets:snapshot` | `{instanceId, snapshot}` | Desktop live push of the new snapshot payload to widget windows |
 | `app:open-route` | `{route, params}` | A widget (or core action) asks the main window to open a route |

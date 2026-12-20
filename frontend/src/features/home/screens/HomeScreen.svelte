@@ -2,9 +2,11 @@
   import { onMount } from "svelte";
   import { TriangleAlert } from "lucide-svelte";
   import { homeDashboard } from "../../../lib/api/home";
+  import { dailyNext } from "../../../lib/api/daily";
   import { onEvent } from "../../../lib/api/events";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
+  import { notify } from "../../../lib/stores/notifications.svelte";
   import Button from "../../../lib/ui/forms/Button.svelte";
   import Skeleton from "../../../lib/ui/layout/Skeleton.svelte";
   import GreetingHeader from "../components/GreetingHeader.svelte";
@@ -14,11 +16,13 @@
   import ContinueReadingCard from "../components/ContinueReadingCard.svelte";
   import IbadahSummaryCard from "../components/IbadahSummaryCard.svelte";
   import QuickActions from "../components/QuickActions.svelte";
+  import { QuranTrackerCard } from "../../quran";
   import type { Dashboard } from "../types";
 
   let data = $state<Dashboard | null>(null);
   let error = $state("");
   let loading = $state(true);
+  let dailyBusy = $state("");
 
   async function load(): Promise<void> {
     try {
@@ -28,6 +32,19 @@
       error = errorText(e);
     } finally {
       loading = false;
+    }
+  }
+
+  async function nextDaily(kind: "ayah" | "hadith"): Promise<void> {
+    if (dailyBusy) return;
+    dailyBusy = kind;
+    try {
+      await dailyNext(data?.daily?.date ?? "", kind);
+      await load();
+    } catch (e) {
+      notify.toast(errorText(e), "danger");
+    } finally {
+      dailyBusy = "";
     }
   }
 
@@ -70,6 +87,10 @@
       </div>
     {/if}
 
+    <div class="tracker-home-wrap">
+      <QuranTrackerCard />
+    </div>
+
     <div class="home-grid">
       <div class="home-main stack-lg">
         {#if data.prayer}
@@ -77,7 +98,7 @@
         {/if}
         <AskAIBox />
         {#if data.daily}
-          <HomeDailyCards daily={data.daily} />
+          <HomeDailyCards daily={data.daily} onnext={(k) => void nextDaily(k)} busyKind={dailyBusy} />
         {/if}
       </div>
 
@@ -100,6 +121,9 @@
   .home-main,
   .home-side {
     min-width: 0;
+  }
+  .tracker-home-wrap {
+    margin-bottom: 20px;
   }
   .warn-bar {
     display: flex;

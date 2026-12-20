@@ -1,12 +1,17 @@
 <script lang="ts">
-  import { ArrowUpRight, BookOpenText, ScrollText } from "lucide-svelte";
+  import { ArrowUpRight, BookOpenText, RotateCw, ScrollText } from "lucide-svelte";
   import { t } from "../../../lib/i18n";
   import { app } from "../../../lib/stores/app.svelte";
   import { toBn } from "../../../lib/i18n/format";
   import ArabicText from "../../../lib/ui/text/ArabicText.svelte";
+  import IconButton from "../../../lib/ui/forms/IconButton.svelte";
   import type { HomeDaily } from "../types";
 
-  let { daily }: { daily: HomeDaily } = $props();
+  let {
+    daily,
+    onnext,
+    busyKind = "",
+  }: { daily: HomeDaily; onnext?: (kind: "ayah" | "hadith") => void; busyKind?: string } = $props();
 
   function openAyah() {
     app.navigate("quran.surah", { surah: daily.ayah.surah, ayah: daily.ayah.ayah });
@@ -20,10 +25,19 @@
   <article class="card daily-card">
     <header class="row-between">
       <span class="row daily-label"><BookOpenText size={16} strokeWidth={1.75} />{t("home.dailyAyah")}</span>
-      <span class="badge badge-accent">{daily.ayah.surahNameBn} · {toBn(daily.ayah.ayah)}</span>
+      <div class="row daily-tools">
+        <span class="badge badge-accent">{daily.ayah.surahNameBn} · {toBn(daily.ayah.ayah)}</span>
+        {#if onnext}
+          <IconButton label={t("home.newOne")} disabled={busyKind === "ayah"} onclick={() => onnext("ayah")}>
+            <RotateCw size={15} strokeWidth={1.75} />
+          </IconButton>
+        {/if}
+      </div>
     </header>
-    <ArabicText text={daily.ayah.textAr} size="sm" class="daily-ar" />
-    <p class="daily-bn">{daily.ayah.textBn}</p>
+    <div class="daily-body">
+      <ArabicText text={daily.ayah.textAr} size="sm" class="daily-ar" />
+      <p class="daily-bn">{daily.ayah.textBn}</p>
+    </div>
     <footer class="row-between daily-foot">
       <span class="hint">{daily.ayah.reference}</span>
       <button type="button" class="link-btn" onclick={openAyah}>{t("home.openQuran")}<ArrowUpRight size={14} strokeWidth={2} /></button>
@@ -33,9 +47,18 @@
   <article class="card daily-card">
     <header class="row-between">
       <span class="row daily-label"><ScrollText size={16} strokeWidth={1.75} />{t("home.dailyHadith")}</span>
-      <span class="badge badge-primary">{daily.hadith.collectionName}</span>
+      <div class="row daily-tools">
+        <span class="badge badge-primary">{daily.hadith.collectionName}</span>
+        {#if onnext}
+          <IconButton label={t("home.newOne")} disabled={busyKind === "hadith"} onclick={() => onnext("hadith")}>
+            <RotateCw size={15} strokeWidth={1.75} />
+          </IconButton>
+        {/if}
+      </div>
     </header>
-    <p class="daily-bn daily-hadith">{daily.hadith.textBn}</p>
+    <div class="daily-body">
+      <p class="daily-bn">{daily.hadith.textBn}</p>
+    </div>
     <footer class="row-between daily-foot">
       <span class="hint">{daily.hadith.reference}</span>
       <button type="button" class="link-btn" onclick={openHadith}>{t("daily.openInHadith")}<ArrowUpRight size={14} strokeWidth={2} /></button>
@@ -61,17 +84,31 @@
     font-weight: 600;
     color: var(--primary);
   }
+  .daily-tools {
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .daily-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 170px;
+    overflow-y: auto;
+    padding-inline-end: 6px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
   :global(.daily-ar) {
     color: var(--text);
+    flex-shrink: 0;
   }
   .daily-bn {
     margin: 0;
     font-size: var(--type-sm);
     line-height: 1.9;
     color: var(--text);
-  }
-  .daily-hadith {
-    min-height: 72px;
   }
   .daily-foot {
     margin-top: auto;
@@ -88,8 +125,8 @@
     .daily-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .daily-hadith {
-      min-height: 0;
+    .daily-body {
+      height: 160px;
     }
   }
 </style>

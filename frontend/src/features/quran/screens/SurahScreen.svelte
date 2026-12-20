@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-svelte";
+  import { Check, ChevronLeft, ChevronRight, CircleCheck, Headphones, Pause, TriangleAlert } from "lucide-svelte";
   import { addQuranBookmark, deleteQuranBookmark, getSurah, listQuranBookmarks, setLastRead } from "../../../lib/api/quran";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
@@ -14,7 +14,9 @@
   import AyahRow from "../components/AyahRow.svelte";
   import ReaderToolbar from "../components/ReaderToolbar.svelte";
   import ReaderSettingsSheet from "../components/ReaderSettingsSheet.svelte";
+  import { player } from "../state/player.svelte";
   import { reader } from "../state/reader.svelte";
+  import { tracker } from "../state/tracker.svelte";
   import type { Bookmark, SurahDetail } from "../types";
 
   let { params = {} }: { params?: RouteParams } = $props();
@@ -29,8 +31,13 @@
   let settingsOpen = $state(false);
   let activeAyah = $state(0);
   let jumpValue = $state("");
+  let readMarked = $state(false);
+  let endSentinel: HTMLElement | undefined = $state();
 
   const bookmarked = $derived(new Set(bookmarks.filter((b) => b.surahId === surahId).map((b) => b.ayah)));
+  const activeThis = $derived(player.track?.reciterId === player.reciterId && player.track?.surahId === surahId);
+  const playingThis = $derived(activeThis && player.playing);
+  const listenLabel = $derived(playingThis ? t("quran.pause") : activeThis ? t("quran.play") : t("quran.listenSurah"));
 
   async function load(id: number): Promise<void> {
     loading = true;
@@ -129,12 +136,61 @@
     }
   }
 
+  async function listenSurah(): Promise<void> {
+    try {
+      player.init();
+      if (activeThis) await player.toggle();
+      else await player.playSurah(surahId);
+    } catch (e) {
+      notify.toast(errorText(e), "danger");
+    }
+  }
+
+  async function markReadComplete(): Promise<void> {
+    if (readMarked) return;
+    readMarked = true;
+    const res = await tracker.markSurah("reading", surahId);
+    if (!res) readMarked = false;
+  }
+
   onMount(() => {
+    player.init();
     void load(surahId);
   });
 
   $effect(() => {
     if (!loading && surah && targetAyah > 0) scrollToAyah(targetAyah);
+  });
+
+  // Reading tracker: mark the surah read once the end of the ayah list has been
+  // visible for a moment (prevents accidental counting while just passing by).
+  $effect(() => {
+    const node = endSentinel;
+    if (!node || !surah || readMarked) return;
+    if (typeof IntersectionObserver === "undefined") return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        if (visible) {
+          if (!timer && document.visibilityState === "visible") {
+            timer = setTimeout(() => {
+              timer = undefined;
+              void markReadComplete();
+            }, 1200);
+          }
+        } else if (timer) {
+          clearTimeout(timer);
+          timer = undefined;
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      if (timer) clearTimeout(timer);
+    };
   });
 </script>
 
@@ -171,6 +227,10 @@
       <div class="surah-head-meta">
         <span class="chip">{surah.revelation === "meccan" ? t("quran.meccan") : t("quran.medinan")}</span>
         <span class="chip">{toBn(surah.ayahCount)} {t("quran.ayahs")}</span>
+        <Button variant="secondary" size="sm" onclick={() => void listenSurah()}>
+          {#if playingThis}<Pause size={15} strokeWidth={2} fill="currentColor" />{:else}<Headphones size={16} strokeWidth={1.75} />{/if}
+          {listenLabel}
+        </Button>
         <form class="jump-box" onsubmit={(e) => { e.preventDefault(); jump(); }}>
           <label class="sr-only" for="jump-ayah">{t("quran.jumpAyah")}</label>
           <input id="jump-ayah" class="input jump-input" type="text" inputmode="numeric" bind:value={jumpValue} placeholder={t("quran.jumpPlaceholder")} />
@@ -195,6 +255,16 @@
           onshare={() => shareAyah(ayah)}
         />
       {/each}
+    </div>
+
+    <div class="read-complete" bind:this={endSentinel}>
+      {#if readMarked}
+        <span class="read-mark"><CircleCheck size={16} strokeWidth={2} />{t("quran.trackerReadMarked")}</span>
+      {:else}
+        <Button variant="secondary" size="sm" onclick={() => void markReadComplete()}>
+          <Check size={15} strokeWidth={2} />{t("quran.trackerMarkRead")}
+        </Button>
+      {/if}
     </div>
 
     <nav class="surah-nav">
@@ -293,6 +363,22 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+  .read-complete {
+    display: flex;
+    justify-content: center;
+    margin: 14px 0 2px;
+  }
+  .read-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: var(--type-caption);
+    font-weight: 600;
   }
   .surah-nav {
     display: flex;

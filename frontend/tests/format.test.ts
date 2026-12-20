@@ -7,6 +7,7 @@ import {
   formatClock,
   formatDateBn,
   formatLongDateBn,
+  formatPlaybackTime,
   formatTimeShort,
   normalizeTimeInput,
   parseISODate,
@@ -67,4 +68,11 @@ test("time input helpers", () => {
   assert.equal(parseTimeToSeconds("০৫:০৭"), 18420);
   assert.equal(normalizeTimeInput("9:05"), "09:05");
   assert.equal(normalizeTimeInput("05:07"), "05:07");
+});
+
+test("playback clock formats minutes and hours", () => {
+  assert.equal(formatPlaybackTime(0), "০:০০");
+  assert.equal(formatPlaybackTime(67.9), "১:০৭");
+  assert.equal(formatPlaybackTime(3729), "১:০২:০৯");
+  assert.equal(formatPlaybackTime(Number.NaN), "০:০০");
 });

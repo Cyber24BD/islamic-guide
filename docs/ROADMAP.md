@@ -734,7 +734,9 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 
 - [ ] **More worship insights:** monthly/yearly namaz & qaza reports, habit trend charts, Ramadan mode (fasting tracker, tarawih, quran khatm plan), "sunnah missed" stats.
 - [ ] **More modules:** e.g. Zakat calculator, inheritance calculator, 99 Names of Allah (asmaul husna), Prophet stories / seerah timeline, Islamic Q&A library, kids mode — each via the module system.
-- [ ] **Offline audio:** Quran recitation + adhan audio packs (download-on-demand, background playback on Android, desktop player).
+- [x] **Quran listening & khatm tracker (phase 1):** surah recitation streaming from free public CDNs (Al Quran Cloud, mp3quran.net), 15-reciter curated catalog, global mini player (seek, compact volume/mute, speed, repeat, next/prev), per-surah offline download cache served same-origin, progress events, Listen screen + Quran home banner + reader listen button, mock parity, tests. Reading/listening khatm tracker with separate current cycles, automatic surah-complete marking, editable monthly goals + khatm target days, permanent lifetime completions, monthly/yearly/previous-period UI, Home visual progress card, and `quran.tracker` screen. Details: `docs/AUDIO_VIDEO_PLAN.md`.
+- [ ] **Offline audio (phase 2):** adhan audio packs, Android background playback/media notification, desktop media keys/sleep timer, per-ayah sync + highlighting, translation audio packs, storage controls.
+- [ ] **Quran video (phase 3):** planned in `docs/AUDIO_VIDEO_PLAN.md`; starts only when lawful licensed sources are verified. No YouTube/Facebook embeds.
 - [ ] **Cloud sync (optional):** E2E-encrypted multi-device sync reusing Persona's `internal/backupsync` pattern (Supabase/Firebase adapters), with local backup still first.
 - [ ] **Dual language:** English UI + translations (locale switch, `en.ts`), more languages after.
 - [ ] **More translations/tafsir/hadith packs:** expanded optional catalogue in Settings → Content.
@@ -755,3 +757,4 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 | — | M0 | App icon: flat 8-point star medallion, emerald field, cream lines, gold crescent-star, no text |
 | — | M0 | Widgets on every device: desktop (Windows + Linux) = shared frameless always-on-top Wails widget windows with live data; Android = native AppWidgets rendering Go-precomputed snapshot JSONs (`<dataDir>/widgets/`); optional native board/plasma integrations later; widget kinds chosen by owner later |
 | — | M0 | Modular structure rule: feature-first folders (`internal/features/<name>`, `frontend/src/features/<name>`), strict import matrix, hard **500-line cap** per code file enforced by `tools/checks/filelen` |
+| 2026-12-20 | M25 | Quran listening phase 1: stream surah recitations from Al Quran Cloud + mp3quran.net, cache per surah under `<dataDir>/content/audio/quran/`, serve cache same-origin via asset handler, global mini player; video deferred until a licensed source is verified |

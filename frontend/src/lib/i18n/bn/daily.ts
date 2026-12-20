@@ -23,6 +23,7 @@ export default {
   pickDate: "তারিখ নির্বাচন করুন",
   readStatus: "পঠিত",
   savedStatus: "সংরক্ষিত",
+  newOne: "নতুনটি আনুন",
   historyFor: "{date}-এর কার্ড",
   backToToday: "আজকের কার্ডে ফিরুন",
   loadHistory: "ইতিহাস দেখুন",

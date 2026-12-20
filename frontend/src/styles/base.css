@@ -99,6 +99,9 @@
     padding: 24px 32px 40px;
     scroll-behavior: smooth;
   }
+  .main-scroll.has-player {
+    padding-bottom: 136px;
+  }
   .page {
     max-width: 920px;
     margin: 0 auto;
@@ -136,6 +139,9 @@
   }
   .main-scroll {
     padding: 16px 16px calc(var(--bottomnav-h) + 24px + env(safe-area-inset-bottom, 0px));
+  }
+  .main-scroll.has-player {
+    padding-bottom: calc(var(--bottomnav-h) + 124px + env(safe-area-inset-bottom, 0px));
   }
   .bottom-nav {
     position: fixed;

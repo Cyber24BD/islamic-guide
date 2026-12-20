@@ -24,9 +24,21 @@ checksum is verified by the importer.
 - **Bangla tafsir** — no source with verified redistribution permission was confirmed. The schema
   (`quran_tafsir`) and pack kind (`quran_tafsir`) are ready; none is shipped until written permission is
   recorded here.
-- **Audio (Quran recitation / adhan)** — deferred to the later wave (download-on-demand).
+- **Adhan audio and other audio packs** — deferred to the later wave (download-on-demand).
+- **Video** — deferred until a licensed source is verified; see `docs/AUDIO_VIDEO_PLAN.md`.
 - **Other hadith collections** — optional packs list is wired through the content registry; only the
   three verified collections above are listed in v0.1.
+
+## Quran listening audio (streamed + per-surah offline cache)
+
+No audio is bundled. Surah recitations stream from free public CDNs on demand and can be cached per surah
+under `<dataDir>/content/audio/quran/<reciter>/<NNN>.mp3` for offline listening (implementation and roadmap:
+`docs/AUDIO_VIDEO_PLAN.md`).
+
+| Source | URL pattern | Licence / attribution | Reciters |
+|---|---|---|---|
+| Al Quran Cloud (Islamic Network) | `https://cdn.islamic.network/quran/audio-surah/128/{edition}/{surah}.mp3` | Free public API/CDN (no key); recitations streamed unmodified with attribution in the UI | 12: Mishary Alafasy, Abdul Basit (Murattal & Mujawwad), Muhammad Siddiq Al-Minshawi (Mujawwad), Saud Ash-Shuraim, Yasser Ad-Dossari, Muhammad Ayyub, Fares Abbad, Ahmed Al-Ajmi, Abdullah Awad Al-Juhani, Mohamed At-Tablawi, Mahmoud Ali Al-Banna |
+| mp3quran.net | `https://cdn.mp3quran.net/audio/{folder}/r1/{surah:03d}.mp3` | Free public API/CDN (no key); recitations streamed unmodified with attribution in the UI | 3: Abdulrahman As-Sudais, Maher Al Muaiqly, Mahmoud Khalil Al-Husary |
 
 ### Source commit pins
 

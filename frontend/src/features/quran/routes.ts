@@ -2,6 +2,8 @@ import { BookOpenText } from "lucide-svelte";
 import type { RouteDef } from "../../lib/routing/types";
 import QuranHomeScreen from "./screens/QuranHomeScreen.svelte";
 import SurahScreen from "./screens/SurahScreen.svelte";
+import QuranListenScreen from "./screens/QuranListenScreen.svelte";
+import QuranTrackerScreen from "./screens/QuranTrackerScreen.svelte";
 import QuranSearchScreen from "./screens/QuranSearchScreen.svelte";
 import QuranBookmarksScreen from "./screens/QuranBookmarksScreen.svelte";
 
@@ -14,6 +16,8 @@ export const routes: RouteDef[] = [
     nav: { group: "study", order: 2, sidebar: true, bottom: 2, labelKey: "nav.quran" },
   },
   { name: "quran.surah", titleKey: "nav.titleQuran", component: SurahScreen },
+  { name: "quran.listen", titleKey: "quran.listenTitle", component: QuranListenScreen },
+  { name: "quran.tracker", titleKey: "quran.trackerTitle", component: QuranTrackerScreen },
   { name: "quran.search", titleKey: "quran.search", component: QuranSearchScreen },
   { name: "quran.bookmarks", titleKey: "quran.bookmarks", component: QuranBookmarksScreen },
 ];

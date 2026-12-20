@@ -73,6 +73,22 @@ export interface ServerStatusPayload {
   url?: string;
   error?: string;
 }
+export interface AudioProgressPayload {
+  reciterId: string;
+  surahId: number;
+  current: number;
+  total: number;
+  percent: number;
+  done: boolean;
+  error?: string;
+}
+export interface TrackerEventPayload {
+  mode?: string;
+  action: string;
+  cycleId?: number;
+  completedSurahs?: number;
+  khatmCompleted?: boolean;
+}
 
 const MOCK_EVENT = "ig:event";
 

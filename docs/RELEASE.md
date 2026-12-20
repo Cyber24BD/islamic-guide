@@ -10,7 +10,7 @@ Version: **0.1.0** · App ID: `com.islamicguide.app`
 - [x] `task check:filelen` passes (no code file > 500 lines).
 - [x] `task check:versions` passes across Go, build config, Windows info, Linux nfpm, Android Gradle, npm.
 - [x] `cd frontend && npm run check && npm run build` passes (0 svelte-check errors/warnings).
-- [x] `npm test` in `frontend/` passes (6/6).
+- [x] `npm test` in `frontend/` passes (7/7).
 - [ ] Wails bindings regenerated (`wails3 generate bindings -clean=true -ts -i ./internal/shell/services`) — no service
       signature changed since the last generation; regenerate before tagging if any changed.
 - [x] No secrets (`opencode.json`, `.env`, keys, keystores) tracked; build outputs ignored.
@@ -47,11 +47,11 @@ Security evidence details are in `docs/QA_REVIEW.md`.
 - [x] Host toolchain verified locally: JDK 21 + SDK 35 + build-tools 35.0.0 + NDK 26.3.11579264; `androidtool check-deps` clean.
 - [x] Debug APK built, installed, and launched on an Android 15 x86_64 emulator; Home/Qibla rendered via real Go
       runtime, hardware back contract verified, warm relaunch reuses the runtime, logcat clean.
-- [x] Fat release APK (arm64 + x86_64) and AAB built locally (`bin/islamic-guide.apk` 63,940,726 bytes, SHA-256
-      `c4e0df83…380b3`; `bin/islamic-guide.aab` 40,711,589 bytes, SHA-256 `77304aee…9b1e4`); `apksigner verify` passes
+- [x] Fat release APK (arm64 + x86_64) and AAB built locally (`bin/islamic-guide.apk` 64,110,934 bytes, SHA-256
+      `1176829a…53b4`; `bin/islamic-guide.aab` 40,779,254 bytes, SHA-256 `dafe87f6…8bb5`); `apksigner verify` passes
       (v2, debug-keystore fallback), `aapt2 dump badging` matches `com.islamicguide.app` / 0.1.0 / target 35 / both ABIs.
-      Rebuilt 2026-12-20 16:51 from current code (custom duas, dua transliteration pack rebuild, prayer home enrichment,
-      journal editor, content tiles, embedded `time/tzdata`). Full digests in `docs/ANDROID.md`.
+      Rebuilt 2026-12-20 22:18 from current code (Quran listening phase 1, compact volume/mute, reading/listening
+      khatm tracker with lifetime history, Home visual progress card). Full digests in `docs/ANDROID.md`.
 - [ ] Release signed with the real keystore (`ANDROID_KEYSTORE_FILE` or CI secrets) and re-verified before publishing.
 - [ ] Emulator/device QC remaining: navigation of all screens, notifications, backup/restore (SAF), Keystore secrets,
       compass, haptics, MCP unavailable state, phone-width sweep at 360/390/412.

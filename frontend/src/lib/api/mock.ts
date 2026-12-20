@@ -3,6 +3,8 @@
 import { aiHandlers } from "./mock/ai";
 import { mcpHandlers } from "./mock/mcp";
 import { prayerCalendarHandlers } from "./mock/prayer";
+import { quranAudioHandlers } from "./mock/quran-audio";
+import { quranTrackerHandlers } from "./mock/quran-tracker";
 import { quranStudyHandlers } from "./mock/quran";
 import { systemHandlers } from "./mock/system";
 import { worshipJournalHandlers } from "./mock/worship";
@@ -12,6 +14,8 @@ type Handler = (args: any[]) => unknown;
 const handlers: Record<string, Handler> = {
   ...systemHandlers,
   ...quranStudyHandlers,
+  ...quranAudioHandlers,
+  ...quranTrackerHandlers,
   ...prayerCalendarHandlers,
   ...worshipJournalHandlers,
   ...aiHandlers,

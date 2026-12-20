@@ -6,6 +6,22 @@ All notable changes to Islamic Guide (**ইসলামিক সহায়ি
 
 ## [Unreleased]
 
+### Added
+
+- **Quran listening** — stream full-surah recitations from a curated 15-reciter catalog (Al Quran Cloud and
+  mp3quran.net free public CDNs), persistent global mini-player (seek, compact volume/mute, 0.75–1.5× speed,
+  repeat one/all, next/previous surah), per-surah offline download cache served same-origin, download
+  progress events, Bangla Listen screen + reciter picker, Quran home banner and reader "listen" button, plus
+  browser-preview mock parity. Roadmap for video and next audio phases: `docs/AUDIO_VIDEO_PLAN.md`.
+- **Quran khatm tracker** — reading and listening counted separately; automatic surah-complete marking
+  (reader end-of-surah visibility / mini-player surah end); 114-surah cycles; permanent lifetime khatm
+  completions; editable monthly goals for reading and listening + khatm target duration days; this/previous
+  month, this/previous year, selected-year monthly bar chart, lifetime totals and recent history; visual
+  progress card on Home; `quran.tracker` screen with modal goal settings sheet; event-driven toast on
+  khatm completion; mock preview parity.
+- **Shell** — runtime event bus now forwards events to the WebView (`wireBus`), and the asset handler serves
+  cached Quran audio under `/media/quran-audio/` with Range support.
+
 ## [0.1.0] — 2026-12-20
 
 First release. One Go + Wails v3 + Svelte 5 codebase for Windows, Linux, and Android; Bangla-first UI,

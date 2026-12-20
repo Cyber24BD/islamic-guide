@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { ArrowUpRight, Bookmark, Search, TriangleAlert } from "lucide-svelte";
+  import { ArrowUpRight, Bookmark, ChartColumn, Headphones, Play, Search, TriangleAlert } from "lucide-svelte";
   import { getLastRead, listQuranBookmarks, listSurahs } from "../../../lib/api/quran";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
@@ -54,6 +54,9 @@
 <div class="page">
   <PageHeader title={t("nav.quran")} subtitle={t("quran.allSurahs")}>
     {#snippet actions()}
+      <button type="button" class="icon-btn" aria-label={t("quran.listen")} title={t("quran.listen")} onclick={() => app.navigate("quran.listen")}>
+        <Headphones size={20} strokeWidth={1.75} />
+      </button>
       <button type="button" class="icon-btn" aria-label={t("quran.search")} title={t("quran.search")} onclick={() => app.navigate("quran.search")}>
         <Search size={20} strokeWidth={1.75} />
       </button>
@@ -64,6 +67,17 @@
   </PageHeader>
 
   <div class="stack-lg">
+    <section class="card listen-card">
+      <span class="icon-box"><Headphones size={20} strokeWidth={1.75} /></span>
+      <div class="grow">
+        <div class="listen-title">{t("quran.listenPromptTitle")}</div>
+        <p class="listen-text">{t("quran.listenPromptTextShort")}</p>
+      </div>
+      <Button size="sm" onclick={() => app.navigate("quran.listen")}>
+        <Play size={14} strokeWidth={2} fill="currentColor" />{t("quran.listenStart")}
+      </Button>
+    </section>
+
     {#if lastRead}
       <section class="card last-card">
         <div class="row-between">
@@ -97,6 +111,9 @@
       <button type="button" class="chip quick-chip" onclick={() => app.navigate("quran.bookmarks")}>
         <Bookmark size={14} strokeWidth={1.75} />{t("quran.bookmarks")} · {toBn(bookmarkCount)}
       </button>
+      <button type="button" class="chip quick-chip" onclick={() => app.navigate("quran.tracker")}>
+        <ChartColumn size={14} strokeWidth={1.75} />{t("quran.tracker")}
+      </button>
     </div>
 
     <section>
@@ -128,6 +145,25 @@
 </div>
 
 <style>
+  .listen-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-color: var(--accent-soft);
+    background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+  }
+  .listen-title {
+    font-weight: 700;
+    font-size: var(--type-sm);
+    line-height: 1.5;
+  }
+  .listen-text {
+    margin: 2px 0 0;
+    font-size: var(--type-caption);
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
   .last-card {
     display: flex;
     flex-direction: column;

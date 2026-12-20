@@ -9,7 +9,7 @@
   import { onEvent, type ChangedPayload, type ReminderPayload, type ServerStatusPayload } from "./lib/api/events";
   import { inWails } from "./lib/api/client";
   import type { RouteParams } from "./lib/routing/types";
-  import { routes } from "./features/registry";
+  import { routes, quranPlayer, QuranMiniPlayer } from "./features/registry";
   import { t } from "./lib/i18n";
   import { errorText } from "./lib/api/errors";
   import Sidebar from "./shell/Sidebar.svelte";
@@ -152,7 +152,7 @@
 
     <div class="main-col">
       <TopBar />
-      <main class="main-scroll" bind:this={scroller} id="main-content">
+      <main class="main-scroll {quranPlayer.track ? 'has-player' : ''}" bind:this={scroller} id="main-content">
         {#key app.route.name + JSON.stringify(app.route.params)}
           {#if Current}
             <Current params={app.route.params} />
@@ -169,6 +169,7 @@
 
   <AIDrawerHost />
   <CommandPalette />
+  <QuranMiniPlayer />
   <ToastHost />
 {/if}
 

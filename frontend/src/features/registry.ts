@@ -40,3 +40,4 @@ export const routes: RouteDef[] = [
 ];
 
 export { aiDrawer };
+export { player as quranPlayer, QuranMiniPlayer } from "./quran";
