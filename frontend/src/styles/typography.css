@@ -84,12 +84,20 @@
   html {
     font-family: var(--font-ui);
     font-size: var(--type-body);
-    line-height: 1.7;
+    line-height: 1.8;
+    word-spacing: 0.08em;
+    letter-spacing: 0.004em;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   body {
     font-size: var(--type-body);
+    line-height: 1.85;
+  }
+  input,
+  textarea,
+  select {
+    word-spacing: 0.06em;
     line-height: 1.75;
   }
   h1,
@@ -138,6 +146,7 @@
   text-align: right;
   line-height: 2.05;
   letter-spacing: 0;
+  word-spacing: normal;
   text-transform: none;
   font-size: 1.55em;
   white-space: pre-wrap;

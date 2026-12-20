@@ -50,13 +50,13 @@
   --font-ui: "Baloo Da 2", "Noto Naskh Arabic", system-ui, sans-serif;
   --font-arabic: "Noto Naskh Arabic", "Baloo Da 2", serif;
 
-  --type-display: 28px;
-  --type-h1: 22px;
-  --type-h2: 18px;
-  --type-h3: 16px;
-  --type-body: 15px;
-  --type-sm: 13.5px;
-  --type-caption: 12px;
+  --type-display: 32px;
+  --type-h1: 25px;
+  --type-h2: 21px;
+  --type-h3: 18px;
+  --type-body: 17px;
+  --type-sm: 15.5px;
+  --type-caption: 13.5px;
 
   --transition-fast: 140ms ease-out;
   --transition-med: 220ms ease-out;
