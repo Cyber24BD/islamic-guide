@@ -65,3 +65,6 @@ secrets.fallback
 *.db-shm
 *.sqlite
 *.sqlite3
+
+# Task runner cache
+.task/
