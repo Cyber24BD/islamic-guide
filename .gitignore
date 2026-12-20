@@ -9,7 +9,7 @@ opencode.jsonc
 Thumbs.db
 
 # ── Go build outputs ──
-/bin/
+/bin/*
 /build/bin/
 *.exe
 *.dll
@@ -26,7 +26,6 @@ build/linux/appimage/build/
 build/linux/appimage/islamic-guide
 build/linux/appimage/islamic-guide.png
 build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
-bin/SHA256SUMS.txt
 
 # ── Frontend (Svelte / Vite) ──
 frontend/node_modules/
@@ -51,20 +50,30 @@ build/android/app/src/main/jniLibs/
 *.keystore
 *.jks
 
-# ── Secrets ──
+# ── Secrets & local runtime data ──
 secrets.fallback
+*.fallback
 .env
 .env.*
 *.pem
 *.key
 *.p12
-
-# ── Local runtime data ──
+*.pfx
 *.db
 *.db-wal
 *.db-shm
 *.sqlite
 *.sqlite3
+local.properties
 
 # Task runner cache
 .task/
+
+# ── Release artifacts intentionally committed for direct GitHub downloads ──
+# These negations come last so they override the ignore patterns above.
+!/bin/islamic-guide.exe
+!/bin/islamic-guide-amd64-installer.exe
+!/bin/islamic-guide.apk
+!/bin/islamic-guide.aab
+!/bin/SHA256SUMS.txt
+!/bin/SHA256SUMS-android.txt

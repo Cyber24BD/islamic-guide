@@ -3,6 +3,9 @@
 Islamic Guide is a **local-first** desktop and Android app. It has no hosted backend, no telemetry, and
 no account system. Data stays in a local SQLite database under the user's data directory.
 
+Copyright © 2026 Abid Shahriar Sakib. The project is released under the PolyForm Noncommercial License
+1.0.0.
+
 ## Supported versions
 
 | Version | Supported |
@@ -37,6 +40,10 @@ When reporting, **do not attach real API keys, bearer tokens, backups, or person
 - **Android host**: WebView loads only `https://wails.localhost` via `WebViewAssetLoader`; the JS bridge is
   origin-scoped through `WebMessageListener` with a document-start shim (no `addJavascriptInterface`);
   navigation is allowlisted and external links open in the system browser.
+- **Repository hygiene**: `opencode.json` (local tooling config that may contain an API key), `.env*`,
+  fallback secret files, databases, local keystores, and build outputs are ignored by git and must never be
+  committed. Only the curated release artifacts in `bin/` are tracked deliberately. The open-source
+  pre-release audit is recorded in `docs/SECURITY_AUDIT.md`.
 
 ## Out of scope
 

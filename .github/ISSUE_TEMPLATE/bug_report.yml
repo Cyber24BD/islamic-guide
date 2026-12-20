@@ -1,0 +1,47 @@
+name: Bug report
+description: Report a reproducible bug or wrong information in the app
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ধন্যবাদ! Please do **not** include API keys, tokens, backups, or personal journal data.
+        Security issues should follow `SECURITY.md` instead of a public issue.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows
+        - Android
+        - Linux
+        - Build / CI / docs
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, expected result, actual result, and any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, logs with secrets removed, or content reference (surah/ayah/hadith number).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed secrets, tokens, and personal data from this report.
+          required: true

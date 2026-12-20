@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest an improvement or new feature for Islamic Guide
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: What would you like to improve? Which screen or workflow is involved?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behaviour, UI, or data you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Qur'an
+        - Hadith
+        - Prayer / Qibla
+        - Duas / Adhkar
+        - Worship / Tasbih
+        - Journal / Calendar
+        - AI / MCP
+        - Android / Windows / Linux
+        - Content / translations
+        - Documentation
+        - Other

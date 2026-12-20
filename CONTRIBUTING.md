@@ -68,11 +68,21 @@ wails3 generate bindings -clean=true -ts -i ./internal/shell/services
 - Keep changes scoped; update the relevant docs (`docs/ROADMAP.md` checkboxes, `docs/PROGRESS.md`,
   `docs/CROSS_PLATFORM.md` §9 parity matrix, feature docs) in the same change.
 - Add or update tests for behaviour changes; include the exact commands you ran and their results.
-- Do not commit build outputs (`bin/`, `frontend/dist/`, `frontend/bindings/`, `jniLibs/`, APK/AAB),
-  local keystores, `.env`, or `opencode.json`.
+- Do not commit development build outputs (`frontend/dist/`, `frontend/bindings/`, `jniLibs/`, local
+  keystores, `.env`, or `opencode.json`). The curated release artifacts in `bin/`
+  (`islamic-guide.exe`, `islamic-guide-amd64-installer.exe`, `islamic-guide.apk`, `islamic-guide.aab`,
+  and `SHA256SUMS*.txt`) are intentionally committed so anyone can download them directly from GitHub;
+  update them only in a dedicated release commit, together with their checksums and release notes.
 - Commit messages follow `type(scope): summary` (e.g. `fix(android): …`, `feat(prayer): …`).
 - Translations: Bangla UI strings live only in `frontend/src/lib/i18n/bn/`; content licensing must be
   recorded in `docs/CONTENT.md` before any new pack ships.
+
+## License of contributions
+
+The project is released under the **PolyForm Noncommercial License 1.0.0** (copyright © 2026 Abid
+Shahriar Sakib). By submitting a pull request or patch you confirm that you wrote the contribution or
+have the right to submit it, and you agree that it is provided under the same project license. Commercial
+use requires separate written permission from the maintainer.
 
 ## Reporting issues
 

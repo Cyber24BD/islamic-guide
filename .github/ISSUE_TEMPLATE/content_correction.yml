@@ -1,0 +1,32 @@
+name: Content correction
+description: Report a factual, translation, or scholarly note issue in app content
+title: "[Content]: "
+labels: ["content"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Location
+      description: Surah/ayah, hadith collection/number, dua, or screen name.
+      placeholder: "e.g. সূরা ফাতিহা · সূরার পরিচিতি (1:1-7)"
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is wrong?
+      description: Quote the current wording and explain the correction with a reliable source if possible.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Reference / source
+      description: Optional tafsir, hadith reference, or official correction source.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed secrets and personal data from this report.
+          required: true
