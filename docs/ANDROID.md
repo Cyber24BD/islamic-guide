@@ -45,12 +45,13 @@ dispatch.
 - `androidtool compile -arch arm64 -production=true` → `jniLibs/arm64-v8a/libwails.so` (28,718,688 bytes);
   `compile -arch amd64 -production=true -clean=false` → `jniLibs/x86_64/libwails.so` (29,887,536 bytes).
   Production tags: `production,android,sqlite_fts5` with `-trimpath -ldflags=-w -s`; release logger discards logs.
-- Rebuilt 2026-12-20 16:51 from current code (custom duas + rebuilt dua pack with Bangla transliteration, prayer home
-  enrichment, journal markdown editor, installed-pack tiles, `time/tzdata` embedded via `internal/app/tzdata.go`).
-- `androidtool assemble -variant release -type apk` → `bin/islamic-guide.apk` (85,259,830 bytes,
-  SHA-256 `08b2f24acd31fe5656afdf43685f455a7d51ad9f7fe818968be5a3c975c6a5c8`).
-- `androidtool assemble -variant release -type aab` → `bin/islamic-guide.aab` (61,830,078 bytes,
-  SHA-256 `5552d63832a6ae3e6fe4870a52027f22e62d901cd94fd3dbe106fc4839f5959a`).
+- Rebuilt 2026-12-21 from current code (advanced per-surah information for all 114 surahs, Quran listening + khatm
+  tracker, redesigned Hadith reader, five optional embedded hadith packs, Content & Storage per-pack progress, and
+  `time/tzdata` embedded via `internal/app/tzdata.go`).
+- `androidtool assemble -variant release -type apk` → `bin/islamic-guide.apk` (85,583,094 bytes,
+  SHA-256 `eb031a4a98f278b4e0ceafeff8e5e635767027aa7bb1ea8124f6eb953f92de09`).
+- `androidtool assemble -variant release -type aab` → `bin/islamic-guide.aab` (62,047,942 bytes,
+  SHA-256 `767f551e2fa8b6cfc047d4fd87a407d05c0863ffae3f3b9f9d03ab4c928f55a1`).
 - Both archives contain `arm64-v8a` + `x86_64` `libwails.so` (APK paths `lib/…`, AAB paths `base/lib/…`).
 - `aapt2 dump badging`: `package: name='com.islamicguide.app' versionCode='1' versionName='0.1.0'`,
   `targetSdkVersion:'35'`, `application-label:'ইসলামিক সহায়িকা'`,

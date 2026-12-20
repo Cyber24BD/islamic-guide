@@ -1,0 +1,2 @@
+ea19750ad344291cdf3d6dcbbcd568ab289973fa9dcc6b2cc28e8d4f7be49bc8  islamic-guide-amd64-installer.exe
+9bc5d7b2824757c8f3252781cc6375b1e5e5ab157cc4cb096fbeee674838c559  islamic-guide.exe
