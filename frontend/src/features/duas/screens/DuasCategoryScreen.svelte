@@ -65,6 +65,7 @@
             {#if d.repeatCount > 1}<span class="badge badge-accent">{t("duas.repeat", { count: toBn(d.repeatCount) })}</span>{/if}
           </div>
           <p class="dua-ar clamp-2" lang="ar" dir="rtl">{d.textAr}</p>
+          {#if d.transliterationBn}<p class="dua-translit clamp-2">{d.transliterationBn}</p>{/if}
           <p class="dua-bn clamp-2">{d.meaningBn}</p>
           <span class="dua-open">{t("duas.meaning")} <ArrowUpRight size={14} strokeWidth={2} /><ChevronRight size={14} strokeWidth={2} /></span>
         </button>
@@ -94,6 +95,13 @@
     line-height: 2;
     text-align: right;
     color: var(--text);
+  }
+  .dua-translit {
+    margin: 0;
+    font-size: var(--type-sm);
+    line-height: 1.8;
+    color: var(--primary);
+    font-style: italic;
   }
   .dua-bn {
     margin: 0;

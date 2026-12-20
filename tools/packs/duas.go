@@ -55,7 +55,7 @@ type curatedDuas struct {
 		Cat          int    `json:"cat"`
 		Item         string `json:"item"`
 		TitleBn      string `json:"title_bn"`
-		TranslitBn   string `json:"transliteration_bn"`
+		TranslitBn   string `json:"translit_bn"`
 		MeaningBn    string `json:"meaning_bn"`
 		Repeat       int    `json:"repeat"`
 		DailySlot    string `json:"daily_slot"`
