@@ -74,7 +74,7 @@ func TestBackupRestoreRoundTripRuntime(t *testing.T) {
 	for _, p := range val.Manifest.Packs {
 		packIDs[p.ID] = true
 	}
-	for _, want := range []string{"quran-text", "quran-translation-bn-default", "hadith-bukhari", "duas-core"} {
+	for _, want := range []string{"quran-text", "quran-translation-bn-default", "quran-surah-info", "hadith-bukhari", "duas-core"} {
 		if !packIDs[want] {
 			t.Fatalf("manifest missing pack %s: %+v", want, val.Manifest.Packs)
 		}

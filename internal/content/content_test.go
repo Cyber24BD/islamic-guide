@@ -132,8 +132,8 @@ func TestInstallChecksumVersionGateAndIdempotency(t *testing.T) {
 	}
 	var packCount int
 	_ = st.DB().QueryRow(`SELECT COUNT(*) FROM content_packs`).Scan(&packCount)
-	if packCount != 4 {
-		t.Fatalf("content_packs = %d, want 4", packCount)
+	if packCount != 5 {
+		t.Fatalf("content_packs = %d, want 5", packCount)
 	}
 	// Checksum failure rejects before writing.
 	if _, err := reg.InstallArchive(ctx, tinyTafsirPack(t, "tafsir-bad", "", []string{"a", "b"}, true), false); err == nil {

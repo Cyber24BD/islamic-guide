@@ -60,6 +60,7 @@ func main() {
 		{"quran-text", b.buildQuranText},
 		{"quran-translation-bn-default", b.buildQuranTranslationDefault},
 		{"quran-translation-bn-zohurul", b.buildQuranTranslationZohurul},
+		{"quran-surah-info", b.buildQuranSurahInfo},
 		{"hadith-bukhari", b.buildBukhari},
 		{"hadith-muslim", b.buildMuslim},
 		{"hadith-abudawud", b.buildAbuDawud},

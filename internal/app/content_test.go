@@ -22,7 +22,7 @@ func startTestRuntime(t *testing.T) *app.Runtime {
 func TestBundledPacksImportedOnFirstStart(t *testing.T) {
 	rt := startTestRuntime(t)
 	packs := rt.Content.InstalledPacks()
-	want := map[string]bool{"quran-text": true, "quran-translation-bn-default": true, "hadith-bukhari": true, "duas-core": true}
+	want := map[string]bool{"quran-text": true, "quran-translation-bn-default": true, "quran-surah-info": true, "hadith-bukhari": true, "duas-core": true}
 	for _, p := range packs {
 		delete(want, p)
 	}
@@ -52,6 +52,21 @@ func TestBundledPacksImportedOnFirstStart(t *testing.T) {
 	}
 	if len(trs) != 1 || !trs[0].IsDefault {
 		t.Fatalf("translations = %+v", trs)
+	}
+	for id := 1; id <= 114; id++ {
+		info, err := rt.Quran.GetSurahInfo(id)
+		if err != nil {
+			t.Fatalf("surah info %d: %v", id, err)
+		}
+		if info.ContextBn == "" || info.CentralThemeBn == "" || len(info.Topics) == 0 || len(info.Highlights) == 0 || len(info.Lessons) == 0 {
+			t.Fatalf("surah info %d incomplete: %+v", id, info)
+		}
+		if info.RevelationOrder < 1 || info.PagesBn == "" || info.AyahCount < 1 {
+			t.Fatalf("surah info %d metadata invalid: order=%d pages=%q ayahs=%d", id, info.RevelationOrder, info.PagesBn, info.AyahCount)
+		}
+		if info.SurahID != id || info.NameBn == "" {
+			t.Fatalf("surah info %d joined surah metadata missing: %+v", id, info)
+		}
 	}
 }
 
@@ -262,7 +277,7 @@ func TestToolsRegisteredAndCallable(t *testing.T) {
 	rt := startTestRuntime(t)
 	names := rt.Tools.Names()
 	for _, want := range []string{
-		"quran_search", "quran_get_ayah", "quran_get_surah", "quran_list_translations", "quran_list_bookmarks",
+		"quran_search", "quran_get_ayah", "quran_get_surah", "quran_get_surah_info", "quran_list_translations", "quran_list_bookmarks",
 		"quran_get_last_read", "quran_add_bookmark", "quran_set_last_read", "quran_delete_bookmark",
 		"hadith_search", "hadith_get", "hadith_list_collections", "hadith_list_bookmarks", "hadith_add_bookmark", "hadith_delete_bookmark",
 		"duas_search", "duas_list_categories", "duas_get", "duas_get_daily_adhkar", "duas_add_bookmark", "duas_toggle_adhkar_item", "duas_delete_bookmark",
@@ -282,6 +297,10 @@ func TestToolsRegisteredAndCallable(t *testing.T) {
 	env := rt.Tools.Call(ctx, "quran_get_ayah", map[string]any{"surah": float64(1), "ayah": float64(1)})
 	if !env.OK {
 		t.Fatalf("quran_get_ayah failed: %+v", env)
+	}
+	infoEnv := rt.Tools.Call(ctx, "quran_get_surah_info", map[string]any{"surah": float64(1)})
+	if !infoEnv.OK {
+		t.Fatalf("quran_get_surah_info failed: %+v", infoEnv)
 	}
 	// Strict schema: unknown property rejected.
 	bad := rt.Tools.Call(ctx, "quran_get_ayah", map[string]any{"surah": float64(1), "ayah": float64(1), "extra": "x"})

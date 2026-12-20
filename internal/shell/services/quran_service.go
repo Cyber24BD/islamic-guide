@@ -26,6 +26,11 @@ func (s *QuranService) GetAyah(surah, ayah int, translationID string) (quran.Aya
 	return s.rt.Quran.GetAyah(surah, ayah, translationID)
 }
 
+// GetSurahInfo returns the advanced introduction/context payload for one surah.
+func (s *QuranService) GetSurahInfo(surah int) (quran.SurahInfo, error) {
+	return s.rt.Quran.GetSurahInfo(surah)
+}
+
 // Search searches the Quran.
 func (s *QuranService) Search(query, translationID string, limit, offset int) (quran.SearchResult, error) {
 	return s.rt.Quran.Search(query, translationID, limit, offset)

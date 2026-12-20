@@ -97,3 +97,33 @@ type AudioDownload struct {
 	SizeBytes    int64  `json:"sizeBytes"`
 	DownloadedAt string `json:"downloadedAt"`
 }
+
+// SurahHighlight is one important ayah or passage of a surah.
+type SurahHighlight struct {
+	Ayah    string `json:"ayah"`
+	TitleBn string `json:"titleBn"`
+	NoteBn  string `json:"noteBn"`
+}
+
+// SurahInfo is the advanced introduction/context payload for one surah.
+type SurahInfo struct {
+	SurahID         int              `json:"surahId"`
+	NameBn          string           `json:"nameBn"`
+	NameAr          string           `json:"nameAr"`
+	MeaningBn       string           `json:"meaningBn"`
+	Revelation      string           `json:"revelation"` // "meccan" or "medinan"
+	AyahCount       int              `json:"ayahCount"`
+	OtherNamesBn    string           `json:"otherNamesBn"`
+	RevelationOrder int              `json:"revelationOrder"`
+	PagesBn         string           `json:"pagesBn"`
+	ContextBn       string           `json:"contextBn"`
+	ReasonBn        string           `json:"reasonBn"`
+	AudienceBn      string           `json:"audienceBn"`
+	CentralThemeBn  string           `json:"centralThemeBn"`
+	Topics          []string         `json:"topics"`
+	Stories         []string         `json:"stories"`
+	Highlights      []SurahHighlight `json:"highlights"`
+	Lessons         []string         `json:"lessons"`
+	NoteBn          string           `json:"noteBn"`
+	SajdahAyah      int              `json:"sajdahAyah"`
+}

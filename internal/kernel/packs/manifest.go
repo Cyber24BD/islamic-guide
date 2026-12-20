@@ -13,6 +13,7 @@ const (
 	KindQuranText        = "quran_text"
 	KindQuranTranslation = "quran_translation"
 	KindQuranTafsir      = "quran_tafsir"
+	KindQuranSurahInfo   = "quran_surah_info"
 	KindHadithCollection = "hadith_collection"
 	KindDuas             = "duas"
 )
@@ -89,6 +90,14 @@ var kindDefs = map[string]KindDef{
 	}},
 	KindQuranTafsir: {Kind: KindQuranTafsir, Bundle: false, Description: "Quran tafsir", Tables: []TableSpec{
 		{Table: "quran_tafsir", Columns: []string{"tafsir_id", "surah_id", "ayah", "text_bn"}, Mode: "replace"},
+	}},
+	KindQuranSurahInfo: {Kind: KindQuranSurahInfo, Bundle: true, Description: "Quran surah introductions, context and highlights", Tables: []TableSpec{
+		{Table: "quran_surah_info", Columns: []string{
+			"surah_id", "other_names_bn", "revelation_order", "pages_bn",
+			"context_bn", "reason_bn", "audience_bn", "central_theme_bn",
+			"topics_json", "stories_json", "highlights_json", "lessons_json",
+			"note_bn", "sajdah_ayah",
+		}, Mode: "replace", Required: []string{"surah_id", "context_bn", "central_theme_bn"}},
 	}},
 	KindHadithCollection: {Kind: KindHadithCollection, Bundle: true, Description: "Hadith collection", Tables: []TableSpec{
 		{Table: "hadith_collections", Columns: []string{"id", "name_bn", "name_ar", "author_bn", "description_bn", "hadith_count", "book_count"}, Mode: "upsert", Conflict: []string{"id"}},

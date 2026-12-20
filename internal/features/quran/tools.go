@@ -59,9 +59,19 @@ func registerTools(r *tools.Registry, s *Service) {
 		},
 	})
 	r.MustRegister(tools.Tool{
+		Name: "quran_get_surah_info", Module: "quran", Kind: tools.KindRead,
+		Description: "Get advanced Bangla introduction for a surah: revelation context, reason/occasion, audience, central theme, topics, key stories, important ayah ranges and lessons.",
+		Schema: tools.Obj(map[string]any{
+			"surah": tools.PInt("Surah number (1-114)", tools.Num(1), tools.Num(114)),
+		}, "surah"),
+		Handler: func(ctx context.Context, args map[string]any) (any, error) {
+			return s.GetSurahInfo(int(tools.IntArg(args, "surah", 0)))
+		},
+	})
+	r.MustRegister(tools.Tool{
 		Name: "quran_list_translations", Module: "quran", Kind: tools.KindRead,
 		Description: "List installed Quran translations available in the app.",
-		Schema: tools.Obj(map[string]any{}),
+		Schema:      tools.Obj(map[string]any{}),
 		Handler: func(ctx context.Context, args map[string]any) (any, error) {
 			return s.ListTranslations()
 		},
@@ -69,7 +79,7 @@ func registerTools(r *tools.Registry, s *Service) {
 	r.MustRegister(tools.Tool{
 		Name: "quran_list_bookmarks", Module: "quran", Kind: tools.KindRead,
 		Description: "List the user's saved Quran bookmarks.",
-		Schema: tools.Obj(map[string]any{}),
+		Schema:      tools.Obj(map[string]any{}),
 		Handler: func(ctx context.Context, args map[string]any) (any, error) {
 			return s.ListBookmarks()
 		},
@@ -77,7 +87,7 @@ func registerTools(r *tools.Registry, s *Service) {
 	r.MustRegister(tools.Tool{
 		Name: "quran_get_last_read", Module: "quran", Kind: tools.KindRead,
 		Description: "Get the verse the user last read in the Quran.",
-		Schema: tools.Obj(map[string]any{}),
+		Schema:      tools.Obj(map[string]any{}),
 		Handler: func(ctx context.Context, args map[string]any) (any, error) {
 			return s.GetLastRead()
 		},
