@@ -182,8 +182,36 @@ const hadithHandlers: Record<string, Handler> = {
 };
 
 // ---------- Duas ----------
+const CUSTOM_CATEGORY_ID = 1000;
+const CUSTOM_CATEGORY = {
+  id: CUSTOM_CATEGORY_ID, slug: "custom", titleBn: "আমার দুআ",
+  descriptionBn: "নিজের যোগ করা দুআ, বাংলা উচ্চারণ ও অর্থ", sortOrder: 1000, icon: "custom", duaCount: 0,
+};
+const customDuas: MockDua[] = [];
+let nextCustomDuaId = 2000001;
+
+function allDuas(): MockDua[] {
+  return [...customDuas, ...duas];
+}
+
 function duaOut(d: MockDua) {
   return { ...d, bookmarked: duaBookmarks.some((b) => b.duaId === d.id) };
+}
+
+function cleanCustomDua(args: any, id: number): MockDua {
+  const titleBn = String(args.titleBn ?? "").trim();
+  const textAr = String(args.textAr ?? "").trim();
+  const transliterationBn = String(args.transliterationBn ?? "").trim();
+  const meaningBn = String(args.meaningBn ?? "").trim();
+  const referenceBn = String(args.referenceBn ?? "").trim();
+  if (!titleBn) throw new Error("duas: title is required");
+  if (!textAr && !transliterationBn && !meaningBn) throw new Error("duas: add Arabic text, Bangla transliteration or Bangla meaning");
+  const rep = Number(args.repeatCount) || 1;
+  return {
+    id, categoryId: CUSTOM_CATEGORY_ID, categoryTitleBn: CUSTOM_CATEGORY.titleBn, titleBn, textAr,
+    transliterationBn, meaningBn, referenceBn, repeatCount: Math.max(1, Math.min(1000, rep)),
+    isDaily: false, dailySlot: "", sortOrder: 0,
+  };
 }
 
 function adhkarDoneSet(date: string): Set<number> {
@@ -192,10 +220,18 @@ function adhkarDoneSet(date: string): Set<number> {
 }
 
 const duaHandlers: Record<string, Handler> = {
-  "DuasService.ListCategories": () => duaCategories.map((c) => ({ ...c, duaCount: duas.filter((d) => d.categoryId === c.id).length })),
-  "DuasService.ListDuas": ([cid]) => duas.filter((d) => !Number(cid) || d.categoryId === Number(cid)).map(duaOut),
+  "DuasService.ListCategories": () => [
+    ...duaCategories.map((c) => ({ ...c, duaCount: duas.filter((d) => d.categoryId === c.id).length })),
+    { ...CUSTOM_CATEGORY, duaCount: customDuas.length },
+  ],
+  "DuasService.ListDuas": ([cid]) => {
+    const id = Number(cid) || 0;
+    if (id === CUSTOM_CATEGORY_ID) return customDuas.map(duaOut);
+    if (!id) return allDuas().map(duaOut);
+    return duas.filter((d) => d.categoryId === id).map(duaOut);
+  },
   "DuasService.GetDua": ([id]) => {
-    const d = duas.find((x) => x.id === Number(id));
+    const d = allDuas().find((x) => x.id === Number(id));
     if (!d) throw new Error("duas: not found");
     return duaOut(d);
   },
@@ -204,9 +240,30 @@ const duaHandlers: Record<string, Handler> = {
     const lim = Number(limit) || 20;
     const off = Number(offset) || 0;
     const found = needle
-      ? duas.filter((d) => d.titleBn.toLowerCase().includes(needle) || d.meaningBn.toLowerCase().includes(needle) || d.transliterationBn.toLowerCase().includes(needle) || d.referenceBn.toLowerCase().includes(needle))
+      ? allDuas().filter((d) => d.titleBn.toLowerCase().includes(needle) || d.meaningBn.toLowerCase().includes(needle) || d.transliterationBn.toLowerCase().includes(needle) || d.referenceBn.toLowerCase().includes(needle) || d.textAr.toLowerCase().includes(needle))
       : [];
     return { items: found.slice(off, off + lim).map(duaOut), total: found.length };
+  },
+  "DuasService.CreateCustomDua": ([input]) => {
+    const d = cleanCustomDua(input ?? {}, nextCustomDuaId++);
+    customDuas.unshift(d);
+    return duaOut(d);
+  },
+  "DuasService.UpdateCustomDua": ([id, input]) => {
+    const idx = customDuas.findIndex((x) => x.id === Number(id));
+    if (idx < 0) throw new Error("duas: not found");
+    const d = cleanCustomDua(input ?? {}, customDuas[idx].id);
+    customDuas[idx] = d;
+    return duaOut(d);
+  },
+  "DuasService.DeleteCustomDua": ([id]) => {
+    const n = Number(id);
+    if (n < 2000000) throw new Error("duas: not found");
+    const idx = customDuas.findIndex((x) => x.id === n);
+    if (idx < 0) throw new Error("duas: not found");
+    customDuas.splice(idx, 1);
+    for (let i = duaBookmarks.length - 1; i >= 0; i--) if (duaBookmarks[i].duaId === n) duaBookmarks.splice(i, 1);
+    return null;
   },
   "DuasService.GetDailyAdhkar": ([date]) => {
     const day = String(date || today());
@@ -231,7 +288,7 @@ const duaHandlers: Record<string, Handler> = {
   },
   "DuasService.ListBookmarks": () => [...duaBookmarks].reverse(),
   "DuasService.AddBookmark": ([duaId]) => {
-    const d = duas.find((x) => x.id === Number(duaId));
+    const d = allDuas().find((x) => x.id === Number(duaId));
     if (!d) throw new Error("duas: not found");
     const existing = duaBookmarks.find((b) => b.duaId === d.id);
     if (existing) return { ...existing };

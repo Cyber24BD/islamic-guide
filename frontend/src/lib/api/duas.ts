@@ -30,3 +30,12 @@ export function addDuaBookmark(duaId: number): Promise<any> {
 export function deleteDuaBookmark(id: number): Promise<void> {
   return call<void>("DuasService.DeleteBookmark", [id]);
 }
+export function createCustomDua(input: Record<string, unknown>): Promise<any> {
+  return call("DuasService.CreateCustomDua", [input]);
+}
+export function updateCustomDua(id: number, input: Record<string, unknown>): Promise<any> {
+  return call("DuasService.UpdateCustomDua", [id, input]);
+}
+export function deleteCustomDua(id: number): Promise<void> {
+  return call<void>("DuasService.DeleteCustomDua", [id]);
+}

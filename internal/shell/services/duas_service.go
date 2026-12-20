@@ -56,3 +56,18 @@ func (s *DuasService) GetAdhkarProgress(date string) (duas.AdhkarProgress, error
 func (s *DuasService) ToggleAdhkarItem(date string, duaID int) (bool, error) {
 	return s.rt.Duas.ToggleAdhkarItem(date, duaID)
 }
+
+// CreateCustomDua stores a user-authored dua in the custom category.
+func (s *DuasService) CreateCustomDua(in duas.CustomDuaInput) (duas.Dua, error) {
+	return s.rt.Duas.CreateCustomDua(in)
+}
+
+// UpdateCustomDua edits a user-authored dua.
+func (s *DuasService) UpdateCustomDua(id int, in duas.CustomDuaInput) (duas.Dua, error) {
+	return s.rt.Duas.UpdateCustomDua(id, in)
+}
+
+// DeleteCustomDua removes a user-authored dua.
+func (s *DuasService) DeleteCustomDua(id int) error {
+	return s.rt.Duas.DeleteCustomDua(id)
+}

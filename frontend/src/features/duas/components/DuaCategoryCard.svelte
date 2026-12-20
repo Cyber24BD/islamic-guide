@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Sun, Moon, Utensils, Compass, Heart, Sparkles, HandHeart } from "lucide-svelte";
+  import { Sun, Moon, Utensils, Compass, Heart, Sparkles, HandHeart, NotebookPen } from "lucide-svelte";
   import { t } from "../../../lib/i18n";
   import { toBn } from "../../../lib/i18n/format";
   import type { DuaCategory } from "../types";
@@ -13,6 +13,7 @@
     compass: Compass,
     heart: Heart,
     sparkles: Sparkles,
+    custom: NotebookPen,
   };
   const Icon = $derived(ICONS[category.icon] ?? HandHeart);
 </script>

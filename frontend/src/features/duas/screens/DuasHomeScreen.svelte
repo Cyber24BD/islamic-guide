@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Bookmark, Search, Sparkles, TriangleAlert } from "lucide-svelte";
+  import { Bookmark, Plus, Search, Sparkles, TriangleAlert } from "lucide-svelte";
   import { getAdhkarProgress, listDuaBookmarks, listDuaCategories } from "../../../lib/api/duas";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
@@ -43,6 +43,9 @@
 <div class="page">
   <PageHeader title={t("nav.duas")} subtitle={t("duas.categories")}>
     {#snippet actions()}
+      <button type="button" class="icon-btn" aria-label={t("duas.newCustom")} title={t("duas.newCustom")} onclick={() => app.navigate("duas.custom", { id: 0 })}>
+        <Plus size={21} strokeWidth={1.9} />
+      </button>
       <button type="button" class="icon-btn" aria-label={t("duas.search")} title={t("duas.search")} onclick={() => app.navigate("duas.search")}>
         <Search size={20} strokeWidth={1.75} />
       </button>
@@ -93,7 +96,7 @@
         <h2 class="section-title">{t("duas.categories")}</h2>
         <div class="cat-grid">
           {#each categories as c (c.id)}
-            <DuaCategoryCard category={c} onopen={() => app.navigate("duas.category", { categoryId: c.id })} />
+            <DuaCategoryCard category={c} onopen={() => app.navigate("duas.category", { categoryId: c.id, title: c.titleBn })} />
           {/each}
         </div>
       </section>

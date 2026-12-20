@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Bookmark, BookmarkCheck, Copy, Share2, TriangleAlert } from "lucide-svelte";
-  import { addDuaBookmark, deleteDuaBookmark, getDua, listDuaBookmarks } from "../../../lib/api/duas";
+  import { Bookmark, BookmarkCheck, Copy, Pencil, Share2, Trash2, TriangleAlert } from "lucide-svelte";
+  import { addDuaBookmark, deleteCustomDua, deleteDuaBookmark, getDua, listDuaBookmarks } from "../../../lib/api/duas";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
   import { toBn } from "../../../lib/i18n/format";
@@ -11,6 +11,7 @@
   import Button from "../../../lib/ui/forms/Button.svelte";
   import PageHeader from "../../../lib/ui/layout/PageHeader.svelte";
   import Skeleton from "../../../lib/ui/layout/Skeleton.svelte";
+  import ConfirmDialog from "../../../lib/ui/overlay/ConfirmDialog.svelte";
   import type { RouteParams } from "../../../lib/routing/types";
   import type { Dua, DuaBookmark } from "../types";
 
@@ -21,8 +22,26 @@
   let bookmarks = $state<DuaBookmark[]>([]);
   let loading = $state(true);
   let error = $state("");
+  let busy = $state(false);
+  let confirmDelete = $state(false);
 
   const currentBookmark = $derived(bookmarks.find((b) => b.duaId === duaId) ?? null);
+  const isCustom = $derived(dua?.categoryId === 1000);
+
+  async function doDelete(): Promise<void> {
+    if (!isCustom) return;
+    busy = true;
+    try {
+      await deleteCustomDua(duaId);
+      confirmDelete = false;
+      notify.toast(t("duas.customDeleted"), "info");
+      app.navigate("duas.category", { categoryId: 1000, title: t("duas.customTitle") }, { replace: true });
+    } catch (e) {
+      notify.toast(errorText(e), "danger");
+    } finally {
+      busy = false;
+    }
+  }
 
   async function load(): Promise<void> {
     loading = true;
@@ -77,6 +96,14 @@
   <PageHeader title={dua?.titleBn ?? t("nav.duas")} subtitle={dua?.categoryTitleBn ?? ""} back={true} onback={() => app.goBack()}>
     {#snippet actions()}
       {#if dua}
+        {#if isCustom}
+          <button type="button" class="icon-btn" aria-label={t("duas.editCustom")} title={t("duas.editCustom")} onclick={() => app.navigate("duas.custom", { id: duaId })}>
+            <Pencil size={19} strokeWidth={1.75} />
+          </button>
+          <button type="button" class="icon-btn del" aria-label={t("duas.deleteCustom")} title={t("duas.deleteCustom")} onclick={() => (confirmDelete = true)}>
+            <Trash2 size={19} strokeWidth={1.75} />
+          </button>
+        {/if}
         <button type="button" class="icon-btn {currentBookmark ? 'on' : ''}" aria-label={currentBookmark ? t("duas.bookmarkRemove") : t("duas.bookmarkAdd")} title={currentBookmark ? t("duas.bookmarkRemove") : t("duas.bookmarkAdd")} onclick={() => void toggleBookmark()}>
           {#if currentBookmark}<BookmarkCheck size={20} strokeWidth={1.75} />{:else}<Bookmark size={20} strokeWidth={1.75} />{/if}
         </button>
@@ -104,17 +131,19 @@
         {#if dua.repeatCount > 1}
           <span class="badge badge-accent" style="align-self:flex-start">{t("duas.repeat", { count: toBn(dua.repeatCount) })}</span>
         {/if}
-        <p class="dd-ar" lang="ar" dir="rtl">{dua.textAr}</p>
+        {#if dua.textAr}<p class="dd-ar" lang="ar" dir="rtl">{dua.textAr}</p>{/if}
         {#if dua.transliterationBn}
           <div class="dd-block">
             <h2 class="dd-label">{t("duas.transliteration")}</h2>
             <p class="dd-translit">{dua.transliterationBn}</p>
           </div>
         {/if}
-        <div class="dd-block">
-          <h2 class="dd-label">{t("duas.meaning")}</h2>
-          <p class="dd-meaning">{dua.meaningBn}</p>
-        </div>
+        {#if dua.meaningBn}
+          <div class="dd-block">
+            <h2 class="dd-label">{t("duas.meaning")}</h2>
+            <p class="dd-meaning">{dua.meaningBn}</p>
+          </div>
+        {/if}
         {#if dua.referenceBn}
           <div class="dd-block">
             <h2 class="dd-label">{t("duas.reference")}</h2>
@@ -127,12 +156,33 @@
         <Button variant={currentBookmark ? "secondary" : "primary"} onclick={() => void toggleBookmark()}>
           {#if currentBookmark}<BookmarkCheck size={16} strokeWidth={1.75} />{t("duas.bookmarkRemove")}{:else}<Bookmark size={16} strokeWidth={1.75} />{t("duas.bookmarkAdd")}{/if}
         </Button>
-        <Button variant="secondary" onclick={() => app.navigate("duas.category", { categoryId: dua?.categoryId, title: dua?.categoryTitleBn })}>
-          {t("duas.categories")}
-        </Button>
+        {#if isCustom}
+          <Button variant="secondary" onclick={() => app.navigate("duas.custom", { id: duaId })}>
+            <Pencil size={16} strokeWidth={1.75} />{t("duas.editCustom")}
+          </Button>
+          <Button variant="danger-soft" onclick={() => (confirmDelete = true)}>
+            <Trash2 size={16} strokeWidth={1.75} />{t("duas.deleteCustom")}
+          </Button>
+        {:else}
+          <Button variant="secondary" onclick={() => app.navigate("duas.category", { categoryId: dua?.categoryId, title: dua?.categoryTitleBn })}>
+            {t("duas.categories")}
+          </Button>
+        {/if}
       </div>
     </div>
   {/if}
+
+  <ConfirmDialog
+    open={confirmDelete}
+    title={t("duas.deleteCustom")}
+    message={t("duas.confirmDeleteCustom")}
+    confirmLabel={t("common.delete")}
+    cancelLabel={t("common.cancel")}
+    danger={true}
+    {busy}
+    onconfirm={() => void doDelete()}
+    onclose={() => (confirmDelete = false)}
+  />
 </div>
 
 <style>
@@ -141,6 +191,9 @@
   }
   .icon-btn.on {
     color: var(--accent);
+  }
+  .icon-btn.del {
+    color: var(--danger);
   }
   .dua-detail {
     display: flex;

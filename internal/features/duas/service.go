@@ -41,7 +41,11 @@ func (s *Service) ListCategories() ([]Category, error) {
 		}
 		out = append(out, c)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	out = append(out, s.customCategory())
+	return out, nil
 }
 
 const duaSelect = `SELECT d.id, d.category_id, COALESCE(c.title_bn, ''), d.title_bn, d.text_ar, d.transliteration_bn,
@@ -59,8 +63,11 @@ func scanDua(sc interface{ Scan(...any) error }) (Dua, error) {
 	return d, err
 }
 
-// ListDuas returns duas in a category (categoryID 0 returns all).
+// ListDuas returns duas in a category (categoryID 0 returns all, CustomCategoryID the custom ones).
 func (s *Service) ListDuas(categoryID int) ([]Dua, error) {
+	if categoryID == CustomCategoryID {
+		return s.listCustomDuas()
+	}
 	q := duaSelect
 	var args []any
 	if categoryID > 0 {
@@ -81,11 +88,24 @@ func (s *Service) ListDuas(categoryID int) ([]Dua, error) {
 		}
 		out = append(out, d)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if categoryID == 0 {
+		custom, err := s.listCustomDuas()
+		if err != nil {
+			return nil, err
+		}
+		out = append(custom, out...)
+	}
+	return out, nil
 }
 
 // GetDua returns one dua by id.
 func (s *Service) GetDua(id int) (Dua, error) {
+	if id >= customDuaBaseID {
+		return s.getCustomDua(id)
+	}
 	d, err := scanDua(s.st.DB().QueryRow(duaSelect+`WHERE d.id = ?`, id))
 	if errors.Is(err, sql.ErrNoRows) {
 		return d, ErrNotFound
@@ -115,8 +135,8 @@ func (s *Service) AddBookmark(duaID int) (Bookmark, error) {
 
 func (s *Service) bookmarkByID(id int64) (Bookmark, error) {
 	var b Bookmark
-	err := s.st.DB().QueryRow(`SELECT b.id, b.dua_id, COALESCE(d.title_bn, ''), COALESCE(d.text_ar, ''), COALESCE(d.meaning_bn, ''), b.created_at
-		FROM dua_bookmarks b LEFT JOIN duas d ON d.id = b.dua_id WHERE b.id = ?`, id).
+	err := s.st.DB().QueryRow(`SELECT b.id, b.dua_id, COALESCE(d.title_bn, cd.title_bn, ''), COALESCE(d.text_ar, cd.text_ar, ''), COALESCE(d.meaning_bn, cd.meaning_bn, ''), b.created_at
+		FROM dua_bookmarks b LEFT JOIN duas d ON d.id = b.dua_id LEFT JOIN custom_duas cd ON cd.id = b.dua_id WHERE b.id = ?`, id).
 		Scan(&b.ID, &b.DuaID, &b.TitleBn, &b.TextAr, &b.MeaningBn, &b.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return b, ErrNotFound
@@ -126,8 +146,8 @@ func (s *Service) bookmarkByID(id int64) (Bookmark, error) {
 
 // ListBookmarks lists saved duas, newest first.
 func (s *Service) ListBookmarks() ([]Bookmark, error) {
-	rows, err := s.st.DB().Query(`SELECT b.id, b.dua_id, COALESCE(d.title_bn, ''), COALESCE(d.text_ar, ''), COALESCE(d.meaning_bn, ''), b.created_at
-		FROM dua_bookmarks b LEFT JOIN duas d ON d.id = b.dua_id ORDER BY b.created_at DESC, b.id DESC`)
+	rows, err := s.st.DB().Query(`SELECT b.id, b.dua_id, COALESCE(d.title_bn, cd.title_bn, ''), COALESCE(d.text_ar, cd.text_ar, ''), COALESCE(d.meaning_bn, cd.meaning_bn, ''), b.created_at
+		FROM dua_bookmarks b LEFT JOIN duas d ON d.id = b.dua_id LEFT JOIN custom_duas cd ON cd.id = b.dua_id ORDER BY b.created_at DESC, b.id DESC`)
 	if err != nil {
 		return nil, err
 	}

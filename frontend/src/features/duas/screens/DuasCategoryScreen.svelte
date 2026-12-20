@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { ArrowUpRight, ChevronRight, TriangleAlert } from "lucide-svelte";
+  import { ArrowUpRight, ChevronRight, Plus, TriangleAlert } from "lucide-svelte";
   import { listDuas } from "../../../lib/api/duas";
   import { errorText } from "../../../lib/api/errors";
   import { t } from "../../../lib/i18n";
@@ -16,10 +16,13 @@
   let { params = {} }: { params?: RouteParams } = $props();
   const categoryId = $derived(Number(params.categoryId) || 0);
   const categoryTitle = $derived(typeof params.title === "string" ? params.title : "");
+  const isCustom = $derived(categoryId === 1000);
 
   let items = $state<Dua[]>([]);
   let loading = $state(true);
   let error = $state("");
+
+  const heading = $derived(categoryTitle || items[0]?.categoryTitleBn || (isCustom ? t("duas.customTitle") : t("nav.duas")));
 
   async function load(): Promise<void> {
     loading = true;
@@ -38,11 +41,19 @@
 
 <div class="page">
   <PageHeader
-    title={categoryTitle || items[0]?.categoryTitleBn || t("nav.duas")}
+    title={heading}
     subtitle={t("duas.duasCount", { count: toBn(items.length) })}
     back={true}
     onback={() => app.goBack()}
-  />
+  >
+    {#snippet actions()}
+      {#if isCustom}
+        <Button size="sm" onclick={() => app.navigate("duas.custom", { id: 0 })}>
+          <Plus size={15} strokeWidth={2} />{t("duas.newCustom")}
+        </Button>
+      {/if}
+    {/snippet}
+  </PageHeader>
 
   {#if loading}
     <div class="stack">
@@ -54,6 +65,12 @@
       <p class="empty-title">{error}</p>
       <Button variant="secondary" onclick={() => void load()}>{t("common.retry")}</Button>
     </div>
+  {:else if items.length === 0 && isCustom}
+    <EmptyState title={t("duas.customEmpty")} text={t("duas.customEmptyHint")}>
+      <Button onclick={() => app.navigate("duas.custom", { id: 0 })}>
+        <Plus size={16} strokeWidth={2} />{t("duas.newCustom")}
+      </Button>
+    </EmptyState>
   {:else if items.length === 0}
     <EmptyState title={t("duas.noDuas")} text={t("duas.categories")} />
   {:else}
@@ -64,9 +81,9 @@
             <span class="dua-title">{d.titleBn}</span>
             {#if d.repeatCount > 1}<span class="badge badge-accent">{t("duas.repeat", { count: toBn(d.repeatCount) })}</span>{/if}
           </div>
-          <p class="dua-ar clamp-2" lang="ar" dir="rtl">{d.textAr}</p>
+          {#if d.textAr}<p class="dua-ar clamp-2" lang="ar" dir="rtl">{d.textAr}</p>{/if}
           {#if d.transliterationBn}<p class="dua-translit clamp-2">{d.transliterationBn}</p>{/if}
-          <p class="dua-bn clamp-2">{d.meaningBn}</p>
+          {#if d.meaningBn}<p class="dua-bn clamp-2">{d.meaningBn}</p>{/if}
           <span class="dua-open">{t("duas.meaning")} <ArrowUpRight size={14} strokeWidth={2} /><ChevronRight size={14} strokeWidth={2} /></span>
         </button>
       {/each}

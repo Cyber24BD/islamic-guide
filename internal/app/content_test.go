@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"islamic-guide/internal/app"
+	"islamic-guide/internal/features/duas"
 )
 
 func startTestRuntime(t *testing.T) *app.Runtime {
@@ -211,8 +212,11 @@ func TestDuasDailyAdhkarProgress(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cats) != 9 {
-		t.Fatalf("categories = %d, want 9", len(cats))
+	if len(cats) != 10 {
+		t.Fatalf("categories = %d, want 10 (9 pack + custom)", len(cats))
+	}
+	if cats[len(cats)-1].Slug != "custom" || cats[len(cats)-1].ID != duas.CustomCategoryID {
+		t.Fatalf("last category should be custom: %+v", cats[len(cats)-1])
 	}
 	items, err := rt.Duas.GetDailyAdhkar("2026-12-20")
 	if err != nil {
