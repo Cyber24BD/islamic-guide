@@ -15,20 +15,51 @@
 
   let { open, title, size = "md", onclose, children, footer }: Props = $props();
 
+  let dialogEl: HTMLDivElement | undefined = $state();
+
   $effect(() => {
     if (!open) return;
+    const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    void Promise.resolve().then(() => dialogEl?.focus());
     const off = pushBackHandler(() => {
       onclose();
       return true;
     });
-    return () => off();
+    return () => {
+      off();
+      returnFocus?.focus?.();
+    };
   });
 
+  function cycleFocus(e: KeyboardEvent) {
+    if (!dialogEl) return;
+    const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const items = Array.from(dialogEl.querySelectorAll<HTMLElement>(selector)).filter((el) => el.offsetParent !== null);
+    if (items.length === 0) {
+      e.preventDefault();
+      dialogEl.focus();
+      return;
+    }
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || active === dialogEl)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   function onKey(e: KeyboardEvent) {
-    if (open && e.key === "Escape") {
+    if (!open) return;
+    if (e.key === "Escape") {
       e.stopPropagation();
       onclose();
+      return;
     }
+    if (e.key === "Tab") cycleFocus(e);
   }
 </script>
 
@@ -36,7 +67,7 @@
 
 {#if open}
   <div class="modal-backdrop animate-fade" role="presentation" onclick={(e) => e.target === e.currentTarget && onclose()}>
-    <div class="modal modal-{size}" role="dialog" aria-modal="true" aria-label={title}>
+    <div class="modal modal-{size}" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={dialogEl}>
       <header class="modal-head">
         <h2 class="modal-title">{title}</h2>
         <button type="button" class="icon-btn" aria-label={t("common.close")} onclick={onclose}>
@@ -77,6 +108,9 @@
     box-shadow: var(--shadow-drawer);
     overflow: hidden;
     animation: slide-up var(--transition-med) both;
+  }
+  .modal:focus {
+    outline: none;
   }
   .modal-sm {
     width: min(100%, 420px);

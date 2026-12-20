@@ -206,17 +206,17 @@ wails3 task windows:build        # + linux:package / android:package for targets
 
 | Feature area | Shared source of truth | Windows | Linux | Android | Android-specific code |
 |---|---|---|---|---|---|
-| Features / DB / migrations / FTS5 | `internal/features/**`, `internal/kernel/store/**` | planned | planned | planned | Same CGO SQLite + `sqlite_fts5` via NDK |
-| Content packs (Quran/Hadith/Duas/…), large DB handling | `internal/content/**`, `features/*/import_*.go`, `packs/**` | planned | planned | planned | Identical importer; shared HTTP client for optional downloads |
-| AI engine / tools / audit | `internal/ai/**` (`providers/`, `chat/`, `guard/`, `prompts/`) | planned | planned | planned | Same |
-| Local HTTP / MCP server | `internal/server/**`, `internal/mcp/**` | planned | planned | no (disabled; UI reports unavailable) | `internal/platform/server_android.go` |
-| External MCP client | `internal/mcp/client/**` | planned | planned | planned | Same |
-| Backup / restore | `internal/features/backup/**` | planned (folder picker) | planned (folder picker) | planned (sandbox `backups/`, SAF restore) | Shell service branch + `internal/platform` dialogs + data-dir staging |
-| Prayer times / qibla / reminders | `internal/features/prayer/**` (`engine/`), `internal/kernel/scheduler/**` | planned | planned | planned (background local notification) | `internal/platform/runtime_android.go` (notifier/lifecycle/compass hooks), `internal/shell/host_android_hooks.go`, `build/android/app/src/main/java/com/wails/app/{CompassSensor,NotificationHelper,BackgroundService}.java` |
-| Worship tracker / daily / journal / tasbih / calendar | `internal/features/<name>/**` | planned | planned | planned | Same |
-| Secure secrets | `internal/kernel/secrets/**`, `internal/platform/secure_*.go` | planned | planned | planned | `secure_android.go` |
-| Data directory | `internal/platform/paths_*.go` | planned | planned | planned | `paths_android.go` |
-| UI / reader / design system | `frontend/src/**` (`lib/**`, `shell/**`, `features/**`) | planned (desktop) | planned (desktop) | planned (mobile drawer + bottom nav) | Shared media queries + back handler |
+| Features / DB / migrations / FTS5 | `internal/features/**`, `internal/kernel/store/**` | done (tests, build, smoke) | shared code (CI build pending) | done (emulator: migrations + bundled import) | Same CGO SQLite + `sqlite_fts5` via NDK |
+| Content packs (Quran/Hadith/Duas/…), large DB handling | `internal/content/**`, `features/*/import_*.go`, `packs/**` | done (tests, smoke) | shared code (CI build pending) | done (emulator: bundled import) | Identical importer; shared HTTP client for optional downloads |
+| AI engine / tools / audit | `internal/ai/**` (`providers/`, `chat/`, `guard/`, `prompts/`) | done (tests) | shared code (CI build pending) | implemented (on-device provider call unverified) | Same |
+| Local HTTP / MCP server | `internal/server/**`, `internal/mcp/**` | done (tests, `/health` smoke) | shared code (CI smoke pending) | no (disabled; tests verify; UI reports unavailable) | `internal/platform/server_android.go` |
+| External MCP client | `internal/mcp/client/**` | done (tests: stdio + HTTP) | shared code (CI build pending) | implemented (on-device unverified) | Same |
+| Backup / restore | `internal/features/backup/**` | done (tests; folder picker) | shared code (folder picker; CI build pending) | implemented (sandbox `backups/`; SAF restore UI unverified) | Shell service branch + `internal/platform` dialogs + data-dir staging |
+| Prayer times / qibla / reminders | `internal/features/prayer/**` (`engine/`), `internal/kernel/scheduler/**` | done (tests) | shared code (CI build pending) | prayer times verified on emulator; notifications + compass unverified on device | `internal/platform/runtime_android.go` (notifier/lifecycle/compass hooks), `internal/shell/host_android_hooks.go`, `build/android/app/src/main/java/com/wails/app/{CompassSensor,NotificationHelper,BackgroundService}.java` |
+| Worship tracker / daily / journal / tasbih / calendar | `internal/features/<name>/**` | done (tests, UI preview) | shared code (CI build pending) | shared code (emulator renders Home/Qibla; other screens unverified on device) | Same |
+| Secure secrets | `internal/kernel/secrets/**`, `internal/platform/secure_*.go` | done (tests: keyring + fallback 0600) | shared code | implemented — fallback tested in Go; Keystore round-trip unverified on device | `secure_android.go` |
+| Data directory | `internal/platform/paths_*.go` | done (tests, smoke) | shared code | done (emulator: `filesDir/IslamicGuide`) | `paths_android.go` |
+| UI / reader / design system | `frontend/src/**` (`lib/**`, `shell/**`, `features/**`) | done (43 routes preview QA; Windows smoke) | shared UI (CI build pending) | done (mobile shell rendered on emulator; full screen sweep pending) | Shared media queries + back handler |
 | System back | `frontend/src/lib/platform/back.svelte.ts` | n/a | n/a | Closes overlays/drawers/readers first; exits at root | `MainActivity` back callback dispatches cancelable `islamic-guide:back`; `App.svelte` calls `preventDefault()` when consumed, else WebView history / `finish()` |
 
 ### 6.1 Widgets across platforms
@@ -258,4 +258,4 @@ Widgets are planned for **every device** — Windows desktop, Linux desktop, and
 
 ## 11. Roadmap
 
-The full working checklist — every task, done gate, and decision log entry for milestones **M0–M25** — lives in [ROADMAP.md](ROADMAP.md). Only M0 (this documentation set) is complete; work continues from M1 there.
+The full working checklist — every task, done gate, and decision log entry for milestones **M0–M25** — lives in [ROADMAP.md](ROADMAP.md). M0–M20 are complete; M21 (Linux CI packages), M22 (Android device checks + real-keystore signing), M23 (tag/publish) and M24 (accessibility, edge cases, security sign-off) have remaining items tracked there; M25 is the post-v0.1 later wave.

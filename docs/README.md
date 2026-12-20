@@ -11,7 +11,7 @@
 | [FRONTEND.md](FRONTEND.md) | Shared Svelte 5 UI: shell & navigation, screens, state, component kit, reader experience, typography, Bangla-first i18n, colors & design system |
 | [STRUCTURE.md](STRUCTURE.md) | Complete repository file/folder plan, runtime data layout, naming and ownership rules |
 | [ROADMAP.md](ROADMAP.md) | **Master working checklist:** every milestone M0–M25 with tasks, done gates, and dependencies — tick as we go |
-| [ARCHITECTURE.md](ARCHITECTURE.md), [ANDROID.md](ANDROID.md), [DESIGN.md](DESIGN.md), [PROGRESS.md](PROGRESS.md), [RELEASE.md](RELEASE.md), [PERFORMANCE.md](PERFORMANCE.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | Module tables, Android parity log, visual tokens, milestone log, release checklist, performance baseline, known issues |
+| [ARCHITECTURE.md](ARCHITECTURE.md), [ANDROID.md](ANDROID.md), [DESIGN.md](DESIGN.md), [PROGRESS.md](PROGRESS.md), [RELEASE.md](RELEASE.md), [PERFORMANCE.md](PERFORMANCE.md), [QA_REVIEW.md](QA_REVIEW.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | Module tables, Android parity log, visual tokens, milestone log, release checklist, performance baseline, QA/accessibility/security review, known issues |
 
 ## Confirmed at a glance
 

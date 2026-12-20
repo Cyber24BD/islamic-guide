@@ -54,7 +54,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 42px;
+    min-height: 44px;
     padding: 0 16px;
     border-radius: var(--radius-md);
     border: 1px solid transparent;
@@ -118,8 +118,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     flex-shrink: 0;
     border-radius: var(--radius-md);
     border: 1px solid transparent;
@@ -139,10 +139,10 @@
   .textarea,
   .select {
     width: 100%;
-    min-height: 42px;
+    min-height: 44px;
     padding: 8px 12px;
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius-md);
     color: var(--text);
     font-size: var(--type-sm);

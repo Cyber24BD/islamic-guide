@@ -18,14 +18,17 @@ Version: **0.1.0** · App ID: `com.islamicguide.app`
 
 ## Security
 
-- [ ] Local server binds 127.0.0.1 only; `/mcp` rejects missing/wrong bearer token (401).
-- [ ] MCP read-only mode filters write/delete tools; token rotation invalidates old token.
-- [ ] AI write tools require approval; delete tools always require approval; audit/undo verified.
-- [ ] Backup zip excludes secrets/settings with secret-like keys; restore rejects corrupt, oversized,
-      zip-bomb, symlink and newer-schema archives.
-- [ ] Content importer verifies checksum + minAppVersion + table allowlist in an isolated temp data dir.
+- [x] Local server binds 127.0.0.1 only; `/mcp` rejects missing/wrong bearer token (401). (Tests: `TestDisabledServerRefusesToStart`, `TestLocalServerSupportedOnDesktop`, `TestMCPLocalServerAuthReadOnlyAndAudit`.)
+- [x] MCP read-only mode filters write/delete tools; token rotation invalidates old token. (`TestMCPLocalServerAuthReadOnlyAndAudit`, `TestAuthTokenRotationAndErrors`, `TestInitializeAndToolsListReadOnly`.)
+- [x] AI write tools require approval; delete tools always require approval; audit/undo verified. (`TestAutoApproveSkipsWriteApprovalButNeverDelete`, `TestAIDeleteRejectedThroughFacadeAlwaysAsks`, `TestWriteToolApprovalReject`, `TestStopCancelsStreamAndApproval`.)
+- [x] Backup zip excludes secrets/settings with secret-like keys; restore rejects corrupt, oversized,
+      zip-bomb, symlink and newer-schema archives. (`TestArchiveSafetyLimits`, `TestCorruptAndTamperedArchivesRejected`, `TestRestorePackDiffAndUntrustedSettings`, `TestSchemaNewerAndUnknownFormatRefused`.)
+- [x] Content importer verifies checksum + minAppVersion + table allowlist in an isolated temp data dir. (`TestInstallChecksumVersionGateAndIdempotency`, `TestArchiveSafetyLimits`.)
 - [x] CSP present in `frontend/index.html` (self scripts/styles/fonts, `object-src 'none'`).
-- [ ] No hardcoded Bangla strings outside `frontend/src/lib/i18n/bn/`; no raw hex outside tokens.css.
+- [x] No hardcoded Bangla strings outside `frontend/src/lib/i18n/bn/`; no raw hex outside tokens.css.
+      (Scans: 0 Bangla code points outside i18n; 0 raw hex in `frontend/src` outside `tokens.css`; `theme-color` meta in `index.html` is the single platform exception.)
+
+Security evidence details are in `docs/QA_REVIEW.md`.
 
 ## Windows
 
