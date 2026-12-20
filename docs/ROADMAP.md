@@ -46,7 +46,7 @@ The master working document for **Islamic Guide** (ইসলামিক সহ�
 | **M21** | Linux build & packaging | 🚧 Host assets + CI workflow ready; Linux package build runs in CI only (no Linux host here) |
 | **M22** | Android host, mobile parity & APK/AAB | 🟡 Host + debug APK verified on emulator; fat release APK + AAB built locally (debug-keystore fallback); real-key signing, on-device checks and phone-width sweep pending |
 | **M23** | Release engineering & CI | 🟡 Release docs, notices and CI workflows ready; tag/publish pending |
-| **M24** | QA, performance & security hardening | ⬜ Not started |
+| **M24** | QA, performance & security hardening | 🚧 Benchmarks + data-integrity checks done (`docs/PERFORMANCE.md`); accessibility, edge cases, security review and parity re-verification pending |
 | **M25** | Later wave — widgets on every device, sync, audio, dual language, more | ⬜ Not started |
 
 **Dependency order:** M0 → M1 → M2 → M3 + M4 → M5 → M6 → M7 → M8 → M9 → M10 → M11 → M12 → M13 → M14 → M15 → M16 → M17 → M18 → M19 → M20 → M21 → M22 → M23 → M24 → M25. M20/M21 can run alongside M16–M19 as smoke builds.
@@ -706,8 +706,8 @@ All files follow the frontend layer/import matrix in [STRUCTURE.md](STRUCTURE.md
 
 ## M24 — QA, performance & security hardening
 
-- [ ] Corpus-size benchmarks: cold start, Quran search latency, hadith search latency, DB size per pack, memory ceiling; fix regressions.
-- [ ] Data integrity: DB integrity check on open/close, `PRAGMA optimize`, WAL checkpoint behavior, compact action verified.
+- [x] Corpus-size benchmarks: cold start, Quran search latency, hadith search latency, DB size per pack, memory ceiling; fix regressions. (Baseline in `docs/PERFORMANCE.md`: cold 7.08 s / 71.08 MB DB, warm 1.99 s, Quran search 21.2 ms, hadith search 58.3 ms with FTS5; no regression fix needed.)
+- [x] Data integrity: DB integrity check on open/close, `PRAGMA optimize`, WAL checkpoint behavior, compact action verified. (`store.Open`/`Close` run `PRAGMA quick_check`; Close truncates WAL + `PRAGMA optimize`; tests in `internal/kernel/store/store_test.go`; compact test `TestRemoveOptionalPackAndVacuum` passes.)
 - [ ] Accessibility pass: contrast AA in both themes, focus rings, keyboard navigation (desktop), touch target audit, screen-reader labels on icon buttons.
 - [ ] Edge cases: empty DB, no location set, no AI provider, offline mode, corrupt pack, interrupted download, low disk space, timezone/DST changes, Hijri ±1.
 - [ ] Security review: secrets never in logs/backups/DB, CSP verified, Android bridge/navigation allowlist, restore archive limits, MCP auth, tool input validation.

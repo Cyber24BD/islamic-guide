@@ -42,6 +42,10 @@ func Open(path string) (*Store, error) {
 	if err := s.openLocked(); err != nil {
 		return nil, err
 	}
+	if err := s.QuickCheck(); err != nil {
+		_ = s.Close()
+		return nil, fmt.Errorf("store: open %s: %w", s.path, err)
+	}
 	res, err := s.Migrate(coreMigrations())
 	if err != nil {
 		_ = s.Close()
@@ -123,11 +127,12 @@ func (s *Store) Close() error {
 	if s.db == nil {
 		return nil
 	}
+	checkErr := quickCheck(s.db)
 	_, _ = s.db.Exec("PRAGMA wal_checkpoint(TRUNCATE)")
 	_, _ = s.db.Exec("PRAGMA optimize")
 	err := s.db.Close()
 	s.db = nil
-	return err
+	return errors.Join(checkErr, err)
 }
 
 // Reopen reopens the database at the same path (used after restore swaps the file).
@@ -235,12 +240,25 @@ func (s *Store) SchemaVersion() int {
 
 // IntegrityCheck runs PRAGMA integrity_check and returns an error when the DB is not "ok".
 func (s *Store) IntegrityCheck() error {
+	return integrityCheck(s.DB(), "integrity_check")
+}
+
+// QuickCheck runs PRAGMA quick_check (a faster structural check) and returns an error when the DB is not "ok".
+func (s *Store) QuickCheck() error {
+	return quickCheck(s.DB())
+}
+
+func quickCheck(db *sql.DB) error {
+	return integrityCheck(db, "quick_check")
+}
+
+func integrityCheck(db *sql.DB, pragma string) error {
 	var res string
-	if err := s.DB().QueryRow(`PRAGMA integrity_check`).Scan(&res); err != nil {
+	if err := db.QueryRow(`PRAGMA ` + pragma).Scan(&res); err != nil {
 		return err
 	}
 	if res != "ok" {
-		return fmt.Errorf("store: integrity check failed: %s", res)
+		return fmt.Errorf("store: %s failed: %s", pragma, res)
 	}
 	return nil
 }
